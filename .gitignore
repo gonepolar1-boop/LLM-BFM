@@ -12,3 +12,7 @@
 /ibfm/humanoidverse/data/*.pkl
 /checkpoints/ibfm-166m/model/model.safetensors
 *.tmp
+
+/ibfm/ufo_humanoid.egg-info
+/checkpoints
+*.mp4

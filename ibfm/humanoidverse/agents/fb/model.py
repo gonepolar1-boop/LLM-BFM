@@ -119,9 +119,15 @@ class FBModel(BaseModel):
 
     @torch.no_grad()
     def actor(self, obs: torch.Tensor | dict[str, torch.Tensor], z: torch.Tensor, std: float):
+        depth = obs.get("depth") if isinstance(obs, dict) else None
+        if depth is not None:
+            obs = {k: v for k, v in obs.items() if k != "depth"}
+
         with autocast(device_type=self.device, dtype=self.amp_dtype, enabled=self.cfg.amp):
             normalized_obs = self._normalize(obs)
             prompt = self.actor_prompt(normalized_obs, z)
+            if depth is not None:
+                return self._actor(normalized_obs, prompt, std, depth=depth)
             return self._actor(normalized_obs, prompt, std)
 
     def _sphere_log_prompt(self, normalized_obs: torch.Tensor | dict[str, torch.Tensor], target_q: torch.Tensor):

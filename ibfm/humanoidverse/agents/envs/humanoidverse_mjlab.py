@@ -24,6 +24,7 @@ from gymnasium import Env
 from gymnasium.vector import VectorEnv
 from omegaconf import OmegaConf
 from torch.utils._pytree import tree_map
+import torch.nn.functional as F
 
 import humanoidverse
 from humanoidverse.agents.base import BaseConfig
@@ -343,7 +344,24 @@ def _patch_humanoidverse_robot_config(config, robot_training: dict[str, Any] | N
     config.robot.motion.nums_extend_bodies = len(extend_config)
 
 
-def _actuator_params_from_training(dof_names: tp.Sequence[str], robot_training: dict[str, Any] | None) -> tuple[str, dict[str, list[float]]]:
+def _actuator_params_from_training(dof_names: tp.Sequence[str], robot_training: dict[str, Any] | None, robot_config=None) -> tuple[str, dict[str, list[float]]]:
+    # Read motor parameters directly from the selected Hydra robot configuration.
+    if robot_config is not None and robot_config.get("mjlab_actuator_source") == "robot_config":
+        params = {
+            "effort_limit": [float(x) for x in robot_config.dof_effort_limit_list],
+            "velocity_limit": [float(x) for x in robot_config.dof_vel_limit_list],
+            "armature": [float(x) for x in robot_config.dof_armature_list],
+            "friction": [float(x) for x in robot_config.dof_joint_friction_list],
+        }
+        for key, values in params.items():
+            if len(values) != len(dof_names):
+                raise ValueError(
+                    f"Expected {len(dof_names)} values "
+                    f"for {key}, got {len(values)}"
+                )
+        return "robot_config", params
+
+    # Original I-BFM implementation
     if not robot_training:
         return G1_MJLAB_ACTUATOR_SOURCE, _g1_mjlab_mode15_actuator_params(dof_names)
     actuator = dict(robot_training.get("actuator") or {})
@@ -493,6 +511,7 @@ def make_mjlab_ufo_env_cfg(
     disable_domain_randomization: bool = False,
     robot_training: dict[str, Any] | None = None,
     carry_box: dict[str, Any] | None = None,
+    enable_depth: bool = False,
 ):
     """Create an MJLab ManagerBasedRlEnvCfg with UFO robot metadata."""
     import mujoco
@@ -513,6 +532,7 @@ def make_mjlab_ufo_env_cfg(
     from mjlab.sim import MujocoCfg, SimulationCfg
     from mjlab.terrains import TerrainEntityCfg
     from mjlab.utils.spec_config import CollisionCfg
+    from mjlab.sensor.camera_sensor import CameraSensorCfg
 
     if carry_box is not None and not disable_domain_randomization:
         for key, value in dict(carry_box.get("domain_rand_overrides", {})).items():
@@ -539,7 +559,7 @@ def make_mjlab_ufo_env_cfg(
     damping = _to_float_dict(config.robot.control.damping)
     effort_scale = float(getattr(config.robot, "dof_effort_limit_scale", 1.0))
     bfm_effort_limits = [float(x) for x in _to_list(config.robot.dof_effort_limit_list)]
-    actuator_source, actuator_params = _actuator_params_from_training(dof_names, robot_training)
+    actuator_source, actuator_params = _actuator_params_from_training(dof_names, robot_training, robot_config=config.robot)
     effort_limits = actuator_params["effort_limit"]
     velocity_limits = actuator_params["velocity_limit"]
     armature = actuator_params["armature"]
@@ -702,6 +722,27 @@ def make_mjlab_ufo_env_cfg(
             history_length=int(config.simulator.config.sim.control_decimation),
         ),
     ]
+    if enable_depth:
+        sensors.append(
+            CameraSensorCfg(
+                name="d435i",
+                parent_body="robot/torso_link",
+                pos=(0.15, 0.0, 0.35),
+                quat=(0.579228, 0.405580, -0.405580, -0.579228),
+                fovy=58.0,
+                width=128,
+                height=72,
+                
+                # data_types=("depth",),
+                # use_textures=False,
+                # use_shadows=False,
+                data_types=("rgb", "depth"),
+                use_textures=True,
+                use_shadows=True,
+
+                enabled_geom_groups=(0, 1, 2),
+            )
+        )
     if carry_box is not None:
         hand_bodies = tuple((robot_training or {}).get("robot", {}).get("hands", ()))
         if len(hand_bodies) != 2:
@@ -967,6 +1008,10 @@ class HumanoidVerseMjlabCore:
             dtype=torch.float32,
             device=mjlab_env.device,
         )
+        self.enable_depth = creation_config.enable_depth
+        if self.enable_depth:
+            self.depth_camera = mjlab_env.scene["d435i"]
+
         self.device = str(mjlab_env.device)
         self.num_envs = int(mjlab_env.num_envs)
         self.dt = float(mjlab_env.step_dt)
@@ -1491,6 +1536,8 @@ class HumanoidVerseMjlabCore:
         obs["time"] = self.episode_length_buf.unsqueeze(-1)
         if include_history_actor:
             obs["history_actor"] = raw_obs["history_actor"]
+        if self.enable_depth:
+            obs["depth"] = self._get_depth_observation()
         if to_numpy:
             obs = tree_map(lambda x: x.detach().cpu().numpy(), obs)
         return obs
@@ -1840,6 +1887,8 @@ class HumanoidVerseMjlabCore:
             self._sample_object_mocap_pose_error(env_ids)
         self.mjlab_env.scene.write_data_to_sim()
         self.mjlab_env.sim.forward()
+        if self.enable_depth:
+            self.mjlab_env.sim.sense()
         self.mjlab_env._manual_reset_pending[env_ids] = False
         if self.carry_box_enabled:
             initial_action = self._action_for_joint_target(env_ids, joint_pos)
@@ -1877,6 +1926,23 @@ class HumanoidVerseMjlabCore:
         self.object_mocap_quaternion_error_xyzw[present_env_ids] = quat_from_euler_xyz(
             rpy[:, 0], rpy[:, 1], rpy[:, 2]
         )
+
+    def _get_depth_observation(self) -> torch.Tensor:
+        depth = self.depth_camera.data.depth
+        depth = depth.permute(0, 3, 1, 2)
+        depth = torch.where(
+            torch.isfinite(depth) & (depth > 0),
+            depth,
+            2.5,
+        )
+        depth = F.interpolate(
+            depth,
+            size=(36, 64),
+            mode="bilinear",
+            align_corners=False,
+        )
+        depth = depth.clamp(0.0, 2.5) / 2.5
+        return depth.contiguous()
 
     def set_is_evaluating(self, global_rank: int = 0):
         self.is_evaluating = True
@@ -2035,6 +2101,7 @@ class HumanoidVerseMjlabConfig(BaseConfig):
     auto_reset: bool = False
     seed: int | None = None
     carry_box: dict[str, Any] | None = None
+    enable_depth: bool = False
 
     def build(self, num_envs: int = 1) -> tp.Tuple[HumanoidVerseMjlabVectorEnv, tp.Any]:
         assert num_envs >= 1
@@ -2061,6 +2128,7 @@ class HumanoidVerseMjlabConfig(BaseConfig):
             disable_domain_randomization=self.disable_domain_randomization,
             robot_training=self.robot_training,
             carry_box=self.carry_box,
+            enable_depth=self.enable_depth,
         )
         mjlab_env = ManagerBasedRlEnv(mjlab_cfg, device=self.device)
         core = HumanoidVerseMjlabCore(hv_config, mjlab_env, creation_config=self)

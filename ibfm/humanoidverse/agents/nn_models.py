@@ -526,11 +526,66 @@ class ResidualActor(nn.Module):
         seq = [ResidualBlock(cfg.hidden_dim) for _ in range(cfg.hidden_layers)] + [Block(cfg.hidden_dim, action_dim, False)]
         self.policy = nn.Sequential(*seq)
 
-    def forward(self, obs: torch.Tensor | dict[str, torch.Tensor], z, std):
+    def init_perception(self):
+        hidden_dim = self.cfg.hidden_dim
+        attn_dim = 128
+
+        self.depth_encoder = nn.Sequential(
+            nn.Conv2d(1, 16, 3, stride=2, padding=1),
+            nn.ELU(),
+            nn.Conv2d(16, 32, 3, stride=2, padding=1),
+            nn.ELU(),
+            nn.Conv2d(32, 64, 3, stride=2, padding=1),
+            nn.ELU(),
+        )
+
+        self.depth_proj = nn.Linear(64, attn_dim)
+
+        self.depth_pos_embed = nn.Parameter(
+            torch.zeros(1, 40, attn_dim)
+        )
+
+        self.query_proj = nn.Sequential(
+            nn.LayerNorm(hidden_dim),
+            nn.Linear(hidden_dim, attn_dim),
+        )
+
+        self.cross_attn = nn.MultiheadAttention(
+            embed_dim=attn_dim,
+            num_heads=4,
+            batch_first=True,
+        )
+
+        self.output_proj = nn.Linear(
+            attn_dim, hidden_dim
+        )
+
+        self.alpha = nn.Parameter(torch.zeros(1))
+
+    def forward(self, obs: torch.Tensor | dict[str, torch.Tensor], z, std, depth=None):
         obs = self.input_filter(obs)
         z_embedding = self.embed_z(torch.cat([obs, z], dim=-1))  # bs x h_dim // 2
         s_embedding = self.embed_s(obs)  # bs x h_dim // 2
         embedding = torch.cat([s_embedding, z_embedding], dim=-1)
+
+        if depth is not None:
+            visual = self.depth_encoder(depth)
+            visual = visual.flatten(2).transpose(1, 2)
+            visual = (self.depth_proj(visual) + self.depth_pos_embed)
+
+            query = self.query_proj(embedding).unsqueeze(1)
+
+            attended, _ = self.cross_attn(
+                query=query,
+                key=visual,
+                value=visual,
+                need_weights=False,
+            )
+
+            delta = self.output_proj(attended.squeeze(1))
+
+            embedding = (embedding + torch.tanh(self.alpha) * delta)
+
         mu = torch.tanh(self.policy(embedding))
         std = torch.ones_like(mu) * std
         dist = TruncatedNormal(mu, std)

@@ -345,6 +345,19 @@ def load_mjlab_env_cfg(
         config = json.load(f)
 
     env_config = dict(config["env"])
+
+    # Isaac -> MJLab config adaptation
+    if env_config.get("name") == "humanoidverse_isaac":
+        env_config["name"] = "humanoidverse_mjlab"
+        for key in (
+            "enable_cameras",
+            "camera_render_save_dir",
+            "include_dr_info",
+            "included_dr_obs_names",
+            "make_config_g1env_compatible",
+        ):
+            env_config.pop(key, None)
+
     use_root_height_obs = bool(env_config.get("root_height_obs", False))
     env_config["device"] = device
     if robot_config is not None:
