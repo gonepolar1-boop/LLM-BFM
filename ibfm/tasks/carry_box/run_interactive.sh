@@ -3,21 +3,32 @@ set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd "${script_dir}/../.." && pwd)"
-scene_dir="${script_dir}/random_height_scene"
+scene_dir="${SCENE_DIR:-${script_dir}/random_height_scene}"
 record_tag="${RECORD_TAG:-$(date +%Y%m%d_%H%M%S)}"
 output_dir="${script_dir}/interactive/random_height_${record_tag}"
 mkdir -p "${output_dir}"
+if [[ "${HEADLESS:-0}" == "1" ]]; then
+  max_steps="${MAX_STEPS:-100}"
+else
+  max_steps="${MAX_STEPS:-0}"
+fi
 viewer_args=(
-  --viewer --max-steps 0 --save-mp4
+  --max-steps "${max_steps}"
   --render-size "${RENDER_SIZE:-720}" --video-fps "${VIDEO_FPS:-30}"
   --video-label "166.560M z-aware | R = score and randomize box height"
   --output-path "${output_dir}/session.mp4"
 )
 if [[ "${HEADLESS:-0}" == "1" ]]; then
-  viewer_args=(--no-viewer --max-steps "${MAX_STEPS:-100}")
+  viewer_args+=(--no-viewer)
+  if [[ "${SAVE_MP4:-0}" == "1" ]]; then
+    viewer_args+=(--save-mp4)
+  fi
+else
+  viewer_args+=(--viewer --save-mp4)
 fi
 
 cd "${repo_root}"
+SCENE_DIR="${scene_dir}" \
 TARGET_HEIGHT="${TARGET_HEIGHT:-0.65}" \
 ROBOT_BOX_DISTANCE_MIN="${ROBOT_BOX_DISTANCE_MIN:-1.5}" \
 ROBOT_BOX_DISTANCE_MAX="${ROBOT_BOX_DISTANCE_MAX:-2.0}" \
@@ -27,6 +38,9 @@ PYTHONPATH="${repo_root}:${PYTHONPATH:-}" \
 
 initial_distance="$(.venv/bin/python -c 'import json, sys; print(json.load(open(sys.argv[1]))["initial_robot_box_distance"])' "${scene_dir}/scene.json")"
 
+SCENE_DIR="${scene_dir}" \
+SCENE_SEED="${SCENE_SEED:-166559744}" \
+HEIGHT_SEED="${HEIGHT_SEED:-166559744}" \
 CUDA_VISIBLE_DEVICES="${GPU_ID:-}" \
 DISPLAY="${DISPLAY:-:1}" \
 MUJOCO_GL="${MUJOCO_GL_BACKEND:-glfw}" \
@@ -94,7 +108,7 @@ UFO_PIVOT_MAX_HEIGHT_DRIFT_M=0.08 UFO_PIVOT_MIN_BOX_UPRIGHT=0.85 \
   --trace-csv "${output_dir}/session.csv" \
   --summary-path "${output_dir}/controller_summary.json"
 
-if [[ "${HEADLESS:-0}" != "1" ]]; then
+if [[ "${HEADLESS:-0}" != "1" || "${SAVE_MP4:-0}" == "1" ]]; then
   echo "Video:        ${output_dir}/session.mp4"
 fi
 echo "Trace:        ${output_dir}/session.csv"

@@ -1,0 +1,17 @@
+# Shared D435i camera and depth-processing configuration.
+name: d435i
+parent_body: robot/torso_link
+pos: [0.15, 0.0, 0.35]
+quat: [0.579228, 0.405580, -0.405580, -0.579228]
+quaternion_order: wxyz
+fovy: 58.0
+width: 128
+height: 72
+data_types: [rgb, depth]
+use_textures: true
+use_shadows: true
+enabled_geom_groups: [0, 1, 2]
+depth_clip_min_m: 0.0
+depth_clip_max_m: 2.5
+depth_normalization_max_m: 2.5
+depth_output_size: [36, 64]

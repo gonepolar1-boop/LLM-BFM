@@ -11,6 +11,11 @@ from loguru import logger
 from omegaconf import DictConfig, OmegaConf
 from humanoidverse.utils.reference_observations import reference_base_ang_vel
 
+D435I_CONFIG = OmegaConf.load(
+    os.path.join(os.path.dirname(__file__), "..", "config", "sensors", "d435i.yaml")
+)
+OmegaConf.set_readonly(D435I_CONFIG, True)
+
 def class_to_dict(obj) -> dict:
     if not  hasattr(obj,"__dict__"):
         return obj

@@ -278,6 +278,8 @@ def _annotate_video_frame(frame: np.ndarray, label: str | None) -> np.ndarray:
     return np.asarray(image)
 
 from humanoidverse.agents.load_utils import load_model_from_checkpoint_dir
+from humanoidverse.agents.buffers.object_state import ObjectStateRecorder
+from humanoidverse.utils.helpers import D435I_CONFIG
 from humanoidverse.carry_goal_sim2sim import (
     BOX_BODY_NAME,
     BOX_GEOM_NAME,
@@ -288,6 +290,8 @@ from humanoidverse.carry_goal_sim2sim import (
     ActorObservation,
     _actuator_indices,
     _build_model,
+    _compose_d435i_video_frame,
+    _d435i_video_shape,
     _initialise_state,
     _joint_addresses,
     _load_box_config,
@@ -295,6 +299,7 @@ from humanoidverse.carry_goal_sim2sim import (
     _match_joint_parameter,
     _patch_mode15_joint_physics,
     _physical_hand_contacts,
+    _render_d435i,
     _world_body_velocity,
 )
 from humanoidverse.carry_phased_reward_inference import (
@@ -2585,10 +2590,13 @@ def run(args: argparse.Namespace) -> None:
         box_cfg = dict(box_cfg, sim2sim_box_friction=tuple(args.box_friction))
     if args.box_condim is not None:
         box_cfg = dict(box_cfg, sim2sim_box_condim=args.box_condim)
+    collect_object_state = os.environ.get("UFO_COLLECT_OBJECT_STATE", "0") == "1"
+    capture_d435i = collect_object_state or os.environ.get("UFO_D435I_CAPTURE", "0") == "1"
     model = _build_model(
         Path(robot_training.robot.xml_path),
         box_cfg,
         render_size=args.render_size,
+        enable_d435i=capture_d435i,
         show_goal_marker=True,
         goal_marker_radius=(
             args.goal_marker_radius
@@ -3005,6 +3013,16 @@ def run(args: argparse.Namespace) -> None:
         trace_writer.writeheader()
 
     renderer = None
+    d435i_renderer = (
+        _MujocoRenderer(model, height=D435I_CONFIG.height, width=D435I_CONFIG.width)
+        if capture_d435i else None
+    )
+    d435i_scene_option = None
+    if d435i_renderer is not None:
+        d435i_scene_option = mujoco.MjvOption()
+        d435i_scene_option.geomgroup[:] = 0
+        d435i_scene_option.geomgroup[list(D435I_CONFIG.enabled_geom_groups)] = 1
+        d435i_scene_option.flags[mujoco.mjtVisFlag.mjVIS_TEXTURE] = D435I_CONFIG.use_textures
     video_writer = None
     camera = None
     capture_accumulator = 1.0
@@ -3019,10 +3037,59 @@ def run(args: argparse.Namespace) -> None:
         camera.elevation = float(args.camera_elevation)
         video_writer = media.VideoWriter(
             args.output_path,
-            shape=(args.render_size, args.render_size),
+            shape=(
+                _d435i_video_shape(args.render_size)
+                if capture_d435i else (args.render_size, args.render_size)
+            ),
             fps=float(args.video_fps),
         )
         video_writer.__enter__()
+
+    object_state_recorder = None
+    pending_discontinuity = 0
+    if collect_object_state:
+        seed = getattr(args, "seed", None)
+        if seed is None:
+            seed = os.environ.get("SCENE_SEED") or os.environ.get("UFO_Z3D_RESET_SEED")
+        object_state_recorder = ObjectStateRecorder(
+            os.environ.get("UFO_DATASET_ROOT", "data/object_state_v3"),
+            actor=policy._actor,
+            post_success_steps=int(os.environ.get("UFO_POST_SUCCESS_STEPS", "100")),
+            task="kick_box",
+            metadata={
+                "checkpoint_path": str(args.model_folder.resolve()),
+                "seed": seed,
+                "render_rgb": bool(args.save_mp4),
+                "control_dt": CONTROL_DT,
+                "physics_dt": SIM_DT,
+                "initial_distance": float(args.initial_distance),
+                "box_size": 2.0 * np.asarray(box_cfg["half_size"], dtype=np.float32),
+                "box_mass": float(box_cfg.get("mass", 1.25)),
+                "scene_parameters": {
+                    **vars(args),
+                    "robot_xml": str(robot_training.robot.xml_path),
+                    "box_config": box_cfg,
+                    "sampling_environment": {
+                        name: os.environ[name]
+                        for name in (
+                            "SCENE_SEED",
+                            "SCENE_DIR",
+                            "HEIGHT_SEED",
+                            "UFO_Z3D_RESET_SEED",
+                            "INITIAL_DISTANCE",
+                            "GOAL_OFFSET_X",
+                            "GOAL_OFFSET_Y",
+                            "ROBOT_BOX_DISTANCE_MIN",
+                            "ROBOT_BOX_DISTANCE_MAX",
+                            "TARGET_HEIGHT",
+                            "HEIGHT_MIN",
+                            "HEIGHT_MAX",
+                        )
+                        if name in os.environ
+                    },
+                },
+            },
+        )
 
     print(
         "[interactive] W/S: goal +/-X, A/D: goal +/-Y, H: restore goal, "
@@ -3066,7 +3133,7 @@ def run(args: argparse.Namespace) -> None:
         if args.viewer
         else nullcontext(None)
     )
-    with viewer_context as viewer:
+    with (object_state_recorder or nullcontext()), viewer_context as viewer:
         if viewer is not None:
             viewer.cam.lookat[:] = (float(initial_box_pos[0]), float(initial_box_pos[1]), 0.7)
             viewer.cam.distance = args.camera_distance
@@ -3089,6 +3156,11 @@ def run(args: argparse.Namespace) -> None:
                 goal_changed = bool(interaction["goal_changed"])
                 interaction["goal_changed"] = False
             if should_reset:
+                if object_state_recorder is not None:
+                    object_state_recorder.finish_episode(
+                        termination_reason="environment_reset",
+                        truncated=True,
+                    )
                 initial_dof_pos = _initialise_state(
                     model,
                     data,
@@ -3121,6 +3193,9 @@ def run(args: argparse.Namespace) -> None:
                 data.xfrc_applied[:] = 0.0
                 scheduled_fall_injected = False
                 print("[interactive] simulation reset", flush=True)
+                if object_state_recorder is not None:
+                    object_state_recorder.start_episode()
+                    pending_discontinuity = 0
             scheduled_fall = (
                 args.fall_at_seconds is not None
                 and not scheduled_fall_injected
@@ -3135,6 +3210,8 @@ def run(args: argparse.Namespace) -> None:
                 )
                 observer.reset_history()
                 contact_hysteresis.reset()
+                if object_state_recorder is not None:
+                    pending_discontinuity |= 4
                 if scheduled_fall:
                     scheduled_fall_injected = True
                 event_log.append(
@@ -3151,6 +3228,8 @@ def run(args: argparse.Namespace) -> None:
                     flush=True,
                 )
             if goal_changed:
+                if object_state_recorder is not None:
+                    pending_discontinuity |= 1
                 observer.set_target_object_pos(goal)
                 model.geom_pos[goal_geom_id] = (goal[0], goal[1], 0.006)
                 print(f"[interactive] goal -> x={goal[0]:.2f}, y={goal[1]:.2f}", flush=True)
@@ -3208,6 +3287,10 @@ def run(args: argparse.Namespace) -> None:
                 lift_height=float(box_cfg.get("lift_height", 0.35)),
                 push_standoff_distance=args.push_standoff_distance,
             )
+            if object_state_recorder is not None:
+                raw_observation_snapshot = {
+                    key: value.clone() for key, value in observation.items()
+                }
             active_phase = controller.phase
             box_pos = data.qpos[box_qpos_address : box_qpos_address + 3]
             policy_observation, latent, mode = controller.latent(
@@ -3219,7 +3302,13 @@ def run(args: argparse.Namespace) -> None:
                 goal_direction=goal[:2] - box_pos[:2],
                 z=z,
             )
+            if object_state_recorder is not None:
+                policy_observation_snapshot = {
+                    key: value.clone() for key, value in policy_observation.items()
+                }
             raw_action = policy.act(policy_observation, latent, mean=True)[0].detach().cpu().numpy()
+            if object_state_recorder is not None:
+                actor_prompt_snapshot = object_state_recorder.actor_prompt
             current_action = np.clip(raw_action * float(robot_training.normalize_action_to), -args.action_clip, args.action_clip)
             applied_arm_stand_weight = 0.0
             if (
@@ -3330,6 +3419,66 @@ def run(args: argparse.Namespace) -> None:
                 height_guard_active_steps = 0
                 height_guard_cooldown_steps = 0
             q_target = np.clip(defaults + current_action * target_scale, limits[:, 0], limits[:, 1])
+            d435i_rgb = d435i_depth = None
+            if d435i_renderer is not None:
+                d435i_rgb, d435i_depth, visibility = _render_d435i(
+                    d435i_renderer,
+                    data,
+                    render_rgb=not collect_object_state or args.save_mp4,
+                    box_geom_id=box_geom_id if object_state_recorder is not None else None,
+                    goal_geom_id=goal_geom_id,
+                    scene_option=d435i_scene_option,
+                )
+                if object_state_recorder is not None:
+                    object_state_recorder.append(
+                        {
+                            "depth_m": d435i_depth,
+                            "physical_contact": physical_contact,
+                            "discontinuity": bool(pending_discontinuity),
+                            "discontinuity_kind": pending_discontinuity,
+                            **visibility,
+                            "observation": raw_observation_snapshot,
+                            "policy_observation": policy_observation_snapshot,
+                            "actions": {
+                                "z": latent,
+                                "actor_prompt": actor_prompt_snapshot,
+                                "raw_action": raw_action,
+                                "current_action": current_action,
+                                "q_target": q_target,
+                            },
+                            "robot": {
+                                "position": data.xpos[base_body_id],
+                                "quaternion": data.xquat[base_body_id],
+                            },
+                            "object": {
+                                "position": data.qpos[box_qpos_address : box_qpos_address + 3],
+                                "quaternion": data.qpos[box_qpos_address + 3 : box_qpos_address + 7],
+                                "linear_velocity": object_lin_vel,
+                                "angular_velocity": object_ang_vel,
+                            },
+                            "goal_position": goal,
+                            "phase": active_phase,
+                            "mode": mode,
+                            "terminated": 0,
+                            "truncated": int(args.max_steps > 0 and step + 1 >= args.max_steps),
+                            "timestamp": data.time,
+                        }
+                    )
+                    pending_discontinuity = 0
+                if renderer is not None and video_writer is not None and camera is not None:
+                    capture_accumulator += float(args.video_fps) * CONTROL_DT
+                    if capture_accumulator >= 1.0:
+                        box_pos = data.qpos[box_qpos_address : box_qpos_address + 3]
+                        if os.environ.get("UFO_VIDEO_CAMERA_FOLLOW_ROBOT", "0") == "1":
+                            focus_xy = data.xpos[base_body_id, :2]
+                        else:
+                            focus_xy = (data.xpos[base_body_id, :2] + box_pos[:2] + goal[:2]) / 3.0
+                        camera.lookat[:] = (float(focus_xy[0]), float(focus_xy[1]), 0.75)
+                        renderer.update_scene(data, camera=camera)
+                        frame = np.asarray(renderer.render()).copy()
+                        frame = _compose_d435i_video_frame(frame, d435i_rgb, d435i_depth)
+                        video_writer.add_image(_annotate_video_frame(frame, video_label))
+                        capture_accumulator -= 1.0
 
             if args.box_drop_force_n > 0.0 and drop_start_step is None:
                 transport_stable_steps = transport_stable_steps + 1 if controller.phase == "transport" else 0
@@ -3420,6 +3569,9 @@ def run(args: argparse.Namespace) -> None:
                     flush=True,
                 )
             controller.update(post_metrics, goal_height=ground_height)
+            if object_state_recorder is not None:
+                object_state_recorder.ever_completed |= controller.phase in ("complete", "push_direct_stop")
+                object_state_recorder.update_success(post_metrics, controller, goal_height=ground_height)
 
             if trace_writer is not None:
                 post_object_lin_vel, post_object_ang_vel = _world_body_velocity(model, data, box_body_id)
@@ -3584,6 +3736,9 @@ def run(args: argparse.Namespace) -> None:
                     )
                     after = data.qpos[box_qpos_address : box_qpos_address + 3].copy()
                     box_relocated = True
+                    if object_state_recorder is not None:
+                        object_state_recorder.reset_success()
+                        pending_discontinuity |= 2
                     event_log.append(
                         {
                             "event": "box_relocated",
@@ -3599,6 +3754,8 @@ def run(args: argparse.Namespace) -> None:
                         flush=True,
                     )
             step += 1
+            if object_state_recorder is not None and object_state_recorder.post_success_complete:
+                break
             if should_print or step % args.log_every == 0:
                 print(
                     f"[interactive] step={step} phase={controller.phase} mode={mode} "
@@ -3672,7 +3829,12 @@ def run(args: argparse.Namespace) -> None:
                 remaining = CONTROL_DT - (time.monotonic() - started)
                 if remaining > 0.0:
                     time.sleep(remaining)
-            if renderer is not None and video_writer is not None and camera is not None:
+            if (
+                not capture_d435i
+                and renderer is not None
+                and video_writer is not None
+                and camera is not None
+            ):
                 capture_accumulator += float(args.video_fps) * CONTROL_DT
                 if capture_accumulator >= 1.0:
                     box_pos = data.qpos[box_qpos_address : box_qpos_address + 3]
@@ -3730,11 +3892,24 @@ def run(args: argparse.Namespace) -> None:
                     video_writer.add_image(_annotate_video_frame(frame, video_label))
                     capture_accumulator -= 1.0
 
+        if object_state_recorder is not None:
+            if object_state_recorder.post_success_complete:
+                recording_termination_reason = "task_complete"
+            elif args.max_steps > 0 and step >= args.max_steps:
+                recording_termination_reason = "max_steps"
+            else:
+                recording_termination_reason = "manual_exit" if args.viewer else "normal_exit"
+            object_state_recorder.close(
+                termination_reason=recording_termination_reason,
+                truncated=recording_termination_reason != "task_complete",
+            )
     if video_writer is not None:
         video_writer.close()
         print(f"[recording] saved MuJoCo video to {args.output_path}", flush=True)
     if renderer is not None:
         renderer.close()
+    if d435i_renderer is not None:
+        d435i_renderer.close()
     if trace_stream is not None:
         trace_stream.close()
         print(f"[trace] saved per-step CSV to {args.trace_csv}", flush=True)

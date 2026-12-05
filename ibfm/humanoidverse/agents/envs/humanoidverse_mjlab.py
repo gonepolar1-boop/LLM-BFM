@@ -38,7 +38,7 @@ from humanoidverse.envs.carry_observations import (
 )
 from humanoidverse.envs.env_utils.history_handler import HistoryHandler as HVHistoryHandler
 from humanoidverse.envs.motion_observations import compute_humanoid_observations_max
-from humanoidverse.utils.helpers import pre_process_config
+from humanoidverse.utils.helpers import D435I_CONFIG, pre_process_config
 from humanoidverse.utils.motion_lib.motion_lib_robot import MotionLibRobot
 from humanoidverse.utils.torch_utils import (
     my_quat_rotate,
@@ -725,22 +725,19 @@ def make_mjlab_ufo_env_cfg(
     if enable_depth:
         sensors.append(
             CameraSensorCfg(
-                name="d435i",
-                parent_body="robot/torso_link",
-                pos=(0.15, 0.0, 0.35),
-                quat=(0.579228, 0.405580, -0.405580, -0.579228),
-                fovy=58.0,
-                width=128,
-                height=72,
+                name=D435I_CONFIG.name,
+                parent_body=D435I_CONFIG.parent_body,
+                pos=tuple(D435I_CONFIG.pos),
+                quat=tuple(D435I_CONFIG.quat),
+                fovy=D435I_CONFIG.fovy,
+                width=D435I_CONFIG.width,
+                height=D435I_CONFIG.height,
                 
-                # data_types=("depth",),
-                # use_textures=False,
-                # use_shadows=False,
-                data_types=("rgb", "depth"),
-                use_textures=True,
-                use_shadows=True,
+                data_types=tuple(D435I_CONFIG.data_types),
+                use_textures=D435I_CONFIG.use_textures,
+                use_shadows=D435I_CONFIG.use_shadows,
 
-                enabled_geom_groups=(0, 1, 2),
+                enabled_geom_groups=tuple(D435I_CONFIG.enabled_geom_groups),
             )
         )
     if carry_box is not None:
@@ -1010,7 +1007,7 @@ class HumanoidVerseMjlabCore:
         )
         self.enable_depth = creation_config.enable_depth
         if self.enable_depth:
-            self.depth_camera = mjlab_env.scene["d435i"]
+            self.depth_camera = mjlab_env.scene[D435I_CONFIG.name]
 
         self.device = str(mjlab_env.device)
         self.num_envs = int(mjlab_env.num_envs)
@@ -1931,17 +1928,20 @@ class HumanoidVerseMjlabCore:
         depth = self.depth_camera.data.depth
         depth = depth.permute(0, 3, 1, 2)
         depth = torch.where(
-            torch.isfinite(depth) & (depth > 0),
+            torch.isfinite(depth) & (depth > D435I_CONFIG.depth_clip_min_m),
             depth,
-            2.5,
+            D435I_CONFIG.depth_clip_max_m,
         )
         depth = F.interpolate(
             depth,
-            size=(36, 64),
+            size=tuple(D435I_CONFIG.depth_output_size),
             mode="bilinear",
             align_corners=False,
         )
-        depth = depth.clamp(0.0, 2.5) / 2.5
+        depth = depth.clamp(
+            D435I_CONFIG.depth_clip_min_m,
+            D435I_CONFIG.depth_clip_max_m,
+        ) / D435I_CONFIG.depth_normalization_max_m
         return depth.contiguous()
 
     def set_is_evaluating(self, global_rank: int = 0):
