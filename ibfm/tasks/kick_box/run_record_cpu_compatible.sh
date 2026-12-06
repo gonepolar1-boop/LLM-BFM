@@ -98,10 +98,10 @@ UFO_PUSH_V2_STALL_PULSE_BLEND_MAX=0.0 \
   --motion-cache cache/motion_data/g1_carry_box_omniretarget_no_foot/g1_carry_box_omniretarget_no_foot_full_grounded_mujoco_hysteresis_4p5_6cm_ufo.pkl \
   --motion-id 67 \
   --initial-frame 0 \
-  --initial-distance 1.0 \
+  --initial-distance "${INITIAL_DISTANCE:-1.0}" \
   --initial-box-center-height 0.186028293 \
-  --goal-offset-x 2.0 \
-  --goal-offset-y 0.0 \
+  --goal-offset-x "${GOAL_OFFSET_X:-2.0}" \
+  --goal-offset-y "${GOAL_OFFSET_Y:-0.0}" \
   --relocate-box-offset "${RELOCATE_BOX_X:-0}" "${RELOCATE_BOX_Y:-0}" \
   --relocate-after-complete-seconds "${RELOCATE_AFTER_SECONDS:-2}" \
   --contact-source physical \

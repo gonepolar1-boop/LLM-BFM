@@ -28,6 +28,7 @@ import torch
 import yaml
 
 from humanoidverse.agents.load_utils import load_model_from_checkpoint_dir
+from humanoidverse.utils.helpers import D435I_CONFIG
 from humanoidverse.envs.carry_observations import (
     build_object_context,
     compute_carry_object_observation,
@@ -47,7 +48,6 @@ HAND_GEOM_NAMES = ("left_hand_collision", "right_hand_collision")
 HISTORY_LENGTH = 4
 CONTROL_DT = 0.02
 SIM_DT = 0.005
-
 
 def _reflected_inertia(
     rotor_inertia: tuple[float, float, float],
@@ -110,6 +110,7 @@ def _build_model(
     render_size: int,
     show_goal_marker: bool = False,
     goal_marker_radius: float = 0.20,
+    enable_d435i: bool = False,
 ) -> mujoco.MjModel:
     half_size = np.asarray(box_cfg["half_size"], dtype=np.float64)
     volume = float(8.0 * np.prod(half_size))
@@ -121,6 +122,15 @@ def _build_model(
 
     spec = mujoco.MjSpec.from_file(str(robot_xml))
     spec.option.timestep = SIM_DT
+    if enable_d435i:
+        spec.body(D435I_CONFIG.parent_body.rsplit("/", 1)[-1]).add_camera(
+            name=D435I_CONFIG.name,
+            pos=tuple(D435I_CONFIG.pos),
+            quat=tuple(D435I_CONFIG.quat),
+            fovy=D435I_CONFIG.fovy,
+            resolution=[D435I_CONFIG.width, D435I_CONFIG.height],
+            proj=mujoco.mjtProjection.mjPROJ_PERSPECTIVE,
+        )
     spec.worldbody.add_geom(
         name=FLOOR_GEOM_NAME,
         type=mujoco.mjtGeom.mjGEOM_PLANE,
@@ -168,6 +178,91 @@ def _build_model(
     model.vis.global_.offwidth = max(int(model.vis.global_.offwidth), int(render_size))
     model.vis.global_.offheight = max(int(model.vis.global_.offheight), int(render_size))
     return model
+
+
+def _render_d435i(
+    renderer: mujoco.Renderer,
+    data: mujoco.MjData,
+    *,
+    render_rgb: bool = True,
+    box_geom_id: int | None = None,
+    goal_geom_id: int | None = None,
+    scene_option: mujoco.MjvOption | None = None,
+) -> tuple[np.ndarray | None, np.ndarray, dict[str, int | bool | float]]:
+    renderer.update_scene(data, camera=D435I_CONFIG.name, scene_option=scene_option)
+    renderer.scene.flags[mujoco.mjtRndFlag.mjRND_SHADOW] = bool(D435I_CONFIG.use_shadows)
+    if goal_geom_id is not None:
+        scene = renderer.scene
+        for geom in scene.geoms[: scene.ngeom]:
+            if (
+                int(geom.objtype) == int(mujoco.mjtObj.mjOBJ_GEOM)
+                and int(geom.objid) == int(goal_geom_id)
+            ):
+                geom.size[:] = 0.0
+                break
+
+    rgb = np.asarray(renderer.render()).copy() if render_rgb else None
+    renderer.enable_depth_rendering()
+    try:
+        depth = np.asarray(renderer.render(), dtype=np.float32).copy()
+    finally:
+        renderer.disable_depth_rendering()
+
+    visibility: dict[str, int | bool | float] = {}
+    if box_geom_id is not None:
+        renderer.enable_segmentation_rendering()
+        try:
+            segmentation = np.asarray(renderer.render(), dtype=np.int32)
+            box_mask = (
+                (segmentation[..., 0] == int(box_geom_id))
+                & (segmentation[..., 1] == int(mujoco.mjtObj.mjOBJ_GEOM))
+            )
+            visible_pixels = int(np.count_nonzero(box_mask))
+            visibility = {
+                "visible_pixels": visible_pixels,
+                "visible": bool(visible_pixels > 0),
+                "image_occupancy": float(visible_pixels / box_mask.size),
+            }
+        finally:
+            renderer.disable_segmentation_rendering()
+
+    return rgb, depth, visibility
+
+
+def _d435i_video_shape(render_size: int) -> tuple[int, int]:
+    scale = max(1, int(render_size) // (2 * D435I_CONFIG.height))
+    return int(render_size), int(render_size) + D435I_CONFIG.width * scale
+
+
+def _compose_d435i_video_frame(
+    third_person: np.ndarray,
+    rgb: np.ndarray,
+    depth: np.ndarray,
+) -> np.ndarray:
+    height = int(third_person.shape[0])
+    scale = max(1, height // (2 * D435I_CONFIG.height))
+    image_height = D435I_CONFIG.height * scale
+    image_width = D435I_CONFIG.width * scale
+    panel = np.zeros((height, image_width, 3), dtype=np.uint8)
+
+    rgb_panel = np.repeat(np.repeat(rgb, scale, axis=0), scale, axis=1)
+    raw_depth = np.asarray(depth, dtype=np.float32)
+    depth_m = np.where(
+        np.isfinite(raw_depth) & (raw_depth > D435I_CONFIG.depth_clip_min_m),
+        np.clip(
+            raw_depth,
+            D435I_CONFIG.depth_clip_min_m,
+            D435I_CONFIG.depth_clip_max_m,
+        ),
+        D435I_CONFIG.depth_clip_max_m,
+    )
+    depth_gray = np.rint(depth_m / D435I_CONFIG.depth_normalization_max_m * 255.0).astype(np.uint8)
+    depth_rgb = np.repeat(depth_gray[..., None], 3, axis=-1)
+    depth_panel = np.repeat(np.repeat(depth_rgb, scale, axis=0), scale, axis=1)
+
+    panel[:image_height] = rgb_panel
+    panel[height - image_height:] = depth_panel
+    return np.concatenate((third_person, panel), axis=1)
 
 
 def _joint_addresses(model: mujoco.MjModel, joint_names: list[str]) -> tuple[np.ndarray, np.ndarray]:

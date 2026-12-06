@@ -22,7 +22,7 @@ HERE = Path(__file__).resolve().parent
 BUNDLE = HERE.parent
 REPO = BUNDLE.parents[1]
 def main() -> None:
-    output = BUNDLE / "random_height_scene"
+    output = Path(os.environ.get("SCENE_DIR", str(BUNDLE / "random_height_scene"))).resolve()
     output.mkdir(parents=True, exist_ok=True)
     box_size = 0.30
     initial_z = 0.65
@@ -42,6 +42,7 @@ def main() -> None:
     )
     sample = {
         "episode_id": 0,
+        "scene_seed": scene_seed,
         "box_x": 1.0,
         "box_y": 0.0,
         "box_z": initial_z,
