@@ -1,0 +1,292 @@
+"""Sequence model for depth-based object state estimation."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Any, Literal
+
+import torch
+import torch.nn.functional as F
+from torch import Tensor, nn
+from torch.nn.utils.rnn import pack_padded_sequence, pad_packed_sequence
+
+from ..base import BaseConfig
+
+
+def orthonormalize_rotation(rotation_6d: Tensor, eps: float = 1e-6) -> Tensor:
+    """Orthonormalize concatenated rotated +X tangent and +Z normal axes.
+
+    The input/output convention matches humanoidverse.utils.torch_utils.quat_to_tan_norm:
+    the first three values are the rotated +X axis and the last three are
+    the rotated +Z axis. Degenerate vectors use deterministic perpendicular
+    fallbacks so the result remains a valid rotation without dividing by zero.
+    """
+    tangent = rotation_6d[..., :3]
+    normal = rotation_6d[..., 3:]
+
+    tangent_norm = torch.linalg.vector_norm(tangent, dim=-1, keepdim=True)
+    tangent_unit = tangent / tangent_norm.clamp_min(eps)
+    tangent_fallback = torch.zeros_like(tangent)
+    tangent_fallback[..., 0] = 1.0
+    tangent_unit = torch.where(
+        tangent_norm > eps, tangent_unit, tangent_fallback
+    )
+
+    normal_orthogonal = normal - (
+        (normal * tangent_unit).sum(dim=-1, keepdim=True) * tangent_unit
+    )
+    normal_orthogonal = normal_orthogonal - (
+        (normal_orthogonal * tangent_unit).sum(dim=-1, keepdim=True)
+        * tangent_unit
+    )
+    normal_norm = torch.linalg.vector_norm(
+        normal_orthogonal, dim=-1, keepdim=True
+    )
+    normal_unit = normal_orthogonal / normal_norm.clamp_min(eps)
+
+    # Pick the coordinate axis least aligned with the tangent, then project it
+    # into the tangent's perpendicular plane for a stable degenerate fallback.
+    least_aligned = tangent_unit.abs().argmin(dim=-1)
+    basis = F.one_hot(least_aligned, num_classes=3).to(dtype=tangent_unit.dtype)
+    normal_fallback = basis - (
+        (basis * tangent_unit).sum(dim=-1, keepdim=True) * tangent_unit
+    )
+    normal_fallback = normal_fallback / torch.linalg.vector_norm(
+        normal_fallback, dim=-1, keepdim=True
+    ).clamp_min(eps)
+    normal_unit = torch.where(
+        normal_norm > eps, normal_unit, normal_fallback
+    )
+
+    # Re-close the frame to remove residual float error in the X/Z dot product.
+    bitangent = F.normalize(
+        torch.cross(normal_unit, tangent_unit, dim=-1), dim=-1, eps=eps
+    )
+    normal_unit = F.normalize(
+        torch.cross(tangent_unit, bitangent, dim=-1), dim=-1, eps=eps
+    )
+    return torch.cat((tangent_unit, normal_unit), dim=-1)
+
+
+def rotation_6d_to_matrix(rotation_6d: Tensor, eps: float = 1e-6) -> Tensor:
+    """Convert tangent/+Z-normal 6D rotations to matrices with axes as columns."""
+    axes = orthonormalize_rotation(rotation_6d, eps=eps)
+    tangent = axes[..., :3]
+    normal = axes[..., 3:]
+    bitangent = torch.cross(normal, tangent, dim=-1)
+    return torch.stack((tangent, bitangent, normal), dim=-1)
+
+
+class ObjectStateEstimatorConfig(BaseConfig):
+    hidden_dim: Literal[128] = 128
+    depth_embedding_dim: Literal[128] = 128
+    proprio_embedding_dim: Literal[64] = 64
+    rotation_representation: Literal["rotated_x_tangent_then_z_normal"] = (
+        "rotated_x_tangent_then_z_normal"
+    )
+
+    def build(
+        self,
+        normalization: Mapping[str, Mapping[str, Any]] | None = None,
+    ) -> ObjectStateEstimator:
+        return ObjectStateEstimator(normalization=normalization, cfg=self)
+
+
+class ObjectStateEstimator(nn.Module):
+    """Depth + proprioception recurrent estimator with sequence-aware padding."""
+
+    input_depth_shape = (1, 36, 64)
+    proprio_dim = 93
+    output_dims = {
+        "position": 3,
+        "rotation": 6,
+        "linear_vel": 3,
+        "angular_vel": 3,
+        "contact": 2,
+        "visibility": 1,
+    }
+    _normalized_targets = ("position", "linear_vel", "angular_vel")
+
+    def __init__(
+        self,
+        normalization: Mapping[str, Mapping[str, Any]] | None = None,
+        cfg: ObjectStateEstimatorConfig | None = None,
+    ) -> None:
+        super().__init__()
+        self.cfg = cfg or ObjectStateEstimatorConfig()
+        self.hidden_size = self.cfg.hidden_dim
+        fusion_dim = (
+            self.cfg.depth_embedding_dim + self.cfg.proprio_embedding_dim
+        )
+
+        self.depth_encoder = nn.Sequential(
+            nn.Conv2d(1, 16, kernel_size=3, stride=2, padding=1),
+            nn.ELU(),
+            nn.Conv2d(16, 32, kernel_size=3, stride=2, padding=1),
+            nn.ELU(),
+            nn.Conv2d(32, 64, kernel_size=3, stride=2, padding=1),
+            nn.ELU(),
+        )
+        self.depth_projection = nn.Sequential(
+            nn.Linear(64 * 5 * 8, self.cfg.depth_embedding_dim),
+            nn.LayerNorm(self.cfg.depth_embedding_dim),
+        )
+        self.proprio_encoder = nn.Sequential(
+            nn.Linear(self.proprio_dim, 128),
+            nn.ELU(),
+            nn.Linear(128, self.cfg.proprio_embedding_dim),
+        )
+        self.gru = nn.GRU(
+            input_size=fusion_dim,
+            hidden_size=self.hidden_size,
+            num_layers=1,
+            batch_first=True,
+        )
+
+        self.position_head = nn.Linear(self.hidden_size, 3)
+        self.rotation_head = nn.Linear(self.hidden_size, 6)
+        self.linear_vel_head = nn.Linear(self.hidden_size, 3)
+        self.angular_vel_head = nn.Linear(self.hidden_size, 3)
+        self.contact_head = nn.Linear(self.hidden_size, 2)
+        self.visibility_head = nn.Linear(self.hidden_size, 1)
+
+        for name in self._normalized_targets:
+            if normalization is None:
+                mean = torch.zeros(3, dtype=torch.float32)
+                std = torch.ones(3, dtype=torch.float32)
+            else:
+                mean = torch.as_tensor(
+                    normalization[name]["mean"], dtype=torch.float32
+                )
+                std = torch.as_tensor(
+                    normalization[name]["std"], dtype=torch.float32
+                )
+            self.register_buffer(f"{name}_mean", mean)
+            self.register_buffer(f"{name}_std", std)
+
+    def _run_gru(
+        self,
+        features: Tensor,
+        initial_hidden: Tensor,
+        lengths: Tensor | None,
+    ) -> tuple[Tensor, Tensor]:
+        batch_size, time_steps, _ = features.shape
+        with torch.autocast(device_type=features.device.type, enabled=False):
+            features = features.float()
+            initial_hidden = initial_hidden.float()
+            if lengths is None:
+                return self.gru(features, initial_hidden)
+
+            lengths = torch.as_tensor(
+                lengths, device="cpu", dtype=torch.long
+            )
+            active_cpu = torch.nonzero(lengths != 0, as_tuple=False).flatten()
+            active = active_cpu.to(features.device)
+            outputs = features.new_zeros((batch_size, time_steps, self.hidden_size))
+            final_hidden = initial_hidden
+            if active.numel() == 0:
+                return outputs, final_hidden
+
+            active_features = features.index_select(0, active)
+            active_hidden = initial_hidden.index_select(1, active)
+            active_lengths = lengths.index_select(0, active_cpu)
+            packed = pack_padded_sequence(
+                active_features,
+                active_lengths,
+                batch_first=True,
+                enforce_sorted=False,
+            )
+            packed_output, active_final_hidden = self.gru(packed, active_hidden)
+            active_output, _ = pad_packed_sequence(
+                packed_output, batch_first=True, total_length=time_steps
+            )
+            outputs = outputs.index_copy(0, active, active_output)
+            final_hidden = initial_hidden.index_copy(
+                1, active, active_final_hidden
+            )
+            return outputs, final_hidden
+
+    def _denormalize(self, name: str, value: Tensor) -> Tensor:
+        mean = getattr(self, f"{name}_mean")
+        std = getattr(self, f"{name}_std")
+        return value * std + mean
+
+    def forward(
+        self,
+        depth: Tensor,
+        proprio: Tensor,
+        hidden: Tensor | None = None,
+        *,
+        lengths: Tensor | None = None,
+        reset: Tensor | None = None,
+    ) -> tuple[dict[str, Tensor], Tensor]:
+        """Estimate object state from one frame or a padded sequence.
+
+        Sequence inputs are depth [B,T,1,36,64] and proprio [B,T,93].
+        Single-step inputs may omit T: depth [B,1,36,64] and proprio [B,93].
+        lengths gives each sequence's valid prefix length; zero-length lanes
+        preserve their incoming hidden state. reset zeros selected lanes'
+        incoming hidden state before processing the sequence.
+        """
+        single_step = depth.ndim == 4
+        if single_step:
+            depth = depth.unsqueeze(1)
+            proprio = proprio.unsqueeze(1)
+
+        batch_size, time_steps = depth.shape[:2]
+        depth_features = self.depth_encoder(
+            depth.reshape(batch_size * time_steps, *self.input_depth_shape)
+        )
+        depth_features = self.depth_projection(depth_features.flatten(start_dim=1))
+        proprio_features = self.proprio_encoder(
+            proprio.reshape(batch_size * time_steps, self.proprio_dim)
+        )
+        fused = torch.cat((depth_features, proprio_features), dim=-1)
+        fused = fused.reshape(
+            batch_size,
+            time_steps,
+            self.cfg.depth_embedding_dim + self.cfg.proprio_embedding_dim,
+        )
+
+        if hidden is None:
+            initial_hidden = torch.zeros(
+                1,
+                batch_size,
+                self.hidden_size,
+                dtype=torch.float32,
+                device=fused.device,
+            )
+        else:
+            initial_hidden = hidden.to(device=fused.device, dtype=torch.float32)
+
+        if reset is not None:
+            reset_mask = torch.as_tensor(
+                reset, device=fused.device, dtype=torch.bool
+            )
+            initial_hidden = initial_hidden.masked_fill(
+                reset_mask.view(1, batch_size, 1), 0.0
+            )
+
+        recurrent, new_hidden = self._run_gru(fused, initial_hidden, lengths)
+
+        # Keep rotation normalization outside reduced precision for stability.
+        raw_rotation = self.rotation_head(recurrent).float()
+        predictions = {
+            "position": self._denormalize(
+                "position", self.position_head(recurrent)
+            ),
+            "rotation": orthonormalize_rotation(raw_rotation),
+            "linear_vel": self._denormalize(
+                "linear_vel", self.linear_vel_head(recurrent)
+            ),
+            "angular_vel": self._denormalize(
+                "angular_vel", self.angular_vel_head(recurrent)
+            ),
+            "contact": self.contact_head(recurrent),
+            "visibility": self.visibility_head(recurrent),
+        }
+
+        if single_step:
+            predictions = {name: value[:, 0] for name, value in predictions.items()}
+        return predictions, new_hidden
+
