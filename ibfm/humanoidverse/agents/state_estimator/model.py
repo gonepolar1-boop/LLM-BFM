@@ -77,10 +77,56 @@ def rotation_6d_to_matrix(rotation_6d: Tensor, eps: float = 1e-6) -> Tensor:
     return torch.stack((tangent, bitangent, normal), dim=-1)
 
 
+class ResidualDepthEncoder(nn.Module):
+    """Small residual CNN with the same output shape as the baseline encoder."""
+
+    def __init__(self, input_channels: int) -> None:
+        super().__init__()
+        self.stem = nn.Sequential(
+            nn.Conv2d(input_channels, 16, kernel_size=3, stride=2, padding=1),
+            nn.ELU(),
+        )
+        self.blocks = nn.Sequential(
+            ResidualConvBlock(16, 32, stride=2),
+            ResidualConvBlock(32, 64, stride=2),
+        )
+
+    def forward(self, depth: Tensor) -> Tensor:
+        return self.blocks(self.stem(depth))
+
+
+class ResidualConvBlock(nn.Module):
+    """Two-layer residual convolution block with a strided projection skip."""
+
+    def __init__(self, in_channels: int, out_channels: int, stride: int) -> None:
+        super().__init__()
+        self.conv1 = nn.Conv2d(
+            in_channels, out_channels, kernel_size=3, stride=stride, padding=1
+        )
+        self.conv2 = nn.Conv2d(
+            out_channels, out_channels, kernel_size=3, padding=1
+        )
+        self.skip = (
+            nn.Identity()
+            if in_channels == out_channels and stride == 1
+            else nn.Conv2d(in_channels, out_channels, kernel_size=1, stride=stride)
+        )
+        self.activation = nn.ELU()
+
+    def forward(self, value: Tensor) -> Tensor:
+        residual = self.skip(value)
+        value = self.activation(self.conv1(value))
+        return self.activation(self.conv2(value) + residual)
+
+
 class ObjectStateEstimatorConfig(BaseConfig):
-    hidden_dim: Literal[128] = 128
+    hidden_dim: Literal[128, 256] = 128
     depth_embedding_dim: Literal[128] = 128
     proprio_embedding_dim: Literal[64] = 64
+    proprio_dim: int = 93
+    depth_channels: Literal[1, 2] = 1
+    depth_encoder_type: Literal["baseline", "residual"] = "baseline"
+    fusion_type: Literal["concat", "gated"] = "concat"
     rotation_representation: Literal["rotated_x_tangent_then_z_normal"] = (
         "rotated_x_tangent_then_z_normal"
     )
@@ -115,18 +161,26 @@ class ObjectStateEstimator(nn.Module):
         super().__init__()
         self.cfg = cfg or ObjectStateEstimatorConfig()
         self.hidden_size = self.cfg.hidden_dim
+        self.proprio_dim = self.cfg.proprio_dim
+        self.depth_channels = self.cfg.depth_channels
+        if self.proprio_dim < 1:
+            raise ValueError("proprio_dim must be a positive integer")
+        self.input_depth_shape = (self.depth_channels, 36, 64)
         fusion_dim = (
             self.cfg.depth_embedding_dim + self.cfg.proprio_embedding_dim
         )
 
-        self.depth_encoder = nn.Sequential(
-            nn.Conv2d(1, 16, kernel_size=3, stride=2, padding=1),
-            nn.ELU(),
-            nn.Conv2d(16, 32, kernel_size=3, stride=2, padding=1),
-            nn.ELU(),
-            nn.Conv2d(32, 64, kernel_size=3, stride=2, padding=1),
-            nn.ELU(),
-        )
+        if self.cfg.depth_encoder_type == "baseline":
+            self.depth_encoder = nn.Sequential(
+                nn.Conv2d(self.depth_channels, 16, kernel_size=3, stride=2, padding=1),
+                nn.ELU(),
+                nn.Conv2d(16, 32, kernel_size=3, stride=2, padding=1),
+                nn.ELU(),
+                nn.Conv2d(32, 64, kernel_size=3, stride=2, padding=1),
+                nn.ELU(),
+            )
+        else:
+            self.depth_encoder = ResidualDepthEncoder(self.depth_channels)
         self.depth_projection = nn.Sequential(
             nn.Linear(64 * 5 * 8, self.cfg.depth_embedding_dim),
             nn.LayerNorm(self.cfg.depth_embedding_dim),
@@ -136,6 +190,14 @@ class ObjectStateEstimator(nn.Module):
             nn.ELU(),
             nn.Linear(128, self.cfg.proprio_embedding_dim),
         )
+        if self.cfg.fusion_type == "gated":
+            self.depth_gate_projection = nn.Linear(
+                self.cfg.depth_embedding_dim, fusion_dim
+            )
+            self.proprio_gate_projection = nn.Linear(
+                self.cfg.proprio_embedding_dim, fusion_dim
+            )
+            self.fusion_gate = nn.Linear(fusion_dim, fusion_dim)
         self.gru = nn.GRU(
             input_size=fusion_dim,
             hidden_size=self.hidden_size,
@@ -222,8 +284,9 @@ class ObjectStateEstimator(nn.Module):
     ) -> tuple[dict[str, Tensor], Tensor]:
         """Estimate object state from one frame or a padded sequence.
 
-        Sequence inputs are depth [B,T,1,36,64] and proprio [B,T,93].
-        Single-step inputs may omit T: depth [B,1,36,64] and proprio [B,93].
+        Sequence inputs are depth [B,T,C,36,64] and proprio [B,T,D], where C
+        and D are configured by depth_channels and proprio_dim.
+        Single-step inputs may omit T: depth [B,C,36,64] and proprio [B,D].
         lengths gives each sequence's valid prefix length; zero-length lanes
         preserve their incoming hidden state. reset zeros selected lanes'
         incoming hidden state before processing the sequence.
@@ -241,7 +304,15 @@ class ObjectStateEstimator(nn.Module):
         proprio_features = self.proprio_encoder(
             proprio.reshape(batch_size * time_steps, self.proprio_dim)
         )
-        fused = torch.cat((depth_features, proprio_features), dim=-1)
+        if self.cfg.fusion_type == "gated":
+            fusion_inputs = torch.cat((depth_features, proprio_features), dim=-1)
+            gate = torch.sigmoid(self.fusion_gate(fusion_inputs))
+            fused = (
+                gate * self.depth_gate_projection(depth_features)
+                + (1.0 - gate) * self.proprio_gate_projection(proprio_features)
+            )
+        else:
+            fused = torch.cat((depth_features, proprio_features), dim=-1)
         fused = fused.reshape(
             batch_size,
             time_steps,

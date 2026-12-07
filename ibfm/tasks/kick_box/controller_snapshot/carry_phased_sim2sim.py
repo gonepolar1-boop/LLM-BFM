@@ -279,6 +279,7 @@ def _annotate_video_frame(frame: np.ndarray, label: str | None) -> np.ndarray:
 
 from humanoidverse.agents.load_utils import load_model_from_checkpoint_dir
 from humanoidverse.agents.buffers.object_state import ObjectStateRecorder
+from humanoidverse.agents.state_estimator.evaluation import ObjectStateEvaluation
 from humanoidverse.utils.helpers import D435I_CONFIG
 from humanoidverse.carry_goal_sim2sim import (
     BOX_BODY_NAME,
@@ -2591,7 +2592,7 @@ def run(args: argparse.Namespace) -> None:
     if args.box_condim is not None:
         box_cfg = dict(box_cfg, sim2sim_box_condim=args.box_condim)
     collect_object_state = os.environ.get("UFO_COLLECT_OBJECT_STATE", "0") == "1"
-    capture_d435i = collect_object_state or os.environ.get("UFO_D435I_CAPTURE", "0") == "1"
+    capture_d435i = collect_object_state or os.environ.get("UFO_D435I_CAPTURE", "0") == "1" or bool(os.environ.get("UFO_EVAL_RESULT"))
     model = _build_model(
         Path(robot_training.robot.xml_path),
         box_cfg,
@@ -3128,6 +3129,15 @@ def run(args: argparse.Namespace) -> None:
             f"({args.relocate_box_offset[0]:.2f}, {args.relocate_box_offset[1]:.2f})m",
             flush=True,
         )
+    object_evaluation = None
+    if os.environ.get("UFO_EVAL_RESULT"):
+        object_evaluation = ObjectStateEvaluation(
+            model, observer, d435i_renderer, d435i_scene_option, robot_training, "kick_box", goal_geom_id,
+        )
+    control_metrics = _controller_metrics if object_evaluation is None else (
+        lambda model, data, **kwargs: object_evaluation.controller_inputs(_controller_metrics, data, current_action, **kwargs)
+    )
+
     viewer_context = (
         mujoco.viewer.launch_passive(model, data, key_callback=key_callback)
         if args.viewer
@@ -3188,6 +3198,8 @@ def run(args: argparse.Namespace) -> None:
                     (initial_dof_pos - defaults) / target_scale, -args.action_clip, args.action_clip
                 )
                 observer.reset_history()
+                if object_evaluation is not None:
+                    object_evaluation.reset()
                 controller.reset()
                 contact_hysteresis.reset()
                 data.xfrc_applied[:] = 0.0
@@ -3209,6 +3221,8 @@ def run(args: argparse.Namespace) -> None:
                     root_height=args.start_fallen_root_height,
                 )
                 observer.reset_history()
+                if object_evaluation is not None:
+                    object_evaluation.reset()
                 contact_hysteresis.reset()
                 if object_state_recorder is not None:
                     pending_discontinuity |= 4
@@ -3258,6 +3272,8 @@ def run(args: argparse.Namespace) -> None:
                 hand_contact=contact,
                 current_action=current_action,
             )
+            if object_evaluation is not None:
+                observation = object_evaluation.replace_observation(observation, data, goal, current_action)
             if privileged_dim:
                 object_context = observation["state"][:, -privileged_object_context_dim:]
                 privileged_state = _build_privileged_state(
@@ -3274,7 +3290,7 @@ def run(args: argparse.Namespace) -> None:
                         f"expected (*, {privileged_dim})"
                     )
                 observation["privileged_state"] = privileged_state
-            metrics = _controller_metrics(
+            metrics = control_metrics(
                 model,
                 data,
                 base_body_id=base_body_id,
@@ -3292,7 +3308,7 @@ def run(args: argparse.Namespace) -> None:
                     key: value.clone() for key, value in observation.items()
                 }
             active_phase = controller.phase
-            box_pos = data.qpos[box_qpos_address : box_qpos_address + 3]
+            box_pos = data.qpos[box_qpos_address : box_qpos_address + 3] if object_evaluation is None else object_evaluation.box_position(data)
             policy_observation, latent, mode = controller.latent(
                 policy,
                 observation,
@@ -3309,6 +3325,8 @@ def run(args: argparse.Namespace) -> None:
             raw_action = policy.act(policy_observation, latent, mean=True)[0].detach().cpu().numpy()
             if object_state_recorder is not None:
                 actor_prompt_snapshot = object_state_recorder.actor_prompt
+            if object_evaluation is not None:
+                object_evaluation.compare_action(policy, policy_observation, latent, raw_action)
             current_action = np.clip(raw_action * float(robot_training.normalize_action_to), -args.action_clip, args.action_clip)
             applied_arm_stand_weight = 0.0
             if (
@@ -3420,7 +3438,7 @@ def run(args: argparse.Namespace) -> None:
                 height_guard_cooldown_steps = 0
             q_target = np.clip(defaults + current_action * target_scale, limits[:, 0], limits[:, 1])
             d435i_rgb = d435i_depth = None
-            if d435i_renderer is not None:
+            if d435i_renderer is not None and (object_evaluation is None or args.save_mp4 or collect_object_state):
                 d435i_rgb, d435i_depth, visibility = _render_d435i(
                     d435i_renderer,
                     data,
@@ -3468,7 +3486,7 @@ def run(args: argparse.Namespace) -> None:
                 if renderer is not None and video_writer is not None and camera is not None:
                     capture_accumulator += float(args.video_fps) * CONTROL_DT
                     if capture_accumulator >= 1.0:
-                        box_pos = data.qpos[box_qpos_address : box_qpos_address + 3]
+                        box_pos = data.qpos[box_qpos_address : box_qpos_address + 3] if object_evaluation is None else object_evaluation.box_position(data)
                         if os.environ.get("UFO_VIDEO_CAMERA_FOLLOW_ROBOT", "0") == "1":
                             focus_xy = data.xpos[base_body_id, :2]
                         else:
@@ -3539,7 +3557,7 @@ def run(args: argparse.Namespace) -> None:
                 if args.contact_source == "physical"
                 else post_hysteresis_contact
             )
-            post_metrics = _controller_metrics(
+            post_metrics = control_metrics(
                 model,
                 data,
                 base_body_id=base_body_id,
@@ -3569,6 +3587,8 @@ def run(args: argparse.Namespace) -> None:
                     flush=True,
                 )
             controller.update(post_metrics, goal_height=ground_height)
+            if object_evaluation is not None:
+                object_evaluation.update_score(object_evaluation.truth_metrics, controller, ground_height)
             if object_state_recorder is not None:
                 object_state_recorder.ever_completed |= controller.phase in ("complete", "push_direct_stop")
                 object_state_recorder.update_success(post_metrics, controller, goal_height=ground_height)
@@ -3754,6 +3774,8 @@ def run(args: argparse.Namespace) -> None:
                         flush=True,
                     )
             step += 1
+            if object_evaluation is not None and object_evaluation.tracker.post_success_complete:
+                break
             if object_state_recorder is not None and object_state_recorder.post_success_complete:
                 break
             if should_print or step % args.log_every == 0:
@@ -3837,7 +3859,7 @@ def run(args: argparse.Namespace) -> None:
             ):
                 capture_accumulator += float(args.video_fps) * CONTROL_DT
                 if capture_accumulator >= 1.0:
-                    box_pos = data.qpos[box_qpos_address : box_qpos_address + 3]
+                    box_pos = data.qpos[box_qpos_address : box_qpos_address + 3] if object_evaluation is None else object_evaluation.box_position(data)
                     if os.environ.get("UFO_VIDEO_CAMERA_FOLLOW_ROBOT", "0") == "1":
                         focus_xy = data.xpos[base_body_id, :2]
                     else:
@@ -3917,6 +3939,8 @@ def run(args: argparse.Namespace) -> None:
         event_path = args.output_path.with_suffix(".events.json")
         event_path.write_text(json.dumps(event_log, indent=2), encoding="utf-8")
         print(f"[disturbance] event log saved to {event_path}", flush=True)
+    if object_evaluation is not None:
+        object_evaluation.finish(args.summary_path)
     if args.summary_path is not None:
         summary = _summarize_speed_rollout(rollout_history, final_phase=controller.phase)
         summary.update(

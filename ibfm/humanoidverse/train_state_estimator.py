@@ -15,6 +15,7 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 from torch.utils._pytree import tree_map
+from torch.optim.swa_utils import AveragedModel, get_ema_multi_avg_fn
 
 from humanoidverse.agents.buffers.object_state_dataset import ObjectStateDataset
 from humanoidverse.agents.misc.loggers import CSVLogger
@@ -209,6 +210,20 @@ def _write_checkpoint(path, payload):
     temporary.replace(path)
 
 
+def _convergence(history, window, tolerance):
+    if len(history) < 2 * window:
+        return False
+    for name in ("train", "validation", "position", "rotation"):
+        older = torch.tensor([row[name] for row in history[-2 * window:-window]], dtype=torch.float64)
+        recent = torch.tensor([row[name] for row in history[-window:]], dtype=torch.float64)
+        scale = max(abs(float(older.mean())), 1e-8)
+        if abs(float(recent.mean() - older.mean())) / scale > tolerance:
+            return False
+        if float(recent.std(unbiased=False)) / max(abs(float(recent.mean())), 1e-8) > 0.05:
+            return False
+    return True
+
+
 def train(args):
     device = torch.device(args.device)
     if device.type == "cuda":
@@ -219,12 +234,52 @@ def train(args):
     split_dir = args.split_dir if args.split_dir.is_absolute() else REPO_ROOT / args.split_dir
     work_dir = args.work_dir if args.work_dir.is_absolute() else REPO_ROOT / args.work_dir
     work_dir = work_dir.resolve()
-    if work_dir.exists() and any(work_dir.iterdir()):
+    checkpoint = None
+    if args.resume:
+        checkpoint = torch.load(work_dir / "checkpoint" / "latest.pt", map_location="cpu", weights_only=False)
+        fixed_fields = ("batch_size", "chunk_length", "lr", "weight_decay", "gradient_clip", "seed", "amp")
+        previous_train = checkpoint["config"]["train"]
+        changed = [name for name in fixed_fields if getattr(args, name) != previous_train[name]]
+        for name in ("scheduler", "scheduler_patience", "min_lr", "ema_decay"):
+            if name in previous_train and getattr(args, name) != previous_train[name]:
+                changed.append(name)
+        if changed:
+            raise ValueError(f"Resume changes training settings: {', '.join(changed)}")
+    elif work_dir.exists() and any(work_dir.iterdir()):
         raise FileExistsError(f"Training output is not empty: {work_dir}; choose a new --work-dir.")
-    dataset = ObjectStateDataset(dataset_root.resolve(), split_dir.resolve())
-    normalization = dataset.normalization_statistics()
-    model = ObjectStateEstimatorConfig().build(normalization=normalization).to(device)
+    features = checkpoint["config"].get("features", {}) if checkpoint is not None else {}
+    dataset = ObjectStateDataset(
+        dataset_root.resolve(), split_dir.resolve(),
+        depth_validity=features.get("depth_validity", args.depth_validity),
+        fk_features=features.get("fk_features", args.fk_features),
+        robot_config=features.get("robot_config", args.robot_config),
+    )
+    if checkpoint is not None and dataset.split_info != checkpoint["split"]:
+        raise ValueError("Resume requires the checkpoint's episode split.")
+    if checkpoint is not None and "features" in checkpoint["config"] and dataset.feature_config != checkpoint["config"]["features"]:
+        raise ValueError("Resume feature definitions or robot XML differ from the checkpoint.")
+    normalization = checkpoint["normalization"] if checkpoint is not None else dataset.normalization_statistics()
+    model_cfg = ObjectStateEstimatorConfig(**checkpoint["config"]["model"]) if checkpoint is not None else ObjectStateEstimatorConfig(
+        hidden_dim=args.hidden_dim, depth_encoder_type=args.depth_encoder_type, fusion_type=args.fusion_type,
+        depth_channels=dataset.depth_channels, proprio_dim=dataset.proprio_dim,
+    )
+    model = model_cfg.build(normalization=normalization).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
+    if checkpoint is not None:
+        model.load_state_dict(checkpoint.get("train_model", checkpoint["model"]))
+        optimizer.load_state_dict(checkpoint["optimizer"])
+    scheduler = None
+    if args.scheduler == "plateau":
+        scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+            optimizer, factor=0.5, patience=args.scheduler_patience, threshold=0.01, min_lr=args.min_lr
+        )
+        if checkpoint is not None and checkpoint.get("scheduler") is not None:
+            scheduler.load_state_dict(checkpoint["scheduler"])
+    ema = AveragedModel(model, multi_avg_fn=get_ema_multi_avg_fn(args.ema_decay)) if args.ema_decay else None
+    if ema is not None:
+        if checkpoint is not None and checkpoint.get("ema") is not None:
+            ema.load_state_dict(checkpoint["ema"])
+        ema.module.gru.flatten_parameters()
     standard_deviation = {
         name: torch.tensor(normalization[name]["std"], dtype=torch.float32, device=device)
         for name in ("position", "linear_vel", "angular_vel")
@@ -233,6 +288,7 @@ def train(args):
     config = {
         "train": {name: str(value) if isinstance(value, Path) else value for name, value in vars(args).items()},
         "model": model_config,
+        "features": dataset.feature_config,
         "camera": dataset.camera_config,
         "loss_weights": LOSS_WEIGHTS,
         "regression_loss": "SmoothL1(beta=1.0) on train-standardized position and velocity residuals",
@@ -245,16 +301,41 @@ def train(args):
         "amp": "BF16 encoders/heads, FP32 recurrent state and SO(3) operations" if args.amp else "FP32",
         "test_usage": "Manifest retained for provenance; test episodes are not evaluated or used for selection.",
     }
-    work_dir.mkdir(parents=True)
+    if checkpoint is not None:
+        for key in ("camera", "loss_weights", "regression_loss", "selection_metric"):
+            if config[key] != checkpoint["config"][key]:
+                raise ValueError(f"Resume changes {key}.")
+    work_dir.mkdir(parents=True, exist_ok=True)
     checkpoint_dir = work_dir / "checkpoint"
-    checkpoint_dir.mkdir()
-    for name, value in (("config.json", config), ("normalization.json", normalization), ("split.json", dataset.split_info)):
-        (work_dir / name).write_text(json.dumps(value, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    checkpoint_dir.mkdir(exist_ok=True)
+    if checkpoint is None:
+        for name, value in (("config.json", config), ("normalization.json", normalization), ("split.json", dataset.split_info)):
+            (work_dir / name).write_text(json.dumps(value, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     training_logger = CSVLogger(work_dir / "train.csv")
     validation_logger = CSVLogger(work_dir / "validation.csv")
-    best_loss, bad_epochs, global_step = math.inf, 0, 0
-    print(f"[state-estimator] device={device} amp={args.amp} output={work_dir}", flush=True)
-    for epoch in range(1, args.epochs + 1):
+    best_loss, bad_epochs, global_step, start_epoch = math.inf, 0, 0, 1
+    convergence_history = []
+    converged = False
+    if checkpoint is not None:
+        best_loss = checkpoint["best_validation_loss"]
+        bad_epochs = checkpoint["epochs_without_improvement"]
+        global_step = checkpoint["step"]
+        start_epoch = checkpoint["epoch"] + 1
+        convergence_history = checkpoint.get("convergence_history", [])
+        if "rng_state" in checkpoint:
+            torch.set_rng_state(checkpoint["rng_state"])
+            if device.type == "cuda" and checkpoint["cuda_rng_state"] is not None:
+                torch.cuda.set_rng_state(checkpoint["cuda_rng_state"], device)
+    print(
+        f"[state-estimator] device={device} amp={args.amp} output={work_dir} "
+        f"start_epoch={start_epoch} step={global_step} best={best_loss:.6f} patience={bad_epochs}/{args.patience}",
+        flush=True,
+    )
+    last_epoch = start_epoch - 1
+    stop_reason = "epoch_limit"
+    # Checkpoints are written after complete epochs; their recurrent lanes have ended.
+    for epoch in range(start_epoch, args.epochs + 1):
+        last_epoch = epoch
         model.train()
         hidden = None
         sums = torch.zeros(len(LOSS_WEIGHTS) + 1, dtype=torch.float64, device=device)
@@ -282,6 +363,8 @@ def train(args):
             losses["total"].backward()
             nn.utils.clip_grad_norm_(model.parameters(), args.gradient_clip, error_if_nonfinite=True)
             optimizer.step()
+            if ema is not None:
+                ema.update_parameters(model)
             # Truncated BPTT: carry the numerical state, not the previous chunk's graph.
             hidden = hidden.detach()
             count = int(batch["mask"].sum())
@@ -322,8 +405,9 @@ def train(args):
         }
         if epoch_step % args.log_every:
             training_logger.log(train_row)
+        evaluation_model = ema.module if ema is not None else model
         validation = validate(
-            model, dataset, device, standard_deviation, batch_size=args.batch_size,
+            evaluation_model, dataset, device, standard_deviation, batch_size=args.batch_size,
             chunk_length=args.chunk_length, amp=args.amp
         )
         validation_logger.log({"epoch": epoch, "step": global_step, **validation})
@@ -335,12 +419,29 @@ def train(args):
             best_loss, bad_epochs = score, 0
         else:
             bad_epochs += 1
+        if scheduler is not None:
+            scheduler.step(score)
+        convergence_history.append({
+            "train": train_row["loss/total"], "validation": score,
+            "position": validation["overall/all/position_rmse_m"],
+            "rotation": validation["overall/all/rotation_geodesic_deg"],
+        })
+        converged = bool(
+            args.convergence_window and epoch >= args.min_epochs and bad_epochs >= args.patience
+            and _convergence(convergence_history, args.convergence_window, args.convergence_tolerance)
+        )
         payload = {
             "schema_version": 1, "epoch": epoch, "step": global_step,
-            "model": model.state_dict(), "optimizer": optimizer.state_dict(),
+            "model": evaluation_model.state_dict(), "train_model": model.state_dict(),
+            "optimizer": optimizer.state_dict(),
+            "scheduler": scheduler.state_dict() if scheduler is not None else None,
+            "ema": ema.state_dict() if ema is not None else None,
+            "convergence_history": convergence_history, "converged": converged,
             "config": config, "normalization": normalization, "split": dataset.split_info,
             "validation": validation, "best_validation_loss": best_loss,
             "epochs_without_improvement": bad_epochs,
+            "rng_state": torch.get_rng_state(),
+            "cuda_rng_state": torch.cuda.get_rng_state(device) if device.type == "cuda" else None,
         }
         _write_checkpoint(checkpoint_dir / "latest.pt", payload)
         if improved:
@@ -354,9 +455,20 @@ def train(args):
             f"GPU_peak={train_row['memory_peak_mib']:.1f}MiB best={best_loss:.6f} patience={bad_epochs}/{args.patience}",
             flush=True,
         )
-        if bad_epochs >= args.patience:
-            print(f"[state-estimator] early stopping after epoch {epoch}.", flush=True)
+        if converged or (not args.convergence_window and epoch >= args.min_epochs and bad_epochs >= args.patience):
+            stop_reason = "stable_convergence" if converged else "early_stopping"
+            print(f"[state-estimator] {'stable convergence' if converged else 'early stopping'} after epoch {epoch}.", flush=True)
             break
+    summary = {
+        "last_epoch": last_epoch,
+        "converged": converged,
+        "stop_reason": stop_reason,
+        "best_validation_loss": best_loss,
+        "convergence_window": args.convergence_window,
+        "convergence_tolerance": args.convergence_tolerance,
+        "recent_relative_std_limit": 0.05,
+    }
+    (work_dir / "training_summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
 
 
 def main():
@@ -364,14 +476,28 @@ def main():
     parser.add_argument("--dataset-root", type=Path, default=Path("data/object_state_v3"))
     parser.add_argument("--split-dir", type=Path, default=Path("data/object_state_g14"))
     parser.add_argument("--work-dir", type=Path, default=Path("runs/object_state_estimator"))
+    parser.add_argument("--resume", action="store_true", help="Continue work-dir/checkpoint/latest.pt at the next epoch.")
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--lr", type=float, default=3e-4)
     parser.add_argument("--weight-decay", type=float, default=1e-5)
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--chunk-length", type=int, default=128)
-    parser.add_argument("--epochs", type=int, default=20)
+    parser.add_argument("--epochs", type=int, default=20, help="Total target epochs, including completed epochs.")
     parser.add_argument("--patience", type=int, default=5)
     parser.add_argument("--gradient-clip", type=float, default=1.0)
+    parser.add_argument("--hidden-dim", type=int, choices=(128, 256), default=128)
+    parser.add_argument("--depth-encoder-type", choices=("baseline", "residual"), default="baseline")
+    parser.add_argument("--fusion-type", choices=("concat", "gated"), default="concat")
+    parser.add_argument("--depth-validity", action="store_true")
+    parser.add_argument("--fk-features", action="store_true")
+    parser.add_argument("--robot-config", type=Path, default=Path("configs/robots/g1_29dof.yaml"))
+    parser.add_argument("--scheduler", choices=("none", "plateau"), default="none")
+    parser.add_argument("--scheduler-patience", type=int, default=8)
+    parser.add_argument("--min-lr", type=float, default=3e-6)
+    parser.add_argument("--ema-decay", type=float, default=0.0)
+    parser.add_argument("--min-epochs", type=int, default=0)
+    parser.add_argument("--convergence-window", type=int, default=0)
+    parser.add_argument("--convergence-tolerance", type=float, default=0.02)
     parser.add_argument("--seed", type=int, default=4728)
     parser.add_argument("--amp", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--log-every", type=int, default=50)

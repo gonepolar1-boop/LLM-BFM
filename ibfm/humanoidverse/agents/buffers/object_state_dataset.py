@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import math
 from dataclasses import dataclass
 from pathlib import Path
@@ -17,12 +18,13 @@ from humanoidverse.envs.carry_observations import CARRY_HAND_CONTACT_DIM
 from humanoidverse.utils.helpers import D435I_CONFIG
 
 
-def preprocess_depth(depth_m: Any) -> torch.Tensor:
+def preprocess_depth(depth_m: Any, *, depth_validity: bool = False) -> torch.Tensor:
     """Meters [N,H,W] (or one [H,W] frame) to normalized NCHW depth."""
     config = D435I_CONFIG
     depth = torch.as_tensor(depth_m, dtype=torch.float32)
     single_frame = depth.ndim == 2
     depth = depth.reshape(-1, 1, *depth.shape[-2:])
+    valid = torch.isfinite(depth) & (depth > 0) & (depth < 65.535)
 
     minimum = float(config["depth_clip_min_m"])
     maximum = float(config["depth_clip_max_m"])
@@ -39,7 +41,61 @@ def preprocess_depth(depth_m: Any) -> torch.Tensor:
         align_corners=False,
     )
     depth = depth.clamp(minimum, maximum) / normalization
+    if depth_validity:
+        valid = F.interpolate(valid.float(), size=depth.shape[-2:], mode="nearest")
+        depth = torch.cat((depth, valid), dim=1)
     return depth[0] if single_frame else depth.contiguous()
+
+
+class ProprioceptionFeatures:
+    """Optional FK from encoder joints only; no simulator state or object labels."""
+
+    def __init__(self, fk_features=False, robot_config=None):
+        self.fk_features = fk_features
+        self.dimension = 138 if fk_features else 93
+        self.metadata = {"fk_features": fk_features, "proprio_dim": self.dimension}
+        if not fk_features:
+            return
+        import mujoco
+        from humanoidverse.utils.robot_spec import load_robot_training_spec
+
+        path = Path(robot_config or Path(__file__).resolve().parents[3] / "configs/robots/g1_29dof.yaml").resolve()
+        spec = load_robot_training_spec(path)
+        self.model = mujoco.MjModel.from_xml_path(spec.robot.xml_path)
+        self.data = mujoco.MjData(self.model)
+        self.joints = list(spec.robot.control_joint_names)
+        self.addresses = [self.model.joint(name).qposadr[0] for name in self.joints]
+        self.default = np.array([spec.default_joint_angles[name] for name in self.joints])
+        names = [*spec.robot.hands, *spec.robot.feet, spec.torso_name]
+        self.body_ids = [self.model.body(name).id for name in names]
+        self.base_id = self.model.body(spec.robot.base_body).id
+        self.metadata.update(
+            robot_config=str(path), xml_path=spec.robot.xml_path,
+            xml_sha256=hashlib.sha256(Path(spec.robot.xml_path).read_bytes()).hexdigest(),
+            joint_order=self.joints, default_joint_angles=self.default.tolist(),
+            bodies=names, fk_order="per body: base-relative position XYZ [m], rotated +X XYZ, rotated +Z XYZ",
+        )
+
+    def __call__(self, state, last_action):
+        state, last_action = np.asarray(state), np.asarray(last_action)
+        result = np.concatenate((state, last_action), axis=-1).astype(np.float32, copy=False)
+        if not self.fk_features:
+            return result
+        import mujoco
+
+        features = np.empty((*state.shape[:-1], 45), dtype=np.float32)
+        for row, output in zip(state.reshape(-1, 64), features.reshape(-1, 45)):
+            self.data.qpos[:] = self.model.qpos0
+            self.data.qpos[self.addresses] = row[:29] + self.default
+            mujoco.mj_kinematics(self.model, self.data)
+            base_rotation = self.data.xmat[self.base_id].reshape(3, 3)
+            base_position = self.data.xpos[self.base_id]
+            parts = []
+            for body in self.body_ids:
+                rotation = base_rotation.T @ self.data.xmat[body].reshape(3, 3)
+                parts.extend((base_rotation.T @ (self.data.xpos[body] - base_position), rotation[:, 0], rotation[:, 2]))
+            output[:] = np.concatenate(parts)
+        return np.concatenate((result, features), axis=-1)
 
 
 def _text(value: Any) -> str:
@@ -73,10 +129,16 @@ class ObjectStateDataset:
     episode or administrative resets.
     """
 
-    def __init__(self, dataset_root: str | Path, split_dir: str | Path) -> None:
+    def __init__(self, dataset_root: str | Path, split_dir: str | Path, *, depth_validity=False, fk_features=False, robot_config=None) -> None:
         self.dataset_root = Path(dataset_root).resolve()
         self.split_dir = Path(split_dir).resolve()
         self.camera_config = OmegaConf.to_container(D435I_CONFIG, resolve=True)
+        self.depth_channels = 2 if depth_validity else 1
+        self.depth_validity = depth_validity
+        self.make_proprio = ProprioceptionFeatures(fk_features, robot_config)
+        self.proprio_dim = self.make_proprio.dimension
+        self.feature_config = {"depth_validity": depth_validity, **self.make_proprio.metadata}
+        self._proprio_cache = {}
         with (self.split_dir / "split.json").open(encoding="utf-8") as stream:
             self.split_info = json.load(stream)
 
@@ -208,6 +270,7 @@ class ObjectStateDataset:
                 depth_mm = np.zeros((batch_size, chunk_length, height, width), dtype=np.uint16)
                 states = np.zeros((batch_size, chunk_length, 64), dtype=np.float32)
                 actions = np.zeros((batch_size, chunk_length, 29), dtype=np.float32)
+                proprio = np.zeros((batch_size, chunk_length, self.proprio_dim), dtype=np.float32)
                 targets = {
                     "position": np.zeros((batch_size, chunk_length, 3), dtype=np.float32),
                     "rotation": np.zeros((batch_size, chunk_length, 6), dtype=np.float32),
@@ -232,6 +295,9 @@ class ObjectStateDataset:
                     depth_mm[index, :count] = lane.file["depth_mm"][selection]
                     states[index, :count] = lane.file["state"][selection]
                     actions[index, :count] = lane.file["last_action"][selection]
+                    if lane.relative_path not in self._proprio_cache:
+                        self._proprio_cache[lane.relative_path] = self.make_proprio(lane.file["state"][:], lane.file["last_action"][:])
+                    proprio[index, :count] = self._proprio_cache[lane.relative_path][selection]
                     context = lane.file["object_context"][selection]
                     targets["position"][index, :count] = context[:, 0:3]
                     targets["rotation"][index, :count] = context[:, 3:9]
@@ -268,13 +334,13 @@ class ObjectStateDataset:
                 depth = preprocess_depth(
                     torch.from_numpy(depth_mm).to(torch.float32).div_(1000.0).reshape(
                         batch_size * chunk_length, height, width
-                    )
-                ).reshape(batch_size, chunk_length, 1, *self.camera_config["depth_output_size"])
+                    ), depth_validity=self.depth_validity
+                ).reshape(batch_size, chunk_length, self.depth_channels, *self.camera_config["depth_output_size"])
                 yield tree_numpy_to_tensor({
                     "depth": depth,
                     "state": states,
                     "last_action": actions,
-                    "proprio": np.concatenate((states, actions), axis=-1),
+                    "proprio": proprio,
                     "targets": targets,
                     "mask": np.arange(chunk_length)[None, :] < lengths[:, None],
                     "lengths": lengths,
