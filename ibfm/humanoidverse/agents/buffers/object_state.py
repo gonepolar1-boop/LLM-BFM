@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import atexit
 import json
+import os
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -151,6 +152,13 @@ class ObjectStateRecorder(ObjectStateSuccess):
         attrs["task"] = self.task
         attrs["episode_id"] = f"{self.task}_{self._episode_index:06d}"
         attrs["schema_version"] = 3
+        if os.environ.get("UFO_EVAL_RESULT"):
+            attrs["collection_estimator"] = os.environ.get("UFO_STATE_ESTIMATOR", "")
+            attrs["collection_teacher_probability"] = float(os.environ.get("UFO_OBJECT_TEACHER_PROB", "0"))
+            attrs["collection_manifest"] = os.environ.get("UFO_EXPERIMENT_MANIFEST", "")
+            attrs["policy_context_source_mapping"] = json.dumps({0: "estimated", 1: "oracle_teacher"})
+            attrs["raw_object_context_source"] = "pre-replacement physical simulator observation"
+            attrs["dynamics_sync"] = "control_boundary_forward_v2"
         attrs["observation_schema"] = json.dumps(
             {
                 "state": "float32 raw observation state[0:64]",

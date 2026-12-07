@@ -3167,6 +3167,8 @@ def run(args: argparse.Namespace) -> None:
                 model.geom_pos[goal_geom_id] = (goal[0], goal[1], 0.006)
                 print(f"[interactive] goal -> x={goal[0]:.2f}, y={goal[1]:.2f}", flush=True)
 
+            if object_evaluation is not None:
+                mujoco.mj_forward(model, data)
             dof_pos = data.qpos[qpos_addresses].copy()
             dof_vel = data.qvel[qvel_addresses].copy()
             _base_lin_vel, base_ang_vel = _world_body_velocity(model, data, base_body_id)
@@ -3226,6 +3228,8 @@ def run(args: argparse.Namespace) -> None:
                 raw_observation_snapshot = {
                     key: value.clone() for key, value in observation.items()
                 }
+                if object_evaluation is not None:
+                    object_evaluation.restore_recording_labels(raw_observation_snapshot)
             active_phase = controller.phase
             box_pos = data.qpos[box_qpos_address : box_qpos_address + 3] if object_evaluation is None else object_evaluation.box_position(data)
             policy_observation, latent, mode = controller.latent(
@@ -3250,19 +3254,25 @@ def run(args: argparse.Namespace) -> None:
             q_target = np.clip(defaults + current_action * target_scale, limits[:, 0], limits[:, 1])
             d435i_rgb = d435i_depth = None
             if d435i_renderer is not None and (object_evaluation is None or args.save_mp4 or collect_object_state):
-                d435i_rgb, d435i_depth, visibility = _render_d435i(
-                    d435i_renderer,
-                    data,
-                    render_rgb=not collect_object_state or args.save_mp4,
-                    box_geom_id=box_geom_id if object_state_recorder is not None else None,
-                    goal_geom_id=goal_geom_id,
-                    scene_option=d435i_scene_option,
-                )
+                if object_evaluation is not None and object_evaluation.estimator is not None and collect_object_state and not args.save_mp4:
+                    d435i_depth = object_evaluation.depth_m
+                    visibility = object_evaluation.visibility
+                else:
+                    d435i_rgb, d435i_depth, visibility = _render_d435i(
+                        d435i_renderer,
+                        data,
+                        render_rgb=not collect_object_state or args.save_mp4,
+                        box_geom_id=box_geom_id if object_state_recorder is not None else None,
+                        goal_geom_id=goal_geom_id,
+                        scene_option=d435i_scene_option,
+                    )
                 if object_state_recorder is not None:
                     object_state_recorder.append(
                         {
                             "depth_m": d435i_depth,
                             "physical_contact": physical_contact,
+                            **({"policy_context_source": int(object_evaluation.teacher_controls)}
+                               if object_evaluation is not None else {}),
                             "discontinuity": bool(pending_discontinuity),
                             "discontinuity_kind": pending_discontinuity,
                             **visibility,
@@ -3359,6 +3369,8 @@ def run(args: argparse.Namespace) -> None:
                 data.xfrc_applied[box_body_id] = 0.0
                 event_log.append({"event": "box_downward_force_end", "time_s": (step + 1) * CONTROL_DT})
                 print(f"[disturbance] t={(step + 1) * CONTROL_DT:.2f}s end box downward force", flush=True)
+            if object_evaluation is not None:
+                mujoco.mj_forward(model, data)
             post_physical_contact = _physical_hand_contacts(
                 model, data, box_geom_id=box_geom_id, hand_body_ids=hand_body_ids
             )
@@ -3401,7 +3413,7 @@ def run(args: argparse.Namespace) -> None:
                 object_evaluation.update_score(object_evaluation.truth_metrics, controller, ground_height)
             if object_state_recorder is not None:
                 object_state_recorder.ever_completed |= controller.phase in ("complete", "push_direct_stop")
-                object_state_recorder.update_success(post_metrics, controller, goal_height=ground_height)
+                object_state_recorder.update_success(object_evaluation.truth_metrics if object_evaluation is not None else post_metrics, controller, goal_height=ground_height)
 
             if trace_writer is not None:
                 post_object_lin_vel, post_object_ang_vel = _world_body_velocity(model, data, box_body_id)
