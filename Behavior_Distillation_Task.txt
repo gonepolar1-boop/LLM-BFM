@@ -1,0 +1,884 @@
+# Codex 总任务：I-BFM 通用行为蒸馏与非特权具身 Agent 研究
+
+你现在作为本项目的主要研究工程师，负责基于最新 GitHub 蒸馏分支，完成 **I-BFM Weight Transfer → Offline BC → Online DAgger → PPO Fine-tuning** 的完整研发与实验验证。
+
+本次任务不仅是实现一个能完成 Push、Carry、Kick 的策略，而是为未来 **Text → LLM → Reward → I-BFM Latent → Non-Privileged Humanoid Actor** 建立可扩展的底层基础。
+
+请独立检查真实源码、实际数据与运行条件，按照下面的研究约束实施，不要凭假设编写伪接口，也不要擅自改变最终研究目标。
+
+---
+
+## 0. Git 仓库、SSH 与实验环境
+
+### 0.1 Git 仓库与分支
+
+GitHub：
+
+https://github.com/gonepolar1-boop/LLM-BFM
+
+基础分支：
+
+`origin/teacher-student-distillation`
+
+本次任务编写时确认，该远程分支 HEAD 为：
+
+`9830efd4d26f72161b8b4323f6f0a7bf276fee2a`
+
+注意：执行时必须重新 `git fetch`，以实际最新远程 HEAD 为准。
+
+要求：
+
+1. 基于最新 `origin/teacher-student-distillation` 创建新的**本地实验分支**，建议名称 `experiment/behavior-z-student-20261207`。
+2. 优先通过独立 Git worktree 建立实验目录，避免污染已有工作树。
+3. 禁止对 `main`、现有蒸馏分支或其他实验分支执行 reset、clean、force checkout。
+4. 所有新代码、实验配置和文档保存在新的本地分支，可以进行本地 commit。
+5. **暂时禁止 git push、创建远程分支、创建 PR 或合并分支。**
+6. 记录实际基础 SHA、新分支名称、工作目录、Git dirty 状态。
+7. 不得依赖旧工作树中的未提交改动；确需复用时，应明确追溯来源并最小迁移。
+
+### 0.2 SSH：使用指定的4090直连入口
+
+4090实验服务器统一使用已有 SSH Host：
+
+```sshconfig
+Host hust-connect-isolated
+    HostName 100.89.149.79
+    Port 22
+    User user
+    HostKeyAlias 222.20.99.13
+    ServerAliveInterval 60
+    ServerAliveCountMax 3
+```
+
+连接命令：
+
+```bash
+ssh hust-connect-isolated
+```
+
+先检查当前环境已有 SSH config、认证和连通性，再核验登录后的 hostname、GPU型号及资源。`HostKeyAlias 222.20.99.13` 仅用于已有主机密钥身份匹配，不是实际连接地址。
+
+不使用 `user@222.20.99.13` 登录4090，也不经 `nuaa@100.111.128.63` 中转4090。备用服务器仅可作为已有数据、权重或源码的读取和传输来源，不作为本轮4090训练机。
+
+禁止输出 SSH 私钥、token、密码及其他认证凭据；禁止修改已有 SSH 密钥和全局 SSH 配置。连接失败时记录网络或认证的实际阻塞，不切换到未授权的服务器。
+
+### 0.3 4090资源管理
+
+登录目标机器后：
+
+```bash
+hostname
+pwd
+nvidia-smi
+df -h
+free -h
+```
+
+检查实际 GPU 型号、显存、占用进程及可用磁盘。
+
+历史工作目录包括：
+
+- `/data/zhuobuzhen`
+- `/data/zbz`
+
+需要根据目标服务器实际存在且属于当前用户的目录确定工作根目录。
+
+要求：
+
+- 项目、环境、HDF5、checkpoint、训练结果和缓存统一放在用户自己的工作目录。
+- 优先复用已有隔离 Python 环境或建立新的独立环境。
+- 用户明确允许共享六张4090的剩余资源。按实时显存和负载分配本轮进程，不停止或抢占其他人的进程。
+- 禁止停止、杀死、迁移其他用户进程。
+- 不修改系统 CUDA、驱动和其他人的 Python 环境。
+- 不自行大规模升级全局依赖。
+- 使用独立 tmux 会话启动长时间实验。
+- 所有训练记录 GPU ID、显存、CUDA/PyTorch 版本、seed、Git SHA。
+- GPU 资源不足时先缩小 batch 和并行环境数量，不得抢占其他进程。六张4090剩余空间仍不足时，用户允许回退至 `nuaa@100.111.128.63`，记录实际机型及运行位置，不将该机器结果称为4090实验。
+
+在验证工作目录和网络条件后，允许使用已有 SSH/rsync/scp 通道迁移项目需要的数据和权重，但只操作用户授权的实验文件。4090目标统一使用 `hust-connect-isolated`。
+
+---
+
+## 0.4 版本、提交与实验可追溯性
+
+每个代码版本和每个本地提交都必须说明做了什么。保持本地实验分支隔离，不修改 main、已有蒸馏分支及其未提交内容；暂时禁止 push、创建远程分支、PR 或合并。
+
+- 版本按阶段命名并顺序递增，例如 `v0.1-g0`（环境与数据）、`v0.2-g1`（Teacher重放与权重继承）、`v0.3-oracle-bc`、`v0.4-reward-bc`、`v0.5-dagger`、`v0.6-ppo`。尚未完成的版本只能记为计划，不能标为已实现。
+- 每个commit围绕一项明确改动，提交标题沿用 `Add:`、`Fix:`、`Refactor:`、`Docs:` 等格式。正文写明改动目的、主要文件、验证命令及通过/失败/未运行状态，以及已知限制。
+- 在一个简洁的版本记录中维护：版本号、阶段、commit完整SHA及parent SHA、改动摘要、验证状态、关联实验及结果位置。当前提交自己的SHA以Git记录和提交后生成的实验记录为准，避免自引用哈希。
+- 每次运行绑定代码SHA、dirty状态（有改动则保存diff及校验值）、配置及SHA256、数据清单与split及SHA256、随机种子、环境/GPU、启动命令、日志和输入/输出checkpoint路径及SHA256。大数据、checkpoint、视频和大量日志不进入Git。
+- 配置或训练方法改变时使用不同run目录；记录续训来源，不覆盖既有checkpoint。区分代码版本与实验run，记录消融差异，禁止把不同版本结果混为同一实验。
+- 验证未运行、实验失败、资源阻塞、未执行阶段必须明确记录。只报告真实执行结果；不得用历史结果、预期或smoke结果充当新正式实验。
+- 每完成一个阶段汇报本地提交清单及每项作用、实际运行结果、下一阶段门槛和剩余问题。最终交付包含全部本地提交的可读清单，明确 `Remote push performed: NO`。
+
+---
+## 1. 研究目标与固定边界
+
+### 1.1 最终目标
+
+最终希望构建自然语言驱动的人形机器人具身 Agent：
+
+\[
+\text{Text}
+\xrightarrow{\mathrm{LLM}}
+(r,c)
+\xrightarrow{\mathrm{RewardInference}}
+z
+\xrightarrow{\mathrm{StudentActor}}
+a_t
+\]
+
+其中：
+
+- LLM 负责理解任务、产生 Reward 和结构化任务条件。
+- I-BFM 的原始 Reward Inference 负责生成256维行为 latent。
+- Student 继承 I-BFM Actor 的预训练运动与交互能力。
+- Student 根据非特权传感观测、行为 latent 和任务条件输出29维动作。
+- 部署时不需要仿真器物体真值、特权状态机或在线 Backward。
+
+本次暂时没有 LLM API。可以先使用人工定义的 Reward 和结构化任务条件，保留完整的 LLM 接口，不需要实现真实 LLM 调用。
+
+### 1.2 固定数学定义
+
+原始 Reward-to-Z：
+
+\[
+z_r=
+\mathcal P\left(
+\mathbb E_{s\sim\mathcal D_{\rm priv}}
+[r(s)B_T(s)]
+\right)
+\]
+
+严格复用官方 I-BFM 的 Backward、归一化、latent 投影和 Reward Inference 实现。
+
+`D_priv` 可以包含完整机器人状态、物体位置姿态、速度及接触真值。这些信息仅供**离线 Reward Inference、Teacher 查询、训练监督、Critic 或仿真奖励**使用。
+
+Student：
+
+\[
+v_t=E_v(D_t)
+\]
+
+\[
+h_t=\operatorname{GRU}
+([v_t,E_p(s_t^{robot},a_{t-1})],h_{t-1})
+\]
+
+\[
+\boxed{
+a_t^S=
+\pi_{\theta_T+\Delta\theta}
+(s_t^{robot},H_t,z_r,h_t,c_t)
+}
+\]
+
+其中：
+
+- `z_r` 保持原始256维 canonical latent，不增加外部 Z-to-P 映射。
+- `h_t` 是历史传感与动作编码，不要求显式输出物体物理状态。
+- `c_t` 是来自文本或合法外部命令的结构化目标条件。
+- `theta_T` 是继承的 I-BFM Actor 参数。
+- `Delta theta` 表示 Adapter 或允许微调的参数。
+
+### 1.3 严格禁止的技术偏离
+
+不要：
+
+- 重新预训练 I-BFM 的完整 FB 模型。
+- 训练新的 Student Backward。
+- 在 Student 在线推理中执行 Backward 或 LOGO。
+- 把34维仿真物体 Context 作为 Student 输入。
+- 以17维/34维物体状态重建为主要任务。
+- 使用在线特权 FSM 决定 Student 的 latent 或任务阶段。
+- 使用仿真 contact、phase、mode、root world GT 或 object GT 作为 Student 观测。
+- 重新从零训练一个完全不继承 I-BFM 的 Student，作为唯一主方法。
+- 把仅能执行 Push/Carry/Kick 的 task-ID 策略声称为通用行为基础模型。
+
+允许从零训练的版本作为对照实验。
+
+**核心研究问题：如何将依赖实时特权状态和 LOGO 的预训练 I-BFM Actor，转化为能够直接接受原始行为 z 和非特权多模态观测的可部署 Actor，并尽量保留原有运动及交互能力？**
+
+---
+
+## 2. 首先核查实际源码与权重
+
+远程蒸馏分支根目录存在：
+
+`Teacher_Student_Data_Audit.md`
+
+请首先完整阅读。
+
+还需要核查：
+
+- 原始 Actor/ResidualActor 定义。
+- `FBcprAuxModel` 实际继承结构。
+- `sphere_log_mode=actor` 的调用链。
+- `policy.act()` 与 `_actor()` 的真实接口。
+- Actor 的 observation filter、normalizer 与 prompt 输入。
+- 三个任务中通过 code overlay 覆盖的实际模型代码。
+- 原始 Reward Inference 和 canonical latent 投影。
+- Push、Carry、Kick controller 和数据 producer。
+- 原始 PD 控制器、动作尺度、限位及关节顺序。
+
+不要只看仓库根目录下的模型文件。任务特有的 overlay 可能覆盖原实现。
+
+需要先完成两个验证：
+
+**V1：Teacher 动作重放**
+
+从保存的 HDF5 恢复 Teacher 实际 observation、latent 和 prompt，调用冻结 Actor，检验输出是否与 `actions/raw_action` 一致。
+
+确认数值精度、归一化器、网络路径、action clipping 及模型版本。
+
+**V2：Actor 参数继承可行性**
+
+记录：
+
+- 可继承参数及形状。
+- 实际成功加载参数数量。
+- Adapter 插入位置。
+- 哪些模块冻结。
+- 哪些模块可训练。
+- Student 对外如何直接接收原始 `z`。
+- 如何完全绕开在线 Backward/LOGO。
+- 如何避免直接将 `z` 替换 `p` 后未经训练造成的分布错配。
+
+不得只根据张量 shape 相同就认为语义兼容。
+
+---
+
+## 3. 数据集核查与迁移
+
+已有数据：
+
+- Push：30条。
+- Carry：30条。
+- Kick：30条。
+- 总计90条、129,502帧。
+- HDF5约1.76 GB。
+- 50Hz控制频率。
+- 已有72/9/9条 train/val/test 划分。
+
+原先蒸馏工作区的数据候选目录：
+
+`/home/nuaa/zbz/I-BFM-Code/ibfm/data/object_state_v3`
+
+原先分割信息：
+
+`/home/nuaa/zbz/I-BFM-Code/ibfm/data/object_state_g14`
+
+原先 Teacher checkpoint 候选目录：
+
+`/home/nuaa/zbz/I-BFM-Code/checkpoints/ibfm-166m`
+
+这些是历史路径，必须确认真实存在后才可使用。
+
+GitHub 不包含完整 HDF5 和 Teacher 权重。请优先在备用服务器及4090目标机的用户工作区中寻找现有副本。
+
+如果需要迁移：
+
+1. 检查源文件和目标文件是否已存在。
+2. 使用断点续传或可恢复的传输方式。
+3. 不覆盖未经核实的现有文件。
+4. 核对文件数量、大小、HDF5 schema 和 SHA256。
+5. 保留原始 split。
+6. 不重新采集90条数据。
+7. 不把大数据和权重 commit 到 Git。
+
+重点字段：
+
+| 字段 | Shape | 用途 |
+|---|---|---|
+| `depth_mm` | `[T,72,128]` | Student Depth |
+| `state` | `[T,64]` | 机器人本体 |
+| `last_action` | `[T,29]` | 历史执行指令 |
+| `history_actor` | `[T,372]` | 原始 Actor 历史 |
+| `actions/z` | `[T,256]` | Oracle latent 分析 |
+| `actions/actor_prompt` | `[T,256]` | Teacher prompt 辅助监督 |
+| `actions/raw_action` | `[T,29]` | 主 Actor 动作标签 |
+| `actions/current_action` | `[T,29]` | 最终执行动作 |
+| `actions/q_target` | `[T,29]` | PD目标一致性 |
+| `goal_position` | `[T,3]` | 外部目标来源候选 |
+| `object/*` | 可变 | 训练期特权信息 |
+| `phase/mode` | `[T]` | 离线诊断 |
+
+HDF5 现有数据存在5ms仿真派生缓存偏差，但不是完整20ms错帧。不得擅自平移数据时间索引。
+
+Depth 必须沿用项目实际 D435i 预处理：
+
+`uint16 mm → meters → invalid handling → bilinear resize → clip → normalize`
+
+处理后输入：
+
+`[B,T,1,36,64]`
+
+注意 `0` 和 `65535` 的含义不同。
+
+---
+
+## 4. Student 网络设计与实现
+
+推荐最低复杂度：
+
+```text
+Depth [B,T,1,36,64]
+    → CNN
+    → [B,T,128]
+
+State [B,T,64]
+Previous Action [B,T,29]
+    → MLP
+    → [B,T,64]
+
+Fusion [B,T,192]
+    → GRU
+    → h [B,T,256]
+
+Original z [B,256] or [B,T,256]
+Structured c [B,T,C]
+Robot State + Original History
+    → Inherited I-BFM Actor + Adapter
+    → Raw Action [B,T,29]
+```
+
+这是建议起点，实际残差 Actor 的内部连接需要根据源码确定。
+
+必须保留：
+
+1. 原始256维行为 latent 输入。
+2. 继承的 I-BFM Actor 核心网络。
+3. Depth CNN。
+4. 64维本体状态。
+5. 历史动作与时序记忆。
+6. 可选结构化任务条件 `c`。
+7. 原始29维动作输出。
+8. 原有 PD 控制器。
+
+不要求添加激光雷达、RGB、触觉或额外 IMU。已有64维 state 含机器人局部重力方向与角速度，避免重复输入同一 IMU 信息。
+
+### 4.1 Actor 初始化
+
+优先复制原始 Actor 的兼容权重，冻结主干，训练 Adapter 与感知模块。
+
+不要擅自设计一个几乎不使用预训练权重的全新 Actor。
+
+34维原始 Object Context 不再包含实时物体 GT。若为兼容预训练网络而保留占位通道，必须明确其归一化后的含义与取值，且输入必须与实时物体真值无关。
+
+条件融合应在 Actor 内部完成，不需要训练外部 Student Backward 或 Z-to-P 网络。
+
+允许逐步解冻 Actor 参数，但必须保留纯冻结主干版本用于对照。
+
+### 4.2 时序记忆
+
+GRU 隐状态：
+
+\[
+h_t=f(h_{t-1},D_t,s_t,a_{t-1})
+\]
+
+必须：
+
+- 每个新 episode 重置。
+- 不跨 episode 拼接历史。
+- 使用正确的 action 时间顺序。
+- 在线用 Student 自身上一步实际执行动作。
+- 训练使用 sequence mask 和截断 BPTT。
+- 不用未来观测或未来动作。
+
+### 4.3 Reward-to-Z 与任务条件
+
+原始 `z` 保持不变。
+
+文本可以转换为两类输出：
+
+**Reward：**
+
+`r(s; task_parameters)`，经过原始 Reward Inference 得到 `z`。
+
+**Structured Context：**
+
+`c = [task_type, object_hint, goal, constraints]`
+
+当前先用人工构造的合法任务条件，不需要 LLM API。
+
+例如：
+
+```json
+{
+  "task": "carry",
+  "object": {
+    "category": "box",
+    "location_hint": "front_left",
+    "distance_hint_m": 1.0
+  },
+  "goal": {
+    "frame": "robot_at_instruction",
+    "displacement_m": [0.0, -2.0, 0.0]
+  },
+  "constraints": {
+    "keep_object_supported": true,
+    "avoid_falling": true
+  }
+}
+```
+
+从当前 HDF5 构建 `c` 时必须区分合法命令和实时仿真真值。
+
+不能直接将 `goal−object GT` 或通过仿真机器人世界位姿实时计算的目标差作为部署条件。
+
+如果某些条件在当前数据中无法合法构造，先使用有实际数据支持的条件并记录限制，不得伪造文本监督标签。
+
+---
+
+## 5. Stage 1：Offline Behavior Cloning
+
+先建立两种训练条件。
+
+### 5.1 Oracle-Z 初始验证
+
+使用 HDF5 的 `actions/z`：
+
+\[
+\mathcal L_{\rm action}
+=
+\mathbb E\|
+a_t^S-a_t^{T,raw}
+\|_2^2
+\]
+
+用于验证继承 Actor 和 Adapter 是否能够在相同 latent 条件下逼近原始 Actor。
+
+可以增加辅助监督：
+
+\[
+\mathcal L_p=
+\|f_{\rm internal}^S-p_t^T\|_2^2
+\]
+
+但它只能作为训练期辅助，不允许将 Teacher prompt 直接送入部署 Student。
+
+该阶段的 `actions/z` 可能由特权控制器动态选择，因此**只能视为 Oracle-Z 实验，不算最终非特权闭环成果**。
+
+### 5.2 Reward-derived-Z 蒸馏
+
+这是主实验。
+
+使用人工定义的 Reward，基于离线 Replay Buffer 和冻结 Backward 生成合法 canonical \(z_r\)。
+
+在相同保存状态上重新查询 Teacher：
+
+\[
+a^T(s,z_r)=
+\pi_T\left(
+x^{priv},
+\operatorname{Log}_{B_T(s^{priv})}(z_r)
+\right)
+\]
+
+Student：
+
+\[
+a^S=\pi_S(o^{nonpriv},z_r,c)
+\]
+
+优化：
+
+\[
+\mathcal L_{\rm BC}
+=
+\mathbb E\|
+a^S-a^T(s,z_r)
+\|_2^2
+\]
+
+不能将原始轨迹的动作标签直接配上不同的 Reward-derived \(z_r\)。
+
+这类反事实监督可以在保存状态上离线查询 Teacher，但不代表对应动作一定可以在闭环中完成任务。
+
+请同时实现：
+
+- 完全继承 Actor 的 Student。
+- 从零初始化但结构尽量相近的 baseline。
+- 无 Depth 版本。
+- 无 z 或 shuffled-z 的诊断版本。
+- z-only 与 z+c 的条件消融。
+
+训练记录 train/val loss、各任务 loss、逐关节 MAE、行为条件响应差异、训练吞吐、显存和实际继承参数数量。
+
+先执行小规模 smoke，再开展正式训练。
+
+### 5.3 Teacher 的 Kick Guard 问题
+
+原数据里 Kick 有11,610帧的最终动作经过额外 guard 混合。
+
+必须分别处理：
+
+- `raw_action`：主 Actor 输出。
+- `current_action`：包含额外动作混合的最终执行指令。
+- `q_target`：PD目标。
+
+首版主 Actor 蒸馏先使用 raw_action 监督，以保持模型接口一致。
+
+但最终需要验证 Student 是否能够仅凭合法观测完成 Kick。若表现不佳，需要明确检查是否因为缺少 guard 所执行的安全或姿态修正。
+
+允许增加单独的非特权动作修正模块或通过 DAgger/PPO 吸收相应行为，但禁止部署时调用原特权 guard。
+
+---
+
+## 6. Stage 2：Online DAgger
+
+BC 形成可以运行的 Student checkpoint 后，正式开展 DAgger。
+
+DAgger 必须使用 Student 自己与 MuJoCo 闭环交互产生的状态分布：
+
+\[
+s_t\sim d^{\pi_S}
+\]
+
+Teacher 在 Student 到达的相同物理状态查询动作：
+
+\[
+a_t^T=
+\pi_T\left(
+x_t^{priv},
+\operatorname{Log}_{B_T(s_t^{priv})}(z_r)
+\right)
+\]
+
+数据聚合：
+
+\[
+\mathcal D_{k+1}
+=
+\mathcal D_k\cup
+\{(o_{0:t}^S,z_r,c,a_t^T)\}
+\]
+
+请实现实际 DAgger，而不是单纯重复训练已有 BC 数据。
+
+要求：
+
+1. Student 是实际执行策略。
+2. Teacher 冻结，仅提供监督动作。
+3. Teacher 查询时使用与 Student 相同的 Reward-derived \(z_r\)。
+4. Teacher 可以在查询时使用仿真特权观测和在线 LOGO。
+5. Teacher 不得重新通过特权 FSM 选择不同 latent 后给 Student 打标签。
+6. DAgger 数据保留 episode、时间戳、当前任务和 z 的来源。
+7. 动作必须遵循与 BC 相同的标签和执行尺度。
+8. 增量数据与原始 BC 数据混合训练。
+9. 保留每一轮模型，防止数据聚合导致退化。
+10. 统计每轮 Student 成功率、摔倒率和动作误差。
+
+特别注意：在 Student 已经进入 Teacher 未覆盖的状态时，Teacher 给出的动作可能本身不可靠，需要记录这类失败，不能把所有 Teacher 查询都当成有效监督。
+
+应比较 BC 与 DAgger 的闭环成功率，而不是只比较离线 MSE。
+
+如果 BC 仍无法稳定执行，先查明原因再扩大 DAgger 数据量。
+
+---
+
+## 7. Stage 3：Asymmetric PPO + BC Regularization
+
+在 BC/DAgger 形成基本可执行策略后，加入强化学习后训练。
+
+Actor：
+
+\[
+a_t\sim\pi_\theta(
+\cdot\mid D_{0:t},s_{0:t}^{robot},z_r,c_t)
+\]
+
+Critic：
+
+\[
+V_\psi(s_t^{priv},z_r,c_t)
+\]
+
+要求：
+
+- Actor 继承训练好的 Student 权重。
+- Critic 可使用训练期特权机器人和物体状态。
+- 部署只保留 Actor。
+- 不训练原始 Reward-to-Z 的 Backward。
+- 不修改原始256维 latent 坐标体系。
+- 优先更新感知模块、Adapter 和少量 Actor 参数。
+
+PPO Actor 目标：
+
+\[
+\mathcal L_{\rm actor}
+=
+\mathcal L_{\rm PPO}
++\lambda_{\rm BC}\mathcal L_{\rm BC}
+-\beta\mathcal H
+\]
+
+Critic 价值损失单独计算。
+
+PPO 需要正确实现随机策略、动作概率、GAE、clip ratio、recurrent hidden state 和 rollout 时序。不能把确定性 BC 输出直接当成没有概率密度的 PPO 策略。
+
+任务奖励使用真实物理任务进度：
+
+- Push：箱体接近目标、稳定到达。
+- Carry：抓持、抬升、搬运、放置。
+- Kick：有效踢击与目标到达。
+- 通用：跌倒、无效动作、能耗及动作平滑正则。
+
+不同任务使用明确的奖励配置，不允许仅通过机器人自己接近目标就刷出成功奖励。
+
+RL 时随机采样多个 Reward-derived \(z\)，避免 Student 忽略行为 latent。
+
+保留原始 BC 数据作为 Anchor，降低灾难性遗忘。
+
+---
+
+## 8. 实验对照与验收
+
+至少完成以下对照：
+
+| ID | 方法 | 目的 |
+|---|---|---|
+| T0 | 原始特权 I-BFM + 官方控制器 | 原任务参考性能 |
+| T1 | 原始特权 I-BFM + 固定 Reward-derived z | 检查单个 z 的任务能力 |
+| S0 | 从零初始化 Student + BC | 普通蒸馏 baseline |
+| S1 | 继承 Actor + Depth + z + BC | 主方法初始版本 |
+| S2 | S1 + DAgger | 评估分布偏移改善 |
+| S3 | S2 + PPO/BC | 评估强化学习收益 |
+
+另外完成必要消融：
+
+- 去掉 Depth。
+- 去掉历史记忆。
+- 去掉 z 或随机打乱 z。
+- z-only 对比 z+c。
+- 冻结 Actor 对比部分解冻。
+- Oracle-Z 对比 Reward-derived-Z。
+- 特权 Teacher 对比非特权 Student。
+- 有无遮挡、深度噪声、动作延迟与随机初始条件。
+
+重点衡量：
+
+1. Push、Carry、Kick 闭环成功率。
+2. 任务完成时间。
+3. 摔倒率和动作平滑性。
+4. 离线动作误差。
+5. 未见 z 的行为条件响应。
+6. 不同目标位置和物体参数下的泛化。
+7. 原始 Locomotion 能力是否退化。
+8. Reward/Goal/Tracking Inference 能力是否可以继续通过 Student 使用。
+
+现有测试集每任务只有3条 episode，不能作为高置信度的最终泛化结论。需额外使用独立闭环随机种子和不同初始条件进行评估，并报告成功数/总次数，必要时给出区间估计。
+
+特别要检验：
+
+\[
+\pi_S(o,z_1,c)\neq\pi_S(o,z_2,c)
+\]
+
+不仅比较动作向量差异，还要确认这种差异确实带来目标行为变化。
+
+若 T1 使用固定 Reward-derived z 本身就无法完成相应任务，要明确指出基础 Teacher 的能力限制，不能归因于 Student。
+
+---
+
+## 9. 实现顺序与阶段门槛
+
+请按照以下顺序真正实现和执行。
+
+### G0：基础环境与数据
+
+确认：
+
+- 远程蒸馏分支 HEAD。
+- 新本地实验分支。
+- `hust-connect-isolated` 至4090的连通情况。
+- 4090实际 GPU 可用情况。
+- Teacher checkpoint 完整性。
+- 90条 HDF5 的数量与 schema。
+- 现有 split。
+- 项目独立运行环境。
+
+### G1：Teacher 与权重继承
+
+完成：
+
+- Actor 实际调用链复核。
+- Teacher raw action 重放。
+- 继承权重和参数数量统计。
+- Student 单步前向。
+- 不调用在线 LOGO 的断言。
+- Student 输入不含特权真值的自动检查。
+
+### G2：Offline BC
+
+完成：
+
+- DataLoader。
+- CNN/GRU/Adapter。
+- Oracle-Z 初始实验。
+- Reward-derived-Z 数据生成与监督。
+- BC 正式训练。
+- 最优 checkpoint。
+- 离线测试与初步 MuJoCo 闭环。
+
+### G3：DAgger
+
+完成：
+
+- Student rollout。
+- 同 z 的 Teacher 查询。
+- 新数据聚合。
+- 增量 BC。
+- 多轮闭环评估。
+- BC vs DAgger 对比。
+
+### G4：PPO
+
+完成：
+
+- 非对称 Actor–Critic。
+- PPO + BC 保持约束。
+- 分任务 Reward。
+- 初步 RL smoke。
+- 稳定训练与闭环评估。
+- PPO vs DAgger 对比。
+
+如果某一阶段发现根本性问题，例如 T1 不可执行、z 被模型忽略、权重加载失败或 GPU 不可用，必须先排查并记录，不允许跳过失败阶段伪造后续实验成功。
+
+可在资源允许时继续完成其他独立且有效的验证，但所有未执行项必须明确标记。
+
+---
+
+## 10. 代码工程要求
+
+优先在现有 I-BFM 结构下新增独立 Student 模块，不直接大面积修改官方 Actor 源码。
+
+建议新增：
+
+```text
+ibfm/
+  student/
+    model.py
+    encoders.py
+    actor_adapter.py
+    dataset.py
+    commands.py
+    reward_latents.py
+    teacher_query.py
+    train_bc.py
+    collect_dagger.py
+    train_dagger.py
+    train_ppo.py
+    evaluate.py
+
+    configs/
+    tests/
+    scripts/
+```
+
+这是建议结构，可根据实际工程减少文件数量，不能为了形式增加大量无用抽象。
+
+要求：
+
+- 模块接口清晰。
+- 尽量复用现有 Actor 与 PD 控制。
+- 有单元测试和 smoke test。
+- 所有实验配置可追溯。
+- 随机种子明确。
+- checkpoint 包含网络、优化器、训练配置及必要元数据。
+- 可从中断 checkpoint 恢复。
+- 不在 Git 中保存大模型、HDF5、视频或大量日志。
+- 不在核心代码中硬编码其他服务器的绝对路径。
+- 训练日志、模型和评估结果保存在4090用户工作区。
+- 不随意安装无关大型依赖。
+- 不修改其他用户的 tmux、Docker、Conda、CUDA 或驱动环境。
+
+---
+
+## 11. 最终交付物
+
+请在本地实验分支中保留可复现代码，并输出以下报告。
+
+### A. Architecture Report
+
+完整说明：
+
+- Teacher/Student 对比。
+- 实际 tensor shape。
+- Actor 参数继承率。
+- Adapter 插入位置。
+- Reward-to-Z 接口。
+- 传感输入与时序记忆。
+- 特权数据边界。
+- LLM/Structured Context 预留接口。
+
+### B. Execution Report
+
+包括：
+
+- Git 仓库与 commit SHA。
+- 本地分支和路径。
+- SSH 链路。
+- 4090 GPU 型号、编号和资源情况。
+- 环境版本。
+- 实际训练命令。
+- 数据和模型路径。
+- 已执行实验及其结果。
+- checkpoint 位置。
+
+### C. Results Report
+
+分别报告：
+
+- Teacher 重放精度。
+- Offline BC。
+- DAgger。
+- PPO。
+- 各任务成功率。
+- Latent 条件响应。
+- 重要消融。
+- OOD 和运动能力保持。
+- 失败原因。
+
+结果必须来自真实日志、真实训练和真实闭环。不能把预期结果、历史 Teacher 结果或 smoke test 误写成新 Student 结果。
+
+### D. 最终 Git 状态
+
+列出：
+
+```text
+Repository:
+Base remote branch:
+Base SHA:
+Local experiment branch:
+Local HEAD:
+Git dirty status:
+Changed files:
+Untracked experiment outputs:
+Remote push performed: NO
+```
+
+所有代码提交只保存在本地实验分支，暂不推送。
+
+---
+
+## 12. 最高优先级的研究纪律
+
+最终判断这次实验是否成功，不是看 CNN、GRU、Adapter 是否能够运行，而是回答四个问题：
+
+**Q1：原始 I-BFM Actor 的预训练权重，在去掉实时 Object Context 和在线 LOGO 后，还能迁移多少有效行为能力？**
+
+**Q2：Student 使用原始 Reward-derived z、Depth、本体状态和历史记忆，能否学会真正的条件行为，而不是只记住三种任务？**
+
+**Q3：DAgger 和 PPO 是否能够提高闭环成功率，同时避免破坏原始行为 latent 的语义？**
+
+**Q4：最终是否能够让 Text → Reward → z → Student 形成不依赖实时仿真特权状态的统一执行接口？**
+
+执行中请优先完成最小可验证闭环，再扩展实验。不要先构建庞大的 Agent 框架，也不要提前接入没有 API 的 LLM。
+
+现在开始执行：
+
+**先完成 Git/SSH/4090/数据与 Teacher 源码的真实预检查，然后建立本地实验分支，完成 Student 权重继承和 BC；随后在阶段验收通过后继续 DAgger 与 PPO。**
+
+不要停留在方案描述。能实际实现、运行和验证的部分直接完成，无法完成的部分提供明确阻塞原因、日志和下一条可执行命令。

@@ -1,0 +1,16 @@
+Version tracking — I-BFM behavior-z Student
+
+Base: origin/teacher-student-distillation
+Base SHA: 9830efd4d26f72161b8b4323f6f0a7bf276fee2a
+Branch: experiment/behavior-z-student-20261207
+Date: 2026-12-07 Asia/Shanghai
+Remote push allowed/performed: NO/NO
+
+v0.1-g0 — Execution contract and initial preflight
+Changes: use ssh hust-connect-isolated (100.89.149.79, existing HostKeyAlias 222.20.99.13); shared GPU resources explicitly authorized; existing branches/dirty worktrees untouched. Correct historical dataset paths to the verified original project.
+Checked: latest remote SHA matches 9830efd; target hostname ubuntu, user user; six RTX4090D 24GB GPUs shared; checkpoint SHA256 25b0d98c83f059289e97a3634cd04dd211dafb674c341e783fd86cb1ffd41cd9 matches audit; reusable environment torch2.7.1+cu126/mujoco3.8.1.
+Connection caveat: direct SSH initially succeeded, subsequent sessions intermittently timed out. Source SSH to nuaa@100.111.128.63 works. No experiment results inferred from preflight.
+Experiments/checkpoints: none yet; source HDF5 and split unchanged.
+Commit SHA: see Git history (own SHA is not embedded in its content).
+
+Every later version must append purpose, concrete changes, validation status, run/config/split/checkpoint identities, limitations. Machine-specific paths and artifacts live in run manifests rather than core code. Failed/unrun stages stay explicitly marked. See Behavior_Distillation_Task.txt section0.4.
