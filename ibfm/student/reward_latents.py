@@ -93,6 +93,7 @@ def main():
                 "reward_definition": "upright*(exp(-(goal_distance/sigma)^2)+0.5*motion_score[carry:bilateral_contact])",
                 "upright_frame": "world marker quaternion multiplied by box_config.geom_quat_wxyz",
                 "valid_for_training": True,
+                "teacher_observation_contract": "raw physical observation; no saved FSM masks or forced policy contacts",
                 "z_source": "official frozen model.reward_inference, no LOGO or Backward in deployed Student"}
     for task in TASKS:
         observations, rewards = [], []
@@ -131,7 +132,7 @@ def main():
                         labels.create_dataset(name, (n, width), dtype="float32", chunks=(min(64, n), width), compression="lzf")
                     for begin in range(0, n, args.batch_size):
                         section = slice(begin, min(begin + args.batch_size, n))
-                        observation = teacher_observation(file, section, args.device)
+                        observation = teacher_observation(file, section, args.device, policy=False)
                         batch_z = z.expand(section.stop - begin, -1)
                         with torch.inference_mode():
                             result = teacher.query_with_prompt(observation, batch_z)

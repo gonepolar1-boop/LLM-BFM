@@ -36,3 +36,9 @@ Changes: the final definitions of the official quat_mul/quat_rotate require expl
 Actually run: scalar-reward diagnostic over all90 read-only episodes: Push mean0.277980/max0.955798/nonzero36223; Carry mean0.417305/max1.405597/nonzero33580; Kick mean0.410300/max1.359330/nonzero59337. This is a reward sanity check, not closed-loop task performance. Reward-to-Z itself still uses train split only.
 The previous v0.3 helper call without w_last failed its first runtime check and produced no valid new label version; corrected here before any formal BC uses reward labels.
 Commit SHA: see Git history.
+
+v0.3.2-contract — Match counterfactual Teacher labels to the fixed-z runtime
+Changes: Reward-derived-Z re-query now reconstructs raw physical observation (object_context in both tails), rather than replaying historical FSM masks/forced policy contacts. This matches the T1/DAgger Teacher that receives physical state without a phase controller. Oracle-Z retains the original saved labels and actual policy observation semantics.
+The v03 reward inference z is nonzero and canonical (norm16 for every task), but its re-query labels used historical policy contexts; mark that label tree diagnostic-only/invalid for the main fixed-z experiment. Generate v04 labels in a separate directory; no existing HDF5 is overwritten.
+Formal Oracle BC has started on the data-host A5000: initial3 epochs val MSE0.002996 ->0.001442 ->0.000929; this is ongoing training, not a converged or closed-loop result. Hardware is recorded as A5000, not4090.
+Commit SHA: see Git history.
