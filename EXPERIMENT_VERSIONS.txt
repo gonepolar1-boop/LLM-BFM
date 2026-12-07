@@ -51,3 +51,9 @@ Evaluation: student/evaluate.py independently restores a selected Student checkp
 Actually run before commit: Push, Carry, Kick Teacher10-step smoke all pass after interface fixes; these are interface checks, NOT task success trials. Carry motion order matches RobotSpec's robot-body subset. Full3000-step T1/Student trials, DAgger training and PPO have not yet run. Failed earlier Carry512-dim and LFS-pointer smoke attempts are superseded, not counted as task failures.
 Dataset additionally rejects incomplete source episodes (finalized/length mismatch), including new DAgger files. Existing original90 HDF5 remain unchanged. No remote push performed.
 Commit SHA: see Git history.
+
+v0.4.1-capability — Investigate the fixed-z Teacher gate
+Observed: first full-horizon screen (3000 controls,60s) has0/1 success for each task, no falls. Final object-goal distance: Push2.0273m, Carry0.4244m, Kick1.9413m. This concerns the current manually inferred fixed-z Teacher, not Student reconstruction, and is not a high-confidence success-rate estimate.
+Changes: expose motion reward weight and the existing official reward_wr_inference as inference choices. --infer-only produces canonical z candidates without copying/relabeling the dataset; those directories are explicitly not training-label trees. This permits a small terminal-goal/weighted-reward Teacher capability screen before DAgger/PPO. Runtime result additionally records final world positions; a physical reset cannot retain an earlier success label.
+Status: BC diagnostics continue, while DAgger/PPO remain gated pending Teacher capability and Student closed-loop evidence. No test split is used to choose these candidates; use training initial scenes for this preliminary screen.
+Commit SHA: see Git history.

@@ -37,7 +37,7 @@ def teacher_observation(file, section, device="cpu", policy=True):
     }
 
 
-def scalar_reward(file, task, speed=0.5, goal_sigma=0.5):
+def scalar_reward(file, task, speed=0.5, goal_sigma=0.5, motion_weight=0.5):
     """Privileged offline reward; it is never a Student observation or online FSM."""
     position = torch.from_numpy(file["object/position"][:]).float()
     velocity = torch.from_numpy(file["object/linear_velocity"][:]).float()
@@ -58,9 +58,9 @@ def scalar_reward(file, task, speed=0.5, goal_sigma=0.5):
     moving = torch.exp(-((toward_speed - speed) / 0.3).square())
     if task == "carry_box":
         contact = torch.from_numpy(file["physical_contact"][:]).float().min(-1).values
-        reward = upright * (near_goal + 0.5 * contact * moving)
+        reward = upright * (near_goal + motion_weight * contact * moving)
     else:
-        reward = upright * (near_goal + 0.5 * moving)
+        reward = upright * (near_goal + motion_weight * moving)
     return reward[:, None]
 
 
@@ -78,6 +78,9 @@ def main():
     parser.add_argument("--batch-size", type=int, default=512)
     parser.add_argument("--speed", type=float, default=0.5)
     parser.add_argument("--goal-sigma", type=float, default=0.5)
+    parser.add_argument("--motion-weight", type=float, default=0.5)
+    parser.add_argument("--weighted-reward", action="store_true", help="Use official reward_wr_inference (softmax weighting)")
+    parser.add_argument("--infer-only", action="store_true", help="Screen Teacher capability without generating action-label files")
     args = parser.parse_args()
     root, output = Path(args.dataset_root), Path(args.output_dir)
     output.mkdir(parents=True, exist_ok=True)
@@ -90,9 +93,9 @@ def main():
                 "git_sha": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
                 "teacher_sha256": sha256(Path(args.teacher_checkpoint) / "model/model.safetensors"),
                 "split_sha256": sha256(Path(args.split_dir) / "split.json"),
-                "reward_definition": "upright*(exp(-(goal_distance/sigma)^2)+0.5*motion_score[carry:bilateral_contact])",
+                "reward_definition": "upright*(exp(-(goal_distance/sigma)^2)+motion_weight*motion_score[carry:bilateral_contact])",
                 "upright_frame": "world marker quaternion multiplied by box_config.geom_quat_wxyz",
-                "valid_for_training": True,
+                "valid_for_training": not args.infer_only,
                 "teacher_observation_contract": "raw physical observation; no saved FSM masks or forced policy contacts",
                 "z_source": "official frozen model.reward_inference, no LOGO or Backward in deployed Student"}
     for task in TASKS:
@@ -103,13 +106,14 @@ def main():
                 continue
             with h5py.File(path) as file:
                 observations.append(teacher_observation(file, slice(None), policy=False))
-                rewards.append(scalar_reward(file, task, args.speed, args.goal_sigma))
+                rewards.append(scalar_reward(file, task, args.speed, args.goal_sigma, args.motion_weight))
         observation = {key: torch.cat([item[key] for item in observations]) for key in observations[0]}
         reward = torch.cat(rewards)
         if not torch.isfinite(reward).all() or not bool(reward.max() > 0):
             raise ValueError(f"{task}: reward is nonfinite or identically zero; no valid Reward-to-Z can be inferred")
         with torch.inference_mode():
-            z = teacher.model.reward_inference(observation, reward).detach()
+            inference = teacher.model.reward_wr_inference if args.weighted_reward else teacher.model.reward_inference
+            z = inference(observation, reward).detach()
         if not torch.isfinite(z).all() or float(z.norm()) < 1e-6:
             raise ValueError(f"{task}: Reward inference produced an invalid canonical latent")
         np.save(output / f"{task}_z.npy", z.cpu().numpy())
@@ -117,6 +121,8 @@ def main():
                                      "training_frames": len(reward), "reward_mean": float(reward.mean()),
                                      "reward_max": float(reward.max()), "norm": float(z.norm())}
         del observation, observations, reward, rewards
+        if args.infer_only:
+            continue
         for split, paths in entries.items():
             for relative in paths:
                 source = root / relative

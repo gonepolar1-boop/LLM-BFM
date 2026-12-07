@@ -696,6 +696,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             steps_executed = step + 1
             if physics_reset:
                 termination_reason = "physics_reset"
+                success.success = False
+                success._success_steps = 0
                 if dagger_row is not None:
                     dagger_row["truncated"] = np.asarray(1, dtype=np.uint8)
                     dagger.append(dagger_row)
@@ -784,6 +786,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "success_parameters": success_parameters,
         "success_hold_steps": int(success._success_steps),
         "goal_distance_m": final_goal_distance if np.isfinite(final_goal_distance) else None,
+        "final_robot_position": data.xpos[base_body_id].tolist(),
+        "final_object_position": data.qpos[box_qpos:box_qpos + 3].tolist(),
+        "goal_position": goal.tolist(),
         "object_speed_mps": final_object_speed if np.isfinite(final_object_speed) else None,
         "action_smoothness_rms": action_smoothness_rms,
         "elapsed_seconds": elapsed,
