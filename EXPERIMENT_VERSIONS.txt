@@ -30,3 +30,9 @@ Performance: replace one-GRU-call-per-frame with one packed call per chunk, reta
 Actually verified: CUDA causality max3.800e-7, checkpoint restore0, masks/reset/backprop/frozen Actor checks pass. Three-batch B4/T128 smoke reached1314.97 frames/s, peak CUDA allocated0.405GB, train MSE0.006668 and val0.007996 at lr1e-4. These are smoke diagnostics, not converged BC results. The earlier B2/T32 loop smoke111.25 frames/s is a different batch shape and not a controlled speedup ratio.
 Provenance: add source hashes/diff and recurrent precision to training run metadata; Reward cache records generating Git SHA. No push performed.
 Commit SHA: see Git history.
+
+v0.3.1-fix — Explicit official quaternion API convention
+Changes: the final definitions of the official quat_mul/quat_rotate require explicit w_last. Pass w_last=False for the recorded WXYZ marker and geometry quaternions; no invented coordinate conversion.
+Actually run: scalar-reward diagnostic over all90 read-only episodes: Push mean0.277980/max0.955798/nonzero36223; Carry mean0.417305/max1.405597/nonzero33580; Kick mean0.410300/max1.359330/nonzero59337. This is a reward sanity check, not closed-loop task performance. Reward-to-Z itself still uses train split only.
+The previous v0.3 helper call without w_last failed its first runtime check and produced no valid new label version; corrected here before any formal BC uses reward labels.
+Commit SHA: see Git history.

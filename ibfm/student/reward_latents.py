@@ -51,8 +51,8 @@ def scalar_reward(file, task, speed=0.5, goal_sigma=0.5):
     # Stored pose is the marker/body frame, not the fitted box geom frame.
     box = json.loads(file.attrs["scene_parameters_json"])["box_config"]
     geom_quat = torch.tensor(box["geom_quat_wxyz"], dtype=torch.float32)
-    geom_world = quat_mul(quat.roll(-1, -1), geom_quat.roll(-1).expand_as(quat))
-    up = quat_rotate(geom_world, torch.tensor([0.0, 0.0, 1.0]).expand(len(quat), -1))[:, 2]
+    geom_world = quat_mul(quat, geom_quat.expand_as(quat), w_last=False)
+    up = quat_rotate(geom_world, torch.tensor([0.0, 0.0, 1.0]).expand(len(quat), -1), w_last=False)[:, 2]
     upright = up.clamp(0, 1) * (-state[:, 60]).clamp(0, 1)
     near_goal = torch.exp(-(distance / goal_sigma).square())
     moving = torch.exp(-((toward_speed - speed) / 0.3).square())
