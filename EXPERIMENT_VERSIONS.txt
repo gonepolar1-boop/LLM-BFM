@@ -91,3 +91,20 @@ BC resume now keeps the saved run's inheritance/initialization report after rest
 Executed updates: T0 original launchers at three matched initial states succeed for the full3000-step horizon with no falls, and every audited first-frame input/z/action matches the original source exactly. Full test54/54 closed-loop calls complete with no process errors; only fetched counters are reported. Oracle176, transfer143, no-depth106, no-memory151, no-z140, task-command143, partial143, shuffled153 and old goal-command82 satisfy validation early stopping. Different label versions and shuffled-validation/default-init diagnostics remain separate.
 Original-Replay canonical z has been re-queried on all90/129502 frames into a new label tree; four original-reference BC variants actually started. Official scratch initialization was applied as a server-local four-line change matching model.py SHAac995c699d70d3db6a41a8c11bee524683af8d009824208822877a5e200c7f28 and passed a three-batch smoke; its formal launch was blocked by a fresh Tailscale SSH authentication check and did NOT start.
 Reports: Architecture_Report.txt, Execution_Report.txt, Results_Report.txt explicitly distinguish measured, ongoing, blocked and unrun work. A5000 access now requires human re-authentication; running tmux jobs continue. No auth/driver/VPN policy was changed or bypassed. Await renewed access before claiming final convergence/results. DAgger has not run; PPO not implemented. Remote push performed: NO. Commit SHA: see Git history.
+
+Committed version identities (version | full SHA | parent | purpose)
+v0.1 | 21dc20db56fae59060f1fc99833b3e5e17782f23 | 9830efd4d26f72161b8b4323f6f0a7bf276fee2a | SSH/resource/version execution contract
+v0.2 | 931947fd6e665a4a75a94700fc405502202a2a6e | 21dc20db56fae59060f1fc99833b3e5e17782f23 | inherited sensor/recurrent Student and BC
+v0.3 | 347e11ee8cbe45a14686b2631f90df913a6eb58a | 931947fd6e665a4a75a94700fc405502202a2a6e | reward geometry frame and packed GRU
+v0.3.1 | d94874a97b9d389aa1c4ebfa736813eef7cb22b0 | 347e11ee8cbe45a14686b2631f90df913a6eb58a | explicit official WXYZ API argument
+v0.3.2 | 975b8c1369aa4c0f0e4d13f8725ffc636e1b23ce | d94874a97b9d389aa1c4ebfa736813eef7cb22b0 | same-z raw physical Teacher label contract
+v0.4 | b199c2a0a0b7617ba2db395aeb8e7b05f7b20b87 | 975b8c1369aa4c0f0e4d13f8725ffc636e1b23ce | fixed-z real rollout/evaluation and Student-visited DAgger writer
+v0.4.1 | 787068800bc3062b097a100067f3904f2a130137 | b199c2a0a0b7617ba2db395aeb8e7b05f7b20b87 | weighted Reward-to-Z capability candidates
+v0.4.2 | e4cd68a8eb52541dd658b468bfa853b9e7deb0f0 | 787068800bc3062b097a100067f3904f2a130137 | fixed goal command and RNG resume fix
+v0.4.3 | db5607de886633cde5f69d98be4164b86720249b | e4cd68a8eb52541dd658b468bfa853b9e7deb0f0 | original Replay reference/top-k and fresh same-z relabeling
+v0.4.4 | e0a0dbf0d9c9ffe810997adab2c7cadab4737948 | db5607de886633cde5f69d98be4164b86720249b | official scratch Actor initializer
+v0.5 | 898d9d5f6932594cc82a5185e3d94bd683aca34e | e0a0dbf0d9c9ffe810997adab2c7cadab4737948 | incremental DAgger training entry, not yet run
+architecture-doc | 6a13791c8b859b9c7564a70d3197030f7c531e9b | 898d9d5f6932594cc82a5185e3d94bd683aca34e | actual architecture and privilege boundary report
+v0.5.1 | bafd6d79cde3159e7e612f946567605aa45d18b6 | 6a13791c8b859b9c7564a70d3197030f7c531e9b | correct-z validation and current hardware provenance
+v0.5.2 | 77732d272e36812ea14cd1f2ca0b70f2376c3510 | bafd6d79cde3159e7e612f946567605aa45d18b6 | resume initialization lineage and measured/ongoing/blocked result records
+The subsequent ledger-only documentation commit is identified by git log; it changes no experiment code or results and does not embed its own hash.
