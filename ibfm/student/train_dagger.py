@@ -9,6 +9,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
+import platform
 import random
 import subprocess
 from pathlib import Path
@@ -153,13 +155,17 @@ def _record(args, base, model, anchor_root, anchor_split, anchor_labels, dagger_
                  "episode_goal_command": bool(original.get("arguments", {}).get("episode_goal_command")),
                  "command_json": original.get("arguments", {}).get("command_json")}
     arguments = {key: str(value) if isinstance(value, Path) else value for key, value in arguments.items()}
-    source_hashes = {name: sha256(Path(__file__).with_name(name))
-                     for name in ("train_dagger.py", "train_bc.py", "dataset.py", "model.py", "rollout.py")}
+    source_hashes = {path.name: sha256(path) for path in Path(__file__).parent.glob("*.py")}
     repo = Path(__file__).resolve().parents[2]
     return {
         **original,
         "git_sha": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip(),
         "git_dirty": subprocess.check_output(["git", "status", "--short"], cwd=repo, text=True).strip(),
+        "torch_version": torch.__version__, "cuda_runtime": torch.version.cuda,
+        "hostname": platform.node(), "python_version": platform.python_version(),
+        "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"),
+        "gpu": torch.cuda.get_device_name(args.device) if torch.device(args.device).type == "cuda" else None,
+        "amp_precision": "bfloat16" if args.amp else "float32",
         "implementation_note": "Entry point added; training execution is not asserted by this manifest.",
         "precondition": "Verify the fixed-z Teacher task-success gate before interpreting DAgger results.",
         "arguments": arguments,

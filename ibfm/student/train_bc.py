@@ -6,6 +6,8 @@ import argparse
 import dataclasses
 import hashlib
 import json
+import os
+import platform
 import random
 import subprocess
 import time
@@ -76,7 +78,7 @@ def run_epoch(model, dataset, args, device, optimizer=None, epoch=0):
             optimizer.zero_grad(set_to_none=True)
         with torch.set_grad_enabled(training), amp_context(device, args.amp):
             prediction, hidden = model(
-                batch["observation"], batch_z(batch, args.shuffle_z), batch["command"],
+                batch["observation"], batch_z(batch, args.shuffle_z and training), batch["command"],
                 hidden=hidden, reset_mask=batch["reset_mask"], valid_mask=mask, return_hidden=True,
             )
             residual = prediction.float() - batch["raw_action"].float()
@@ -141,7 +143,9 @@ def provenance(args, model):
                            for path in sorted(Path(args.dataset_root).glob("*/*.h5"))},
         "teacher_sha256": sha256(Path(args.teacher_checkpoint) / "model/model.safetensors"),
         "torch_version": torch.__version__, "cuda_runtime": torch.version.cuda,
-        "gpu": torch.cuda.get_device_name() if torch.cuda.is_available() else None,
+        "hostname": platform.node(), "python_version": platform.python_version(),
+        "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"),
+        "gpu": torch.cuda.get_device_name(args.device) if torch.device(args.device).type == "cuda" else None,
         "parameter_count": sum(parameter.numel() for parameter in model.parameters()),
         "trainable_parameter_count": sum(parameter.numel() for parameter in model.parameters() if parameter.requires_grad),
         "inheritance_report": model.inheritance_report,
