@@ -52,27 +52,30 @@ def run(command, log, env=None):
 
 def train(method, output, initial, extra_roots=(), options=()):
     work = output / method
-    summary_path = work / "training_summary.json"
-    # A cap is not convergence. The parent stops explicitly if stability is not reached.
-    for limit in (400, 800):
-        summary = json.loads(summary_path.read_text()) if summary_path.exists() else {}
-        if summary.get("converged"):
-            return work / "checkpoint/best.pt"
-        if summary.get("last_epoch", 0) >= limit:
-            continue
-        command = [
-            PYTHON, "-u", "-m", "humanoidverse.train_state_estimator",
-            "--work-dir", str(work), "--epochs", str(limit), *BASE_OPTIONS, *options,
-        ]
-        for root in extra_roots:
-            command.extend(("--extra-train-root", str(root)))
-        command.extend(("--resume",) if (work / "checkpoint/latest.pt").exists()
-                       else ("--initialize-from", str(initial)))
-        run(command, output / f"{method}.log", env={**os.environ, "CUDA_VISIBLE_DEVICES": "0",
-                                                  "OMP_NUM_THREADS": "4", "MKL_NUM_THREADS": "4"})
-        if json.loads(summary_path.read_text()).get("converged"):
-            return work / "checkpoint/best.pt"
-    raise RuntimeError(f"{method} has not reached stable convergence; inspect its loss curves.")
+    work.mkdir(parents=True, exist_ok=True)
+    with (work / ".training.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        summary_path = work / "training_summary.json"
+        # A cap is not convergence. The parent stops explicitly if stability is not reached.
+        for limit in (400, 800):
+            summary = json.loads(summary_path.read_text()) if summary_path.exists() else {}
+            if summary.get("converged"):
+                return work / "checkpoint/best.pt"
+            if summary.get("last_epoch", 0) >= limit:
+                continue
+            command = [
+                PYTHON, "-u", "-m", "humanoidverse.train_state_estimator",
+                "--work-dir", str(work), "--epochs", str(limit), *BASE_OPTIONS, *options,
+            ]
+            for root in extra_roots:
+                command.extend(("--extra-train-root", str(root)))
+            command.extend(("--resume",) if (work / "checkpoint/latest.pt").exists()
+                           else ("--initialize-from", str(initial)))
+            run(command, output / f"{method}.log", env={**os.environ, "CUDA_VISIBLE_DEVICES": "0",
+                                                      "OMP_NUM_THREADS": "4", "MKL_NUM_THREADS": "4"})
+            if json.loads(summary_path.read_text()).get("converged"):
+                return work / "checkpoint/best.pt"
+        raise RuntimeError(f"{method} has not reached stable convergence; inspect its loss curves.")
 
 
 def collect(round_index, output, checkpoint, episodes, max_steps):
