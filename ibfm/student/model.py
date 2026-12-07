@@ -100,7 +100,10 @@ class StudentActor(nn.Module):
         if config.init_from_teacher:
             actor = copy.deepcopy(teacher_model._actor)
         else:
+            from humanoidverse.agents.nn_models import weight_init
+
             actor = actor_arch.build(teacher_model.obs_space, teacher_model.cfg.archi.z_dim, teacher_model.action_dim)
+            actor.apply(weight_init)
         copy_normalizer = config.copy_teacher_normalizer
         normalizer = None
         normalizer_config = None
@@ -136,6 +139,7 @@ class StudentActor(nn.Module):
             "normalizer_copied": copy_normalizer,
             "privileged_normalizer_in_student": False,
             "backbone_frozen": config.freeze_backbone,
+            "scratch_initialization": None if config.init_from_teacher else "official nn_models.weight_init",
         }
         return model
 
