@@ -1,0 +1,71 @@
+I-BFM 行为蒸馏：阶段性实测结果
+更新：2026-12-08 02:32 Asia/Shanghai；A5000随后要求人工SSH认证。未完成最终研究验收。
+动作误差是29维raw_action的无量纲MSE/MAE/RMSE，不是物体重建误差。不同Teacher标签版本不能直接比较MSE大小。
+
+G1：接口与继承
+Teacher实际full-loader重放96帧最大动作差1.211e-6；thin-loader遍历90条×16抽样帧，saved-z动作最大差2.086e-6、saved-p最大差2.742e-6。CUDA时序/单步最大差3.8e-7、checkpoint恢复差0、padding/每slot reset/backprop/frozen backbone检查通过。所有32045545个Actor参数继承；完整FB其它head未加载不是Actor丢权重。Student无在线Backward/LOGO。
+正式T0三个任务的首帧state、last_action、history_actor、raw/policy context、privileged_self、robot/object/goal位置、z和raw_action与原采集数据逐项最大差均为0。另T1初始化privileged_self审计最大差4.768e-7。
+
+T0：原Actor＋原特权控制器，匹配三个训练初始场景，跑满3000控制步（60s仿真时间）
+任务     曾严格成功  末态严格成功  首次成功(s)  末态XY目标距离(m)  摔倒
+Push       1/1          1/1           12.50           0.197131       0/1
+Carry      1/1          1/1            7.76           0.136039       0/1
+Kick       1/1          1/1           24.14           0.152348       0/1
+按ObjectStateRecorder.update_success与CSV真实物理量重算；Carry额外用高度误差组成3D终端条件。不是仅看phase/ever_completed。这只是每任务一条复现，不是高置信度总体成功率。
+源码复核：Student/T1与正式脚本的PD target scaling、限位、扭矩裁剪、data.ctrl、四子步、ActorObservation/history、world velocity和forward时序一致；当前未发现解释失败的控制律错配。原reset全qvel清零，因此任意中途帧自由体速度恢复的通用局限不涉及本轮重置帧。
+
+T1：不同Reward参考分布（每任务一条训练初始场景，3000步）
+来源/奖励                     Push末态成功/XY距    Carry末态成功/XY距   Kick末态成功/XY距
+90条训练子集，v04              0/1, 2.02730m        0/1, 0.42444m       0/1, 1.94126m
+原rank0 uniform，官方task奖励  0/1, 1.95168m        0/1, 0.40648m       0/1, 0.33994m
+原rank0 clustered，minimalPush 0/1, 0.42525m        未在此候选运行       0/1, 0.28062m
+最后一行Push曾满足严格成功窗口，但末态未保持；其余上述试验ever_success为false，均未摔倒。Kick的minimalPush是代理奖励，不能声称已验证踢击机制。四个早期HDF终点/weighted奖励候选也均未通过最终成功；仅作训练初始场景能力筛查，没有用test挑奖励。
+原rank0为512万slots；uniform200000样本中139654在t和t+1均有物体。三个新canonical z范数均为16。它与旧90条子集分布、overlay clustered分布是独立版本。
+
+G2：旧HDF训练子集参考的已早停版本
+方法                    早停epoch  最佳val MSE   独立test MSE  test MAE   test RMSE
+Oracle-Z（特权条件诊断）    176       0.00017736    0.00031745   0.008382   0.017817
+继承Actor＋Depth＋z         143       0.00159370    0.00192725   0.022438   0.043900
+无Depth                    106       0.00158163    0.00246993   0.024438   0.049698
+无记忆                     151       0.00173484    0.00194130   0.023336   0.044060
+无z                        140       0.00153126    0.00212913   0.022892   0.046142
+z＋task one-hot/零目标位移  143       0.00159943    0.00169752   0.021761   0.041201
+部分解冻Actor              143       0.00167880    0.00210492   0.023001   0.045879
+shuffled-z诊断             153       0.00143649    0.00237422   0.023943   0.048726
+z＋真实固定目标指令          82       0.00172369    尚未读取独立test
+旧scratch（PyTorch默认init）最后观察191轮，最佳val约0.0194343；之后状态尚未读取，不宣布已收敛。
+
+注意：Oracle-Z含原特权FSM动态latent，不是最终部署结果；其Teacher目标也与reward版本不同。旧shuffled-z验证同样打乱z，独立test才用真实z。旧scratch未用官方初始化，不能单凭该基线证明迁移优势。官方初始化已补齐并完成三批次smoke；新正式scratch启动被SSH认证拦住。所有test未用于checkpoint选择。
+
+独立test逐任务MSE（旧参考标签）
+方法                 Push          Carry         Kick
+Oracle-Z             0.00006426    0.00079522    0.00008660
+继承Actor＋Depth＋z   0.00102702    0.00399173    0.00078975
+无Depth              0.00100105    0.00565714    0.00077089
+无记忆               0.00125861    0.00335421    0.00121087
+无z                  0.00092484    0.00474673    0.00073224
+task one-hot         0.00102175    0.00331716    0.00078312
+部分解冻             0.00106988    0.00447664    0.00079873
+shuffled-z           0.00094640    0.00540972    0.00077688
+
+同一观测更换两个z，raw action平均绝对变化：继承版0.11804，无Depth0.08979，无记忆0.08092，无z为0，task one-hot0.10791，部分解冻0.12188，shuffled-z0.00877。这里只说明动作向量响应，不能证明行为语义或未见z泛化。
+
+新鲜闭环：旧参考标签，固定原test每任务3个初始状态，最长3000步
+已完成54/54调用且退出码均0；最后成功读取的完整计数：
+方法                       Push成功/摔倒  Carry成功/摔倒  Kick成功/摔倒
+固定z特权Teacher           0/3, 0/3       0/3, 2/3        0/3, 0/3
+继承Actor＋Depth＋z         0/3, 0/3       0/3, 3/3        0/3, 0/3
+无Depth                    0/3, 0/3       0/3, 3/3        0/3, 0/3
+无z                        0/3, 3/3       0/3, 0/3        0/3, 3/3
+这些已读取试验的ever_success也均为0。task one-hot与部分解冻的9条/版本均已执行，但最终详细计数在认证中断前未完整读取，不能推测填写。无记忆、shuffled-z、旧goal、scratch的完整闭环尚未执行。Oracle不作为非特权闭环成绩。
+这批z连特权Teacher也未完成任务，不能把Student的0成功简单归因于视觉或状态推断。T0能成功同时说明原高层phase latent、观测修改和Kick guard不能被当作不影响行为的包装。
+
+原Replay参考的新主版本：训练仍在进行，非最终成绩
+已重新查询90条/129502帧Teacher raw动作与prompt。Push采用原Replay minimalPush候选，Carry采用uniform transport候选，Kick采用uniform minimalPush代理；全部标签匹配各自同一个canonical z，没有把旧动作配新z。
+已启动：reference_z_only_v05、reference_goal_command_v05、reference_goal_no_depth_v05、reference_goal_partial_actor_v05。最后读取时均24轮，最佳val依次约0.00291979、0.00260031、0.00257207、0.00289688；不能当成最终收敛排序。其max300/min40/patience25及ReduceLROnPlateau会继续运行。新目标指令由已知reset姿态一次编译，不使用在线世界位姿/物体GT。
+最终checkpoint、独立test、新参考下同z Teacher/Student配对闭环需恢复SSH后读取/执行。没有把旧标签的MSE与新标签MSE直接比较，也没有把启动训练称为完成。
+
+未完成项与研究判断
+G3：Student执行/同z Teacher查询的采集入口及增量BC代码已写、仅静态审查，未收新DAgger数据、未训练。G4：PPO未实现、未训练。不报告虚构DAgger/PPO成功率。
+未测：OOD场景/物体参数、深度噪声/动作延迟、独立新初始条件大样本、Locomotion保持、Goal/Tracking能力保持、未见z的行为语义。现有每任务3个test初始条件不足以宣称高置信度泛化。
+主要限制是固定Reward-z Teacher本身的完整任务/稳态能力，以及counterfactual标签与真实Student访问分布的差异。严格保留主任务门槛：先核查主版本与T1，再决定可进入哪些DAgger/PPO实验；不以离线动作MSE替代任务成功。

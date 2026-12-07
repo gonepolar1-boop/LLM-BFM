@@ -1,0 +1,69 @@
+I-BFM 行为蒸馏：执行记录（阶段性，未完成最终验收）
+更新：2026-12-08 02:32 Asia/Shanghai。最后可读取的 A5000 状态见 Results_Report.txt。
+
+仓库与隔离
+基础分支 origin/teacher-student-distillation，已 fetch 核对的基础 SHA：
+9830efd4d26f72161b8b4323f6f0a7bf276fee2a
+实验分支：experiment/behavior-z-student-20261207
+本机 worktree：C:\Users\卓步圳\.codex\worktrees\behavior-z-student-20261207\LLM-BFM
+本报告所核对的代码 HEAD：bafd6d79cde3159e7e612f946567605aa45d18b6；本次报告/续训来源修补的提交身份以 git log 为准。
+所有本地提交及 parent 见 EXPERIMENT_VERSIONS.txt 与 git log。Remote push performed: NO。
+
+已有原始工作树保持原状。A5000 原目录 /home/nuaa/zbz/I-BFM-Code 仍为 teacher-student-distillation、HEAD9830efd，仅保留原先未跟踪的 scripts/replay_object_state.py、scripts/test.py。4090 原目录 /data/zhuobuzhen/I-BFM-Code 的 main 和原有 ONNX、motion/LAFAN、Carry launcher、test.py 改动均未动。没有 reset/clean/force checkout 原工作树、没有改系统驱动。
+
+机器与数据位置
+4090：ssh hust-connect-isolated；hostname ubuntu；六张 RTX4090D 24GB 共享。使用了 GPU1 的余量执行官方原始 ReplayBuffer Reward-to-Z；没有停止其他人的进程。新隔离 clone：/data/zhuobuzhen/LLM-BFM-behavior-z-20261207。复用已有仓库对象，再由该服务器直接从 GitHub fetch 基础分支，未经本机中转数据。原始 ReplayBuffer 和完整 Teacher 权重均已在该机存在。
+4090 Python：/data/zhuobuzhen/IBFM/installation/venv-offline/bin/python。
+
+A5000：ssh nuaa@100.111.128.63；新隔离 clone：/home/nuaa/zbz/LLM-BFM-behavior-z-20261207。实际 BC 与闭环任务运行在此数据所在机器，不能称为4090训练结果。torch2.7.1+cu126、CUDA12.6、MuJoCo3.8.1、Python3.10.12；复用原项目 .venv。数据/权重通过新目录中的只读引用使用，原始90条 HDF5 和 split 未重写。
+Python：/home/nuaa/zbz/I-BFM-Code/ibfm/.venv/bin/python。
+A5000 的 NVML/NVIDIA EGL 存在内核与用户态驱动版本不一致，CUDA训练可用。未改驱动；闭环深度使用现有软件 EGL，MUJOCO_GL=egl、MUJOCO_EGL_DEVICE_ID=1、PYOPENGL_PLATFORM=egl。控制仿真为正式场景原生 CPU MuJoCo，50Hz控制/4个5ms物理子步。
+
+数据：原项目 ibfm/data/object_state_v3，90条、129502帧；既有72/9/9 episode split 在 ibfm/data/object_state_g14。已核查90个文件的 schema/完整性/哈希。train96800帧：Push27772、Carry23845、Kick45183。所有90个 discontinuity_kind 非零标记均在初始目标设置处，没有中途 forced_fall/box_relocation；没有把这些标记输入 Student。
+Teacher：原项目 checkpoints/ibfm-166m/model/model.safetensors，3399326624 bytes，SHA256：
+25b0d98c83f059289e97a3634cd04dd211dafb674c341e783fd86cb1ffd41cd9
+原 Replay rank0：两机原项目 ibfm/runs/ibfm_166560m_replay/checkpoint/buffers/train_rank_0。单 rank5000×1024=5120000 slots，28211214336 bytes。两边头信息相同；未全量哈希两份28GB文件，不能声称逐字节一致，也不能说这是166M全部训练数据。
+
+运行源码身份
+本机最新源码尚未整体部署到服务器。A5000 执行 clone 的 Git HEAD 为787068800bc3062b097a100067f3904f2a130137；dataset/evaluate/rollout/train_bc 的安装版本含 v0.4.2 目标指令与续训修复，各run保存 dirty diff和源文件哈希。运行结果不能统称为最新本机 HEAD 的结果。
+model.py 的官方 scratch 初始化通过服务器就地指令最小修改，字节 SHA 与本机 e0a0dbf 版本一致：ac995c699d70d3db6a41a8c11bee524683af8d009824208822877a5e200c7f28。此前文件 SHA 为c4d7a30cb8539a08b345c85b3e45a2b34de967f29282653449014c447e3739e8。已有进程/恢复的 checkpoint forward 未因此改变。新初始化实际完成三批次 smoke；正式 scratch-reference 启动被后述认证检查拦住，没有成功启动。
+新增 reference/latent-dir CLI、train_dagger.py 及后续 provenance 修补目前仅静态审查，未冒充已经执行的集成测试。实际原 Replay 推理与重标注使用服务器已有官方函数/TeacherQuery，并记录采样/代码/latent/标签身份。
+
+主要运行命令（在 A5000 新 clone/ibfm；精确变体命令另存各run/plan）
+P=/home/nuaa/zbz/I-BFM-Code/ibfm/.venv/bin/python
+
+原子集参考 BC：
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 "$P" -m student.train_bc --dataset-root data/object_state_v3 --split-dir data/object_state_g14 --teacher-checkpoint ../checkpoints/ibfm-166m --label-root runs/behavior_z/reward_labels_v04 --latent-source reward --output-dir runs/behavior_z/reward_transfer_v04 --batch-size 16 --chunk-length 128 --lr 1e-4 --epochs 200 --min-epochs 40 --patience 20 --device cuda
+消融分别增加 --no-depth、--no-memory、--no-z、--use-command、--unfreeze-last-blocks 1、--shuffle-z；各用独立目录。旧 scratch 为 --from-scratch，使用当时的 PyTorch 默认初始化。Oracle 单独使用原始 z/动作标签，不传 label-root，首预算150轮，后续恢复至350轮上限并在176轮早停。
+
+原 Replay 主版本：
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 "$P" -m student.train_bc --dataset-root data/object_state_v3 --split-dir data/object_state_g14 --teacher-checkpoint ../checkpoints/ibfm-166m --label-root runs/behavior_z/reward_labels_original_replay_v05 --latent-source reward --episode-goal-command --output-dir runs/behavior_z/reference_goal_command_v05 --batch-size 16 --chunk-length 128 --lr 1e-4 --epochs 300 --min-epochs 40 --patience 25 --device cuda
+另三项：不加 episode-goal-command 的 reference_z_only_v05；加 --no-depth 的 reference_goal_no_depth_v05；加 --unfreeze-last-blocks 1 的 reference_goal_partial_actor_v05。均已实际启动；等待读取最终收敛结果。
+
+独立 test：
+"$P" -m student.evaluate --checkpoint runs/behavior_z/reward_transfer_v04/best.pt --dataset-root data/object_state_v3 --split-dir data/object_state_g14 --label-root runs/behavior_z/reward_labels_v04 --split test --output runs/behavior_z/reward_transfer_v04/evaluation_test.json --device cuda --batch-size 4 --chunk-length 128
+checkpoint仅按原validation选择；test不用于训练/选模。旧 shuffled-z 的验证也打乱z，是单独诊断条件；独立test恢复真实z，已注明而未重新命名为普通基线。
+
+新鲜物理闭环示例：
+MUJOCO_GL=egl MUJOCO_EGL_DEVICE_ID=1 PYOPENGL_PLATFORM=egl LP_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 "$P" -m student.rollout --mode student --task push_box --episode-file data/object_state_v3/push_box/episode_000006.h5 --latent-file runs/behavior_z/reward_labels_v04/push_box_z.npy --student-checkpoint runs/behavior_z/reward_transfer_v04/best.pt --device cpu --steps 3000 --output runs/behavior_z/closed_loop_v04_test/reward_transfer_v04/push_box/episode_000006.json
+--mode teacher 改为 --teacher-checkpoint ../checkpoints/ibfm-166m。这不是保存动作回放；Student自己输出动作、更新本体/history/上一实际动作，Teacher固定z全程不使用高层FSM。完整54条命令、checkpoint哈希及结果路径：runs/behavior_z/closed_loop_v04_test/plan.json。6个并发CPU进程，已54/54退出码0；详细最新计数需恢复SSH后读取completion.json。
+
+原 Replay 推理（4090实际执行的现有官方入口）：
+CUDA_VISIBLE_DEVICES=1 PYTHONPATH=tasks/common/code_overlay:. OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 /data/zhuobuzhen/IBFM/installation/venv-offline/bin/python -m humanoidverse.minimal_push_reward_inference --model-folder runs/teacher_reference --buffer-paths /data/zhuobuzhen/I-BFM-Code/ibfm/runs/ibfm_166560m_replay/checkpoint/buffers/train_rank_0 --output-dir runs/behavior_z/replay_reference_minimal_push_v03 --device cuda:0 --num-samples 200000 --topk 1000 --seed 4728
+此路径实际使用overlay clustered sampler；随后 A5000 显式按路径加载仓库主 sampler做uniform无放回参考，不能混淆二者。早先一次未把env写入tmux命令，在采样阶段由本任务中断；一次 --device cuda 被官方 set_device 拒绝，均未当成有效结果。
+
+关键输出（以下相对 A5000 新 clone/ibfm）
+runs/behavior_z/g1_checks_cpu.json、g1_checks_packed_cuda.json、g1_teacher_replay_cpu.json
+runs/behavior_z/replay_reference_uniform_a5000/manifest.json
+runs/behavior_z/reward_labels_original_replay_v05/manifest.json：90条新Teacher标签、129502帧，未修改原HDF。
+runs/behavior_z/t0_physical_comparison.json、t0_launch_manifest.json、t0_full_launch_manifest.json
+runs/behavior_z/closed_loop_v04_test/{plan,completion}.json
+runs/behavior_z/<run>/{run.json,metrics.jsonl,best.pt,latest.pt,completion.json,evaluation_test.json}
+runs/behavior_z/reference_v05_training_launch.json
+
+T0复现使用了三个原launcher、相同源episode种子/距离/目标，先采独立3条参考检查首帧，再关闭不使用的相机/采集跑满3000步，从CSV按相同物理判据复算ever/end成功。原始90条未重采、未覆盖。新clone的一个LFS motion指针曾暂时链接原133MB缓存，用后已恢复原指针；源缓存SHA仍为6b0b76e3cb722d6e3f620ae073e41e3e83bd55457d3c4924d0913cd32c2c5a4e。
+
+当前阻塞与后续
+A5000新SSH会话要求Tailscale额外认证，之后连接超时。没有更改认证策略或绕过检查。正在运行的tmux训练不受此检查影响；停止继续读取该机新状态，待人工认证恢复。
+恢复后先读取全部completion、检查budget_exhausted与validation_plateau。旧 scratch若仅预算结束不可称为充分收敛；复查初始化来源后续训。读取已完成54条闭环的全部计数。对原Replay主版本按完整validation早停选best，再用同一test初始状态/同一z比较Teacher与Student；goal版本明确传 --episode-goal-command。正式官方scratch参考尚未启动，不可误记。
+G3实现但未执行；G4未实现。T1固定z的稳态成功尚不足，不能把高层控制器被移除后的失败归因于Student，也不能把离线MSE冒充任务成功。Locomotion/OOD/新z行为语义与DAgger/PPO结果均未完成。

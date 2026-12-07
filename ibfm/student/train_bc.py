@@ -252,6 +252,8 @@ def main():
         if previous_source != record["command_source"]:
             raise ValueError("Resume command source differs from the recorded run")
         model.load_state_dict(saved["model"])
+        model.inheritance_report = dict(saved["provenance"]["inheritance_report"])
+        record["inheritance_report"] = model.inheritance_report
         optimizer.load_state_dict(saved["optimizer"])
         scheduler.load_state_dict(saved["scheduler"])
         start_epoch, best, stale = saved["epoch"] + 1, saved["best_val_mse"], saved["stale_epochs"]
