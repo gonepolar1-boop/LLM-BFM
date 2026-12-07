@@ -132,6 +132,8 @@ class StudentSequenceDataset:
         task = Path(relpath).parts[0]
         with h5py.File(path, "r") as h5:
             length = int(h5["state"].shape[0])
+            if int(h5.attrs["finalized"]) != 1 or int(h5.attrs["num_steps"]) != length:
+                raise ValueError(f"Incomplete episode cannot be used for training: {path}")
 
         label_path = None
         if self.label_root is not None:
