@@ -9,6 +9,7 @@ from typing import Any, Mapping
 
 import torch
 from torch import nn
+from torch.nn.utils.rnn import pack_padded_sequence, pad_packed_sequence
 
 
 STATE, LAST_ACTION, HISTORY, LATENT, COMMAND = 64, 29, 372, 256, 6
@@ -314,13 +315,38 @@ class StudentActor(nn.Module):
         if state.shape != (batch, MEMORY):
             raise ValueError(f"hidden must be [B,{MEMORY}], got {tuple(state.shape)}.")
         reset = self._mask(reset, batch, steps, inputs.device, default=False)
-        outputs = []
-        for step in range(steps):
-            state = torch.where(reset[:, step, None], torch.zeros_like(state), state)
-            _, candidate = self.gru(inputs[:, step:step + 1], state.unsqueeze(0))
-            state = torch.where(valid[:, step, None], candidate[0], state)
-            outputs.append(torch.where(valid[:, step, None], state, torch.zeros_like(state)))
-        return torch.stack(outputs, 1), state
+        if steps == 0:
+            return inputs.new_zeros(batch, 0, MEMORY), state
+        if reset[:, 1:].any():
+            raise ValueError("An episode reset inside a chunk requires splitting the sequence at that frame.")
+        state = torch.where(reset[:, 0, None], torch.zeros_like(state), state)
+
+        lengths = valid.sum(dim=1)
+        prefix_mask = torch.arange(steps, device=inputs.device)[None, :] < lengths[:, None]
+        if not torch.equal(valid, prefix_mask):
+            raise ValueError("valid_mask must be a valid prefix for packed GRU execution.")
+
+        active = lengths > 0
+        final_hidden = state.clone()
+        if not active.any():
+            return inputs.new_zeros(batch, steps, MEMORY), final_hidden
+
+        active_slots = active.nonzero(as_tuple=False).squeeze(-1)
+        packed = pack_padded_sequence(
+            inputs.index_select(0, active_slots).float(),
+            lengths.index_select(0, active_slots).to(device="cpu"),
+            batch_first=True,
+            enforce_sorted=False,
+        )
+        # cuDNN RNN autocast can select FP16 on this runtime even in BF16 AMP.
+        # Keep recurrent state/gradients FP32; CNN and actor adapters still use BF16.
+        with torch.autocast(device_type=inputs.device.type, enabled=False):
+            packed_output, updated_hidden = self.gru(packed, state.index_select(0, active_slots).float().unsqueeze(0))
+        active_output, _ = pad_packed_sequence(packed_output, batch_first=True, total_length=steps)
+        outputs = active_output.new_zeros(batch, steps, MEMORY)
+        outputs.index_copy_(0, active_slots, active_output)
+        final_hidden.index_copy_(0, active_slots, updated_hidden[0])
+        return outputs, final_hidden
 
     @staticmethod
     def _sequence(value: torch.Tensor, dim: int, name: str) -> tuple[torch.Tensor, bool]:

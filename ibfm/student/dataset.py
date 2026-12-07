@@ -77,6 +77,10 @@ class StudentSequenceDataset:
         self.split_dir = Path(split_dir).expanduser().resolve()
         self.split = split
         self.label_root = Path(label_root).expanduser().resolve() if label_root is not None else None
+        if self.label_root is not None:
+            manifest = json.loads((self.label_root / "manifest.json").read_text())
+            if not manifest.get("valid_for_training", True):
+                raise ValueError(f"Reward label version was marked invalid: {self.label_root}")
         self.commands_by_task = self._validate_commands(commands_by_task)
         self.episode_paths = self._load_split()
 

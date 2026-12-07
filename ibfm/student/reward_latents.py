@@ -9,12 +9,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 from pathlib import Path
 
 import h5py
 import numpy as np
 import torch
 
+from humanoidverse.utils.torch_utils import quat_mul, quat_rotate
 from student.teacher_query import TeacherQuery
 from student.train_bc import sha256, write_json
 
@@ -46,7 +48,12 @@ def scalar_reward(file, task, speed=0.5, goal_sigma=0.5):
     direction = torch.nn.functional.normalize(delta[:, :2], dim=-1)
     toward_speed = (velocity[:, :2] * direction).sum(-1)
     distance = torch.linalg.vector_norm(delta if task == "carry_box" else delta[:, :2], dim=-1)
-    upright = (1 - 2 * quat[:, 1:3].square().sum(-1)).clamp(0, 1) * (-state[:, 60]).clamp(0, 1)
+    # Stored pose is the marker/body frame, not the fitted box geom frame.
+    box = json.loads(file.attrs["scene_parameters_json"])["box_config"]
+    geom_quat = torch.tensor(box["geom_quat_wxyz"], dtype=torch.float32)
+    geom_world = quat_mul(quat.roll(-1, -1), geom_quat.roll(-1).expand_as(quat))
+    up = quat_rotate(geom_world, torch.tensor([0.0, 0.0, 1.0]).expand(len(quat), -1))[:, 2]
+    upright = up.clamp(0, 1) * (-state[:, 60]).clamp(0, 1)
     near_goal = torch.exp(-(distance / goal_sigma).square())
     moving = torch.exp(-((toward_speed - speed) / 0.3).square())
     if task == "carry_box":
@@ -80,9 +87,12 @@ def main():
     teacher.model.cfg = teacher.model.cfg.model_copy(update={"inference_batch_size": args.batch_size})
     entries = {split: split_entries(args.split_dir, split) for split in ("train", "val", "test")}
     manifest = {"arguments": vars(args), "inference_split": "train", "labels": [], "latents": {},
+                "git_sha": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
                 "teacher_sha256": sha256(Path(args.teacher_checkpoint) / "model/model.safetensors"),
                 "split_sha256": sha256(Path(args.split_dir) / "split.json"),
                 "reward_definition": "upright*(exp(-(goal_distance/sigma)^2)+0.5*motion_score[carry:bilateral_contact])",
+                "upright_frame": "world marker quaternion multiplied by box_config.geom_quat_wxyz",
+                "valid_for_training": True,
                 "z_source": "official frozen model.reward_inference, no LOGO or Backward in deployed Student"}
     for task in TASKS:
         observations, rewards = [], []
@@ -95,8 +105,12 @@ def main():
                 rewards.append(scalar_reward(file, task, args.speed, args.goal_sigma))
         observation = {key: torch.cat([item[key] for item in observations]) for key in observations[0]}
         reward = torch.cat(rewards)
+        if not torch.isfinite(reward).all() or not bool(reward.max() > 0):
+            raise ValueError(f"{task}: reward is nonfinite or identically zero; no valid Reward-to-Z can be inferred")
         with torch.inference_mode():
             z = teacher.model.reward_inference(observation, reward).detach()
+        if not torch.isfinite(z).all() or float(z.norm()) < 1e-6:
+            raise ValueError(f"{task}: Reward inference produced an invalid canonical latent")
         np.save(output / f"{task}_z.npy", z.cpu().numpy())
         manifest["latents"][task] = {"file": f"{task}_z.npy", "sha256": sha256(output / f"{task}_z.npy"),
                                      "training_frames": len(reward), "reward_mean": float(reward.mean()),

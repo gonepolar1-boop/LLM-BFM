@@ -23,3 +23,10 @@ Results: /home/nuaa/zbz/LLM-BFM-behavior-z-20261207/ibfm/runs/behavior_z/g1_chec
 Not yet verified: GPU BF16 training, convergence, fixed-z Teacher closed loop, Student closed loop, DAgger, PPO. No Student success result is claimed.
 Resource/network: 4090 SSH intermittent; server-direct HTTPS clone terminated with GnuTLS error. All HDF5 remains on the original server. No bulk data relay will be used. Small SSH control/source updates do not use the localhost HTTP/SOCKS download proxy; public downloads should run directly on server.
 Commit SHA: see Git history.
+
+v0.3-fix — Correct reward geometry frame and fuse recurrent training
+Changes: offline upright now composes stored marker quaternion with box_config.geom_quat_wxyz using official quat_mul/quat_rotate. Reject zero/nonfinite rewards and invalid z. Dataset refuses a reward-label version marked invalid. The first reward_labels_v02 generation is explicitly INVALID and must never be used for training or conclusions; the original HDF5 is unchanged.
+Performance: replace one-GRU-call-per-frame with one packed call per chunk, retaining prefix padding and episode reset. cuDNN chose FP16 RNN output inside BF16 AMP on this runtime, causing dtype mismatch; GRU state/gradients now run FP32 while CNN/adapter/Actor still use BF16 AMP.
+Actually verified: CUDA causality max3.800e-7, checkpoint restore0, masks/reset/backprop/frozen Actor checks pass. Three-batch B4/T128 smoke reached1314.97 frames/s, peak CUDA allocated0.405GB, train MSE0.006668 and val0.007996 at lr1e-4. These are smoke diagnostics, not converged BC results. The earlier B2/T32 loop smoke111.25 frames/s is a different batch shape and not a controlled speedup ratio.
+Provenance: add source hashes/diff and recurrent precision to training run metadata; Reward cache records generating Git SHA. No push performed.
+Commit SHA: see Git history.

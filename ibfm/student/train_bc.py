@@ -122,10 +122,15 @@ def run_epoch(model, dataset, args, device, optimizer=None, epoch=0):
 def provenance(args, model):
     repo = Path(__file__).resolve().parents[2]
     git = lambda *command: subprocess.check_output(["git", *command], cwd=repo, text=True).strip()
+    diff = git("diff", "HEAD", "--", "ibfm/student")
+    if diff:
+        (Path(args.output_dir) / "source.diff").write_text(diff + "\n")
     split_paths = [Path(args.split_dir) / name for name in ("split.json", "train.txt", "val.txt", "test.txt")]
     return {
         "arguments": vars(args), "model_config": dataclasses.asdict(model.config),
         "git_sha": git("rev-parse", "HEAD"), "git_dirty": git("status", "--short"),
+        "source_sha256": {path.name: sha256(path) for path in Path(__file__).parent.glob("*.py")},
+        "amp_precision": "bfloat16" if args.amp else "float32", "recurrent_precision": "float32",
         "split_sha256": {path.name: sha256(path) for path in split_paths},
         "dataset_sha256": {path.relative_to(args.dataset_root).as_posix(): sha256(path)
                            for path in sorted(Path(args.dataset_root).glob("*/*.h5"))},
