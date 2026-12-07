@@ -17,6 +17,10 @@ from student.model import StudentActor
 from student.train_bc import run_epoch, sha256, to_device
 
 def command_mapping(checkpoint_args: dict, provenance: dict, use_command: bool):
+    if checkpoint_args.get("episode_goal_command"):
+        if checkpoint_args.get("command_json"):
+            raise ValueError("Checkpoint records two command sources")
+        return None
     command_path = checkpoint_args.get("command_json")
     if command_path:
         path = Path(command_path).expanduser()
@@ -57,12 +61,25 @@ def validate_provenance(args, checkpoint, provenance):
         raise ValueError("Oracle checkpoint cannot be evaluated with reward-label sidecars")
 
     saved_config = provenance.get("model_config", {})
-    saved_use_command = bool(saved_config.get("use_command", False))
-    if saved_use_command != bool(checkpoint["model_config"].get("use_command", False)):
+    saved_use_command = bool(checkpoint["model_config"].get("use_command", False))
+    if saved_use_command != bool(saved_config.get("use_command", False)):
         raise ValueError("Checkpoint model command config is inconsistent")
     if saved_use_command != bool(train_args.get("use_command", False)):
         raise ValueError("Checkpoint command config differs from its training arguments")
+    episode_goal_command = bool(train_args.get("episode_goal_command", False))
+    if episode_goal_command and not saved_use_command:
+        raise ValueError("Episode-goal command checkpoint has use_command disabled")
+    if episode_goal_command and train_args.get("command_json"):
+        raise ValueError("Checkpoint records two command sources")
     commands = command_mapping(train_args, provenance, saved_use_command)
+    command_source = provenance.get("command_source")
+    expected_source = (
+        "episode_goal_from_reset_pose" if episode_goal_command else
+        "external_command_json" if train_args.get("command_json") else
+        "task_onehot_zero_displacement" if saved_use_command else "disabled"
+    )
+    if command_source is not None and command_source != expected_source:
+        raise ValueError("Checkpoint command source differs from its training arguments")
 
     split_dir = Path(args.split_dir)
     split_files = ("split.json", "train.txt", "val.txt", "test.txt")
@@ -74,7 +91,7 @@ def validate_provenance(args, checkpoint, provenance):
     current_data = {path.relative_to(dataset_root).as_posix(): sha256(path) for path in sorted(dataset_root.glob("*/*.h5"))}
     if current_data != provenance.get("dataset_sha256"):
         raise ValueError("HDF5 dataset files differ from the checkpoint provenance")
-    return source, commands
+    return source, commands, episode_goal_command
 
 def action_response(model, dataset, args, device):
     """Compare actions at one fixed observation under two saved z vectors."""
@@ -133,10 +150,13 @@ def main():
         raise ValueError("Checkpoint has no training provenance")
     device = torch.device(args.device)
     model = StudentActor.from_checkpoint(checkpoint_path, device=device)
-    latent_source, commands = validate_provenance(args, checkpoint, provenance)
+    latent_source, commands, episode_goal_command = validate_provenance(args, checkpoint, provenance)
 
-    dataset = StudentSequenceDataset(args.dataset_root, args.split_dir, args.split,
-                                     label_root=args.label_root, commands_by_task=commands)
+    dataset = StudentSequenceDataset(
+        args.dataset_root, args.split_dir, args.split,
+        label_root=args.label_root, commands_by_task=commands,
+        episode_goal_commands=episode_goal_command,
+    )
     train_args = provenance.get("arguments", {})
     eval_args = SimpleNamespace(
         batch_size=args.batch_size, chunk_length=args.chunk_length,
@@ -164,6 +184,8 @@ def main():
         "split": args.split,
         "latent_source": latent_source,
         "command_enabled": bool(model.config.use_command),
+        "command_source": provenance.get("command_source", "episode_goal_from_reset_pose" if episode_goal_command else None),
+        "goal_command_assumption": provenance.get("goal_command_assumption"),
         "checkpoint_selected_explicitly": True,
         "model_selection_performed": False,
         "metrics": metrics,

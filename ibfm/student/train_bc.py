@@ -126,6 +126,11 @@ def provenance(args, model):
     if diff:
         (Path(args.output_dir) / "source.diff").write_text(diff + "\n")
     split_paths = [Path(args.split_dir) / name for name in ("split.json", "train.txt", "val.txt", "test.txt")]
+    command_source = (
+        "episode_goal_from_reset_pose" if args.episode_goal_command else
+        "external_command_json" if args.command_json else
+        "task_onehot_zero_displacement" if args.use_command else "disabled"
+    )
     return {
         "arguments": vars(args), "model_config": dataclasses.asdict(model.config),
         "git_sha": git("rev-parse", "HEAD"), "git_dirty": git("status", "--short"),
@@ -143,6 +148,12 @@ def provenance(args, model):
         "latent_source": args.latent_source,
         "label_manifest_sha256": sha256(Path(args.label_root) / "manifest.json") if args.label_root else None,
         "command_sha256": sha256(args.command_json) if args.command_json else None,
+        "command_source": command_source,
+        "goal_command_assumption": (
+            "HDF5 frame-zero goal plus known reset pose are formatted once as an upstream simulator command; "
+            "deployment must supply the same reset-frame displacement. This is not a live pose estimator or real-robot validation."
+            if args.episode_goal_command else None
+        ),
         "privilege_boundary": "student receives depth/state/last_action/history_actor, canonical z, external command only",
     }
 
@@ -174,6 +185,8 @@ def main():
     parser.add_argument("--shuffle-z", action="store_true")
     parser.add_argument("--use-command", action="store_true")
     parser.add_argument("--command-json", help="External task -> instruction displacement [x,y,z]; never inferred from object/root GT")
+    parser.add_argument("--episode-goal-command", action="store_true",
+                        help="Compile task + frame-zero world goal in the known reset heading frame once per episode")
     parser.add_argument("--unfreeze-backbone", action="store_true")
     parser.add_argument("--unfreeze-last-blocks", type=int, default=0)
     parser.add_argument("--max-batches", type=int, default=0, help="Nonzero marks this run as smoke, not a formal result")
@@ -182,6 +195,10 @@ def main():
         parser.error("Reward-derived z requires relabeled Teacher actions in --label-root")
     if args.latent_source == "oracle" and args.label_root:
         parser.error("--label-root requires --latent-source reward")
+    if args.episode_goal_command and args.command_json:
+        parser.error("--episode-goal-command and --command-json are mutually exclusive command sources")
+    if args.episode_goal_command:
+        args.use_command = True
     output = Path(args.output_dir)
     output.mkdir(parents=True, exist_ok=True)
     if (output / "latest.pt").exists() and not args.resume:
@@ -204,10 +221,17 @@ def main():
     )
     scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, factor=0.5, patience=5, min_lr=1e-6)
     commands = json.loads(Path(args.command_json).read_text()) if args.command_json else (
-        {task: [0, 0, 0] for task in ("push_box", "carry_box", "kick_box")} if args.use_command else None
+        {task: [0, 0, 0] for task in ("push_box", "carry_box", "kick_box")}
+        if args.use_command and not args.episode_goal_command else None
     )
-    train = StudentSequenceDataset(args.dataset_root, args.split_dir, "train", label_root=args.label_root, commands_by_task=commands)
-    val = StudentSequenceDataset(args.dataset_root, args.split_dir, "val", label_root=args.label_root, commands_by_task=commands)
+    train = StudentSequenceDataset(
+        args.dataset_root, args.split_dir, "train", label_root=args.label_root,
+        commands_by_task=commands, episode_goal_commands=args.episode_goal_command,
+    )
+    val = StudentSequenceDataset(
+        args.dataset_root, args.split_dir, "val", label_root=args.label_root,
+        commands_by_task=commands, episode_goal_commands=args.episode_goal_command,
+    )
     record = provenance(args, model)
     start_epoch, best, stale = 0, float("inf"), 0
     if args.resume:
@@ -216,6 +240,13 @@ def main():
                     "label_manifest_sha256", "command_sha256"):
             if saved["provenance"][key] != record[key]:
                 raise ValueError(f"Resume {key} differs from the recorded run")
+        previous_args = saved["provenance"]["arguments"]
+        previous_source = saved["provenance"].get("command_source", (
+            "external_command_json" if previous_args.get("command_json") else
+            "task_onehot_zero_displacement" if previous_args.get("use_command") else "disabled"
+        ))
+        if previous_source != record["command_source"]:
+            raise ValueError("Resume command source differs from the recorded run")
         model.load_state_dict(saved["model"])
         optimizer.load_state_dict(saved["optimizer"])
         scheduler.load_state_dict(saved["scheduler"])
@@ -224,9 +255,16 @@ def main():
         np.random.set_state(saved["numpy_state"])
         torch.set_rng_state(saved["torch_rng"].cpu())
         if device.type == "cuda":
-            torch.cuda.set_rng_state_all(saved["cuda_rng"])
-        record["resume_from"] = {"path": args.resume, "sha256": sha256(args.resume), "epoch": start_epoch}
-    write_json(output / "run.json", record)
+            torch.cuda.set_rng_state_all([state.cpu() for state in saved["cuda_rng"]])
+        record["resume_from"] = {
+            "path": args.resume, "sha256": sha256(args.resume), "epoch": start_epoch,
+            "git_sha": saved["provenance"]["git_sha"],
+            "source_sha256": saved["provenance"].get("source_sha256"),
+        }
+        with (output / "resumes.jsonl").open("a") as stream:
+            stream.write(json.dumps(record) + "\n")
+    else:
+        write_json(output / "run.json", record)
     if start_epoch >= args.epochs:
         print(f"Checkpoint already reached {start_epoch} epochs; increase --epochs to continue.", flush=True)
         return

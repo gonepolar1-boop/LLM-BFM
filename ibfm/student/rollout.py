@@ -68,7 +68,7 @@ from humanoidverse.carry_goal_sim2sim import (
 )
 from humanoidverse.utils.helpers import D435I_CONFIG
 from humanoidverse.utils.robot_spec import load_robot_training_spec
-from student.dataset import preprocess_depth
+from student.dataset import make_goal_command, preprocess_depth
 from student.model import StudentActor
 
 TASKS = ("push_box", "carry_box", "kick_box")
@@ -188,6 +188,8 @@ def _load_episode(path: Path, task: str) -> dict[str, Any]:
             "object_pos": np.asarray(h5["object/position"][0], dtype=np.float64),
             "object_quat": np.asarray(h5["object/quaternion"][0], dtype=np.float64),
             "goal": np.asarray(h5["goal_position"][0], dtype=np.float64),
+            "object_context": np.asarray(h5["object_context"][0], dtype=np.float32),
+            "privileged_self": np.asarray(h5["privileged_self"][0], dtype=np.float32),
         }
     if not isinstance(scene, dict) or not isinstance(initial, dict):
         raise ValueError("scene_parameters_json and initial_conditions_json must be JSON objects")
@@ -215,21 +217,14 @@ def _box_config(scene: dict[str, Any]) -> dict[str, Any]:
     raise ValueError("Episode has no scene_parameters_json.box_config")
 
 
-def _command(task: str, scene: dict[str, Any], supplied: list[float] | None) -> np.ndarray:
+def _command(task: str, supplied: list[float] | None) -> np.ndarray:
     one_hot = np.eye(3, dtype=np.float32)[TASKS.index(task)]
     if supplied is not None:
         value = np.asarray(supplied, dtype=np.float32)
         if value.shape != (6,) or not np.isfinite(value).all() or not np.allclose(value[:3], one_hot):
             raise ValueError(f"--command must be [matching {task} one-hot, dx, dy, dz]")
         return value
-    offset = scene.get("goal_offset", None)
-    if isinstance(offset, (list, tuple)) and len(offset) >= 2:
-        dx, dy = float(offset[0]), float(offset[1])
-    else:
-        dx, dy = scene.get("goal_offset_x"), scene.get("goal_offset_y")
-        if dx is None or dy is None:
-            raise ValueError("No recorded external goal offset; pass --command explicitly")
-    return np.asarray((*one_hot, float(dx), float(dy), float(scene.get("goal_offset_z", 0.0))), dtype=np.float32)
+    return np.asarray((*one_hot, 0.0, 0.0, 0.0), dtype=np.float32)
 
 
 def _load_reward_z(path: Path) -> torch.Tensor:
@@ -333,7 +328,13 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     code_sha256 = _sha256(Path(__file__).resolve())
     latent_sha256 = _sha256(latent_path)
     z = _load_reward_z(latent_path).to(device)
-    command_np = _command(args.task, scene, args.command)
+    command_np = (
+        make_goal_command(args.task, first["goal"], first["robot_pos"], first["robot_quat"])
+        if args.episode_goal_command else _command(args.task, args.command)
+    )
+    command_source = "episode_goal_from_reset_pose" if args.episode_goal_command else (
+        "external_override" if args.command is not None else "task_onehot_zero_displacement"
+    )
     command = torch.as_tensor(command_np, device=device).reshape(1, 6)
 
     teacher = None
@@ -540,6 +541,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     steps = int(args.steps if args.steps is not None else record["length"])
     hidden = None
     last_metrics: dict[str, Any] = {}
+    initial_observation_errors: dict[str, float] = {}
     steps_executed = 0
     termination_reason = "max_steps" if args.steps is not None else "source_horizon"
     ever_fallen = False
@@ -555,7 +557,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             dagger = DaggerSidecar(
                 args.dataset_root.expanduser().resolve(), args.task, episode_path,
                 {"role": "T1-fixed-reward-z-student_dagger_v1", "task": args.task,
-                 "seed": args.seed, "command": command_np.tolist(),
+                 "seed": args.seed, "command": command_np.tolist(), "command_source": command_source,
                  "source_episode": str(episode_path), "latent_file": str(latent_path),
                  "latent_sha256": latent_sha256, "code_sha256": code_sha256,
                  "checkpoint_sha256": checkpoint_hashes,
@@ -595,6 +597,20 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             teacher_obs = dict(raw_obs)
             if teacher is not None:
                 teacher_obs["privileged_state"] = privileged(raw_obs["state"][:, STATE_DIM:])
+            if step == 0:
+                # Audit reconstruction only; these stored labels never feed the Student.
+                reconstructed = {
+                    "state": raw_obs["state"][0, :STATE_DIM],
+                    "last_action": raw_obs["last_action"][0],
+                    "history_actor": raw_obs["history_actor"][0],
+                    "object_context": raw_obs["state"][0, STATE_DIM:],
+                }
+                if teacher is not None:
+                    reconstructed["privileged_self"] = teacher_obs["privileged_state"][0, :463]
+                initial_observation_errors = {
+                    key: float(np.max(np.abs(value.cpu().numpy() - first[key])))
+                    for key, value in reconstructed.items()
+                }
             student_obs = {
                 "state": raw_obs["state"][:, :STATE_DIM].unsqueeze(1),
                 "last_action": raw_obs["last_action"].unsqueeze(1),
@@ -795,6 +811,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "rollout_elapsed_seconds": rollout_elapsed,
         "steps_per_second": steps_executed / rollout_elapsed if rollout_elapsed > 0 else 0.0,
         "command": command_np.tolist(),
+        "command_source": command_source,
         "depth_capture": student is not None,
         "sidecar": None if dagger is None else str(dagger.path),
         "scene_parameters": scene,
@@ -803,6 +820,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "latent_sha256": latent_sha256,
         "checkpoint_sha256": checkpoint_hashes,
         "teacher_body_order": body_order_report,
+        "initial_observation_max_abs_errors": initial_observation_errors,
         "teacher_fb_model_file": str(FB_MODEL_FILE),
         "teacher_fb_model_sha256": FB_MODEL_SHA256,
     }
@@ -830,7 +848,9 @@ def main() -> None:
     parser.add_argument("--teacher-checkpoint", type=Path)
     parser.add_argument("--student-checkpoint", type=Path)
     parser.add_argument("--dataset-root", type=Path)
-    parser.add_argument("--command", type=float, nargs=6)
+    command_args = parser.add_mutually_exclusive_group()
+    command_args.add_argument("--command", type=float, nargs=6, help="Policy-command override; simulator goal stays at the recorded destination")
+    command_args.add_argument("--episode-goal-command", action="store_true")
     parser.add_argument("--seed", type=int, default=4728)
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--steps", type=int)

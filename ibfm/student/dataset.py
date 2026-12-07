@@ -13,6 +13,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 from omegaconf import OmegaConf
+from humanoidverse.utils.torch_utils import calc_heading_quat_inv, quat_rotate
 
 
 _TASKS = ("push_box", "carry_box", "kick_box")
@@ -27,6 +28,7 @@ class _Episode:
     episode_id: str
     length: int
     label_path: Path | None
+    command: np.ndarray
     cursor: int = 0
 
 
@@ -52,15 +54,48 @@ def preprocess_depth(depth_mm: np.ndarray) -> torch.Tensor:
     return (depth.clamp(clip_min, clip_max) / normalization_max).contiguous()
 
 
+def make_goal_command(
+    task: str,
+    goal_world: Sequence[float],
+    reset_position: Sequence[float],
+    reset_quat_wxyz: Sequence[float],
+) -> np.ndarray:
+    """Compile task one-hot + reset-heading-frame goal displacement once.
+
+    This models an upstream command provider receiving a world-frame goal and
+    the known episode-start pose. It uses yaw only (z-up). The reset quaternion
+    arrives from HDF5 in WXYZ order and is explicitly converted to the
+    repository helpers' XYZW convention; runtime root/object state is not used.
+    """
+    if task not in _TASKS:
+        raise ValueError(f"unknown task: {task}")
+    goal = np.asarray(goal_world, dtype=np.float32)
+    position = np.asarray(reset_position, dtype=np.float32)
+    quat_wxyz = np.asarray(reset_quat_wxyz, dtype=np.float32)
+    if goal.shape != (3,) or position.shape != (3,) or quat_wxyz.shape != (4,):
+        raise ValueError("goal/reset position must be 3-vectors and reset quaternion a WXYZ 4-vector")
+    if not (np.isfinite(goal).all() and np.isfinite(position).all() and np.isfinite(quat_wxyz).all()):
+        raise ValueError("goal/reset pose must contain only finite values")
+    quat_xyzw = torch.as_tensor(np.concatenate((quat_wxyz[1:], quat_wxyz[:1])).copy()).reshape(1, 4)
+    delta_world = torch.as_tensor(goal - position).reshape(1, 3)
+    heading_inv_xyzw = calc_heading_quat_inv(quat_xyzw, w_last=True)
+    displacement_local = quat_rotate(heading_inv_xyzw, delta_world, w_last=True)[0].numpy()
+    command = np.zeros(6, dtype=np.float32)
+    command[_TASKS.index(task)] = 1.0
+    command[3:] = displacement_local
+    return command
+
+
 class StudentSequenceDataset:
     """Stream TBPTT batches without crossing or reordering an episode.
 
     ``label_root`` optionally points to finalized Reward-z/Teacher-relabel HDF5
     sidecars. Without it, the original HDF5 z/action/prompt are returned; z is
     kept top-level and is never included in ``observation``. Commands are zero
-    by default. To condition on an external fixed command, pass all three
-    instruction-frame displacement vectors (meters) via ``commands_by_task``.
-    HDF5 goal, root, and object truth are never used to construct commands.
+    by default. Use ``commands_by_task`` for externally authored displacements,
+    or ``episode_goal_commands=True`` to compile a fixed frame-zero goal from
+    the known reset pose. That option models an upstream simulator command
+    provider, not a live pose estimator or real-robot validation.
     """
 
     def __init__(
@@ -70,6 +105,7 @@ class StudentSequenceDataset:
         split: str,
         label_root: str | Path | None = None,
         commands_by_task: Mapping[str, Sequence[float]] | None = None,
+        episode_goal_commands: bool = False,
     ) -> None:
         if split not in {"train", "val", "test"}:
             raise ValueError("split must be train, val, or test")
@@ -77,6 +113,9 @@ class StudentSequenceDataset:
         self.split_dir = Path(split_dir).expanduser().resolve()
         self.split = split
         self.label_root = Path(label_root).expanduser().resolve() if label_root is not None else None
+        if episode_goal_commands and commands_by_task is not None:
+            raise ValueError("episode_goal_commands and commands_by_task are separate command sources")
+        self.episode_goal_commands = episode_goal_commands
         if self.label_root is not None:
             manifest = json.loads((self.label_root / "manifest.json").read_text())
             if not manifest.get("valid_for_training", True):
@@ -134,6 +173,16 @@ class StudentSequenceDataset:
             length = int(h5["state"].shape[0])
             if int(h5.attrs["finalized"]) != 1 or int(h5.attrs["num_steps"]) != length:
                 raise ValueError(f"Incomplete episode cannot be used for training: {path}")
+            command = self._command(task)
+            if "command" in h5:
+                command = np.asarray(h5["command"][0], dtype=np.float32)
+            elif self.episode_goal_commands:
+                command = make_goal_command(
+                    task,
+                    h5["goal_position"][0],
+                    h5["robot/position"][0],
+                    h5["robot/quaternion"][0],
+                )
 
         label_path = None
         if self.label_root is not None:
@@ -147,7 +196,7 @@ class StudentSequenceDataset:
                     raise ValueError(f"invalid relabeled raw_action shape in {label_path}")
                 if labels["actor_prompt"].shape != (length, _LATENT_DIM):
                     raise ValueError(f"invalid relabeled actor_prompt shape in {label_path}")
-        return _Episode(path, relpath, task, Path(relpath).stem, length, label_path)
+        return _Episode(path, relpath, task, Path(relpath).stem, length, label_path, command)
 
     def _command(self, task: str) -> np.ndarray:
         command = np.zeros(6, dtype=np.float32)
@@ -181,7 +230,7 @@ class StudentSequenceDataset:
                     result["z"] = z.copy()
                     result["raw_action"] = np.asarray(labels["raw_action"][start:stop], dtype=np.float32)
                     result["actor_prompt"] = np.asarray(labels["actor_prompt"][start:stop], dtype=np.float32)
-        result["command"] = np.broadcast_to(self._command(episode.task), (stop - start, 6)).copy()
+        result["command"] = np.broadcast_to(episode.command, (stop - start, 6)).copy()
         return result
 
     def iter_tbptt_batches(
