@@ -246,7 +246,7 @@ def main():
             PYTHON, "-u", "scripts/evaluate_object_state.py", "--scope", "full",
             "--checkpoint", "oracle", *map(str, checkpoints.values()),
             "--episodes", str(args.episodes), "--max-steps", str(args.max_steps),
-            "--seed-offset", "2000", "--workers", "2", "--output-dir", str(output / "closed_loop"),
+            "--seed-offset", "2000", "--workers", "6", "--output-dir", str(output / "closed_loop"),
         ], output / "evaluation_full.log",
             env={**os.environ, "UFO_EXPERIMENT_MANIFEST": str(manifest_path),
                  "UFO_OBJECT_TEACHER_PROB": "0", "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"})
