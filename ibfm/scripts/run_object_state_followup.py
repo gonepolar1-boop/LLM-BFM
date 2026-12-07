@@ -146,7 +146,7 @@ def offline_metrics(output, method, checkpoint, split):
                                             "OMP_NUM_THREADS": "4", "MKL_NUM_THREADS": "4"})
 
 
-def comparison(output, checkpoints):
+def comparison(output, checkpoints, stem="comparison"):
     summaries = json.loads((output / "closed_loop/summary.json").read_text())
     metric_names = (
         "frames", "position_mae_m", "position_rmse_m", "rotation_geodesic_deg",
@@ -172,8 +172,8 @@ def comparison(output, checkpoints):
                 row.update(full_successes=successes, full_valid_trials=trials,
                            full_success_rate=successes / trials if trials else None)
                 rows.append(row)
-    save_json(output / "comparison.json", {"offline_and_full": rows, "full_task_groups": summaries})
-    with (output / "comparison.csv").open("w", newline="") as stream:
+    save_json(output / f"{stem}.json", {"offline_and_full": rows, "full_task_groups": summaries})
+    with (output / f"{stem}.csv").open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=rows[0])
         writer.writeheader()
         writer.writerows(rows)
