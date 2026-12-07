@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import fcntl
 import hashlib
 import json
@@ -69,6 +70,8 @@ def train(method, output, initial, extra_roots=(), options=()):
                        else ("--initialize-from", str(initial)))
         run(command, output / f"{method}.log", env={**os.environ, "CUDA_VISIBLE_DEVICES": "0",
                                                   "OMP_NUM_THREADS": "4", "MKL_NUM_THREADS": "4"})
+        if json.loads(summary_path.read_text()).get("converged"):
+            return work / "checkpoint/best.pt"
     raise RuntimeError(f"{method} has not reached stable convergence; inspect its loss curves.")
 
 
@@ -140,6 +143,39 @@ def offline_metrics(output, method, checkpoint, split):
                                             "OMP_NUM_THREADS": "4", "MKL_NUM_THREADS": "4"})
 
 
+def comparison(output, checkpoints):
+    summaries = json.loads((output / "closed_loop/summary.json").read_text())
+    metric_names = (
+        "frames", "position_mae_m", "position_rmse_m", "rotation_geodesic_deg",
+        "linear_velocity_mae_m_s", "linear_velocity_rmse_m_s",
+        "angular_velocity_mae_rad_s", "angular_velocity_rmse_rad_s",
+        "contact_micro_f1", "contact_bilateral_f1", "visibility_f1",
+    )
+    rows = []
+    for method in checkpoints:
+        for split in ("val", "test"):
+            saved = json.loads((output / method / f"{split}_metrics.json").read_text())
+            metrics = saved["metrics"]
+            for task in ("overall", *TASKS):
+                row = {"method": method, "split": split, "task": task,
+                       "checkpoint_epoch": saved["checkpoint_epoch"],
+                       **{key: metrics[f"{task}/all/{key}"] for key in metric_names},
+                       "visible_position_rmse_m": metrics[f"{task}/visible/position_rmse_m"],
+                       "invisible_position_rmse_m": metrics[f"{task}/invisible/position_rmse_m"]}
+                selected = [item for item in summaries if item["method"] == method
+                            and (task == "overall" or item["task"] == task)]
+                successes = sum(item["sustained_successes"] for item in selected)
+                trials = sum(item["valid_trials"] for item in selected)
+                row.update(full_successes=successes, full_valid_trials=trials,
+                           full_success_rate=successes / trials if trials else None)
+                rows.append(row)
+    save_json(output / "comparison.json", {"offline_and_full": rows, "full_task_groups": summaries})
+    with (output / "comparison.csv").open("w", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=rows[0])
+        writer.writeheader()
+        writer.writerows(rows)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=ROOT / "runs/object_state_followup_20261207")
@@ -159,7 +195,7 @@ def main():
         aggregate_episodes_per_task_per_round=args.aggregate_episodes,
         status="running",
     )
-    # Snapshot the untracked original launcher utility, which is a runtime dependency.
+    # Keep the collection launcher utility alongside the run manifest.
     snapshot = output / "source_snapshot/scripts"
     snapshot.mkdir(parents=True, exist_ok=True)
     utility = ROOT / "scripts/collect_object_state.py"
@@ -193,6 +229,8 @@ def main():
                                  "--control-samples", "32"))
         checkpoints = {"anchor": anchor, "replay_anchor": replay, "aggregate": aggregate,
                        "geometry": geometry, "control": control}
+        from run_object_state_experiments import plot_training
+        plot_training(output, {}, methods=("replay_anchor", "aggregate_round_1", "aggregate", "geometry", "control"))
         stage("offline_validation")
         for method, checkpoint in checkpoints.items():
             offline_metrics(output, method, checkpoint, "val")
@@ -209,16 +247,22 @@ def main():
         ], output / "evaluation_full.log",
             env={**os.environ, "UFO_EXPERIMENT_MANIFEST": str(manifest_path),
                  "UFO_OBJECT_TEACHER_PROB": "0", "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"})
+        stage("comparison_tables")
+        comparison(output, checkpoints)
         stage("checking_frozen_policy")
         for path, expected in manifest["frozen_policy_files_sha256"].items():
             if sha256(path) != expected:
                 raise RuntimeError(f"Frozen I-BFM file changed: {path}")
+        manifest = json.loads(manifest_path.read_text())
         manifest.update(status="complete", checkpoint_sha256={name: sha256(p) for name, p in checkpoints.items()})
         save_json(manifest_path, manifest)
         stage("complete")
     except Exception as error:
         state.update(stage="error", error=str(error), updated_unix=time.time())
         save_json(state_path, state)
+        manifest = json.loads(manifest_path.read_text())
+        manifest.update(status="error", error=str(error))
+        save_json(manifest_path, manifest)
         raise
 
 

@@ -22,7 +22,7 @@ VARIANTS = {
 }
 
 
-def plot_training(output, state):
+def plot_training(output, state, methods=None):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -30,7 +30,7 @@ def plot_training(output, state):
     figure, axes = plt.subplots(2, 2, figsize=(12, 8))
     metrics = ("loss/total", "overall/all/position_rmse_m", "overall/all/rotation_geodesic_deg")
     titles = ("Validation loss", "Position coordinate RMSE [m]", "Rotation geodesic [deg]")
-    for method in VARIANTS:
+    for method in (methods or VARIANTS):
         validation = output / method / "validation.csv"
         training = output / method / "train.csv"
         if not validation.exists():
@@ -43,8 +43,8 @@ def plot_training(output, state):
             ax.set_title(title)
         with training.open() as stream:
             epoch_rows = {int(row["epoch"]): row for row in csv.DictReader(stream)}
-        axes[1, 1].plot(list(epoch_rows), [float(row["loss/total"]) for row in epoch_rows.values()], label=method, linewidth=1)
-    axes[1, 1].set_title("Training loss")
+        axes[1, 1].plot(list(epoch_rows), [float(row.get("loss/optimization_total", row["loss/total"])) for row in epoch_rows.values()], label=method, linewidth=1)
+    axes[1, 1].set_title("Training optimization loss")
     for ax in axes.flat:
         ax.set_xlabel("Epoch")
         ax.grid(alpha=.25)
