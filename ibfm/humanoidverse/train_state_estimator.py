@@ -379,7 +379,7 @@ def train(args):
     split_dir = args.split_dir if args.split_dir.is_absolute() else REPO_ROOT / args.split_dir
     work_dir = args.work_dir if args.work_dir.is_absolute() else REPO_ROOT / args.work_dir
     work_dir = work_dir.resolve()
-    if not args.resume and work_dir.exists() and any(work_dir.iterdir()):
+    if not args.resume and work_dir.exists() and any(path.name != ".training.lock" for path in work_dir.iterdir()):
         raise FileExistsError(f"Training output is not empty: {work_dir}; choose a new --work-dir.")
 
     resume_checkpoint = None
