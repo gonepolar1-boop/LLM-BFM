@@ -119,6 +119,71 @@ class ResidualConvBlock(nn.Module):
         return self.activation(self.conv2(value) + residual)
 
 
+class PointCloudMeasurementHead(nn.Module):
+    """Pointwise encoding and confidence-weighted pooling of a base-frame cloud."""
+
+    def __init__(self, feature_dim: int = 64) -> None:
+        super().__init__()
+        self.point_encoder = nn.Sequential(
+            nn.Conv2d(4, 32, kernel_size=1),
+            nn.ELU(),
+            nn.Conv2d(32, feature_dim, kernel_size=1),
+            nn.ELU(),
+        )
+        self.attention = nn.Conv2d(feature_dim, 1, kernel_size=1)
+        self.summary = nn.Sequential(
+            nn.Linear(feature_dim * 2 + 4, 128),
+            nn.ELU(),
+            nn.Linear(128, feature_dim),
+            nn.ELU(),
+        )
+        self.position_head = nn.Linear(feature_dim, 3)
+        self.rotation_head = nn.Linear(feature_dim, 6)
+        self.visibility_head = nn.Linear(feature_dim, 1)
+
+    def forward(
+        self, geometry: Tensor
+    ) -> tuple[Tensor, Tensor, Tensor, Tensor, Tensor, Tensor]:
+        xyz = geometry[:, :3].float()
+        finite = torch.isfinite(geometry).all(dim=1, keepdim=True)
+        valid = (geometry[:, 3:4].float() > 0.5) & finite
+        xyz = torch.where(valid, xyz, torch.zeros_like(xyz))
+        point_input = torch.cat((xyz, valid.float()), dim=1)
+        point_features = self.point_encoder(point_input)
+
+        mask = valid.flatten(start_dim=1)
+        logits = self.attention(point_features).flatten(start_dim=1).float()
+        logits = logits.masked_fill(~mask, -1.0e4)
+        weights = torch.softmax(logits, dim=-1) * mask.float()
+        weights = weights / weights.sum(dim=-1, keepdim=True).clamp_min(1.0e-6)
+
+        flattened = point_features.flatten(start_dim=2).float()
+        weighted_feature = (flattened * weights.unsqueeze(1)).sum(dim=-1)
+        has_points = mask.any(dim=-1, keepdim=True)
+        maximum_feature = flattened.masked_fill(
+            ~mask.unsqueeze(1), -1.0e4
+        ).amax(dim=-1)
+        maximum_feature = torch.where(
+            has_points, maximum_feature, torch.zeros_like(maximum_feature)
+        )
+        weighted_xyz = (
+            xyz.flatten(start_dim=2).float() * weights.unsqueeze(1)
+        ).sum(dim=-1)
+        valid_fraction = valid.float().mean(dim=(1, 2, 3), keepdim=False).unsqueeze(-1)
+
+        latent = self.summary(
+            torch.cat(
+                (weighted_feature, maximum_feature, weighted_xyz, valid_fraction),
+                dim=-1,
+            )
+        )
+        position = self.position_head(latent).float()
+        rotation = orthonormalize_rotation(self.rotation_head(latent).float())
+        visibility = self.visibility_head(latent).float()
+        confidence = torch.sigmoid(visibility)
+        return latent, position, rotation, visibility, confidence, valid_fraction
+
+
 class ObjectStateEstimatorConfig(BaseConfig):
     hidden_dim: Literal[128, 256] = 128
     depth_embedding_dim: Literal[128] = 128
@@ -127,6 +192,7 @@ class ObjectStateEstimatorConfig(BaseConfig):
     depth_channels: Literal[1, 2] = 1
     depth_encoder_type: Literal["baseline", "residual"] = "baseline"
     fusion_type: Literal["concat", "gated"] = "concat"
+    geometry_measurement: bool = False
     rotation_representation: Literal["rotated_x_tangent_then_z_normal"] = (
         "rotated_x_tangent_then_z_normal"
     )
@@ -204,6 +270,15 @@ class ObjectStateEstimator(nn.Module):
             num_layers=1,
             batch_first=True,
         )
+        if self.cfg.geometry_measurement:
+            self.geometry_frontend = PointCloudMeasurementHead()
+            self.geometry_projection = nn.Sequential(
+                nn.Linear(64 + 3 + 6 + 1 + 1, fusion_dim),
+                nn.LayerNorm(fusion_dim),
+            )
+            # Exact no-op at initialization lets a baseline checkpoint warm-start
+            # without changing its first geometry-enabled predictions.
+            self.geometry_gate = nn.Parameter(torch.zeros(fusion_dim))
 
         self.position_head = nn.Linear(self.hidden_size, 3)
         self.rotation_head = nn.Linear(self.hidden_size, 6)
@@ -281,6 +356,7 @@ class ObjectStateEstimator(nn.Module):
         *,
         lengths: Tensor | None = None,
         reset: Tensor | None = None,
+        geometry: Tensor | None = None,
     ) -> tuple[dict[str, Tensor], Tensor]:
         """Estimate object state from one frame or a padded sequence.
 
@@ -313,6 +389,63 @@ class ObjectStateEstimator(nn.Module):
             )
         else:
             fused = torch.cat((depth_features, proprio_features), dim=-1)
+        measurement_outputs: dict[str, Tensor] | None = None
+        if self.cfg.geometry_measurement:
+            if geometry is None:
+                raise ValueError(
+                    "geometry_measurement is enabled but geometry was not provided"
+                )
+            geometry = torch.as_tensor(
+                geometry, device=depth.device, dtype=torch.float32
+            )
+            if geometry.ndim == 4:
+                geometry = geometry.unsqueeze(1)
+            if tuple(geometry.shape[:2]) != (batch_size, time_steps):
+                raise ValueError(
+                    "geometry batch/time dimensions must match depth: "
+                    f"got {tuple(geometry.shape[:2])}, expected {(batch_size, time_steps)}"
+                )
+            if tuple(geometry.shape[2:]) != (4, 36, 64):
+                raise ValueError(
+                    "geometry must have shape [B,T,4,36,64] with XYZ+valid channels, "
+                    f"got {tuple(geometry.shape)}"
+                )
+            point_latent, measurement_position, measurement_rotation, measurement_visibility, measurement_confidence, valid_fraction = (
+                self.geometry_frontend(
+                    geometry.reshape(batch_size * time_steps, 4, 36, 64)
+                )
+            )
+            geometry_input = torch.cat(
+                (
+                    point_latent.float(),
+                    measurement_position,
+                    measurement_rotation,
+                    measurement_confidence,
+                    valid_fraction,
+                ),
+                dim=-1,
+            )
+            geometry_delta = self.geometry_projection(geometry_input)
+            fused = fused + self.geometry_gate.unsqueeze(0) * geometry_delta
+            measurement_outputs = {
+                "measurement_position": measurement_position.reshape(
+                    batch_size, time_steps, 3
+                ),
+                "measurement_rotation": measurement_rotation.reshape(
+                    batch_size, time_steps, 6
+                ),
+                "measurement_visibility": measurement_visibility.reshape(
+                    batch_size, time_steps, 1
+                ),
+                "measurement_confidence": measurement_confidence.reshape(
+                    batch_size, time_steps, 1
+                ),
+            }
+        elif geometry is not None:
+            raise ValueError(
+                "geometry was provided but geometry_measurement is disabled"
+            )
+
         fused = fused.reshape(
             batch_size,
             time_steps,
@@ -356,6 +489,9 @@ class ObjectStateEstimator(nn.Module):
             "contact": self.contact_head(recurrent),
             "visibility": self.visibility_head(recurrent),
         }
+
+        if measurement_outputs is not None:
+            predictions.update(measurement_outputs)
 
         if single_step:
             predictions = {name: value[:, 0] for name, value in predictions.items()}

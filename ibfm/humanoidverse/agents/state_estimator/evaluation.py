@@ -95,8 +95,8 @@ class ObjectStateEvaluation:
         depth_mm = depth_m_to_uint16(depth)
         depth_input = preprocess_depth(depth_mm.astype(np.float32) / 1000., depth_validity=self.depth_validity)[None]
         proprio = torch.from_numpy(self.features(state, np.asarray(last_action, dtype=np.float32)))[None]
-        geometry = None if self.geometry is None else torch.from_numpy(
-            self.geometry.from_state_depth(state[None], depth_mm[None])
+        geometry = None if self.geometry is None else self.geometry.from_state_depth(
+            state[None], depth_mm[None]
         )
         if geometry is None:
             output, self.hidden = self.estimator(depth_input, proprio, self.hidden)

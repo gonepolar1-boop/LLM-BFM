@@ -8,6 +8,7 @@ import json
 import os
 import subprocess
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 import numpy as np
@@ -28,7 +29,7 @@ def evaluate(checkpoint, scope, task, episode, output_root, max_steps, seed_offs
     index = seed_offset + episode
     env = _environment(task, index, trial, max_steps, 100)
     env.update(
-        UFO_COLLECT_OBJECT_STATE="0",
+        UFO_COLLECT_OBJECT_STATE="0", UFO_OBJECT_TEACHER_PROB="0",
         UFO_EVAL_RESULT=str(result_path),
         UFO_STATE_ESTIMATOR="" if checkpoint == "oracle" else str(Path(checkpoint).resolve()),
         UFO_ESTIMATOR_SCOPE=scope, UFO_EVAL_POST_SUCCESS_STEPS="100",
@@ -137,6 +138,7 @@ def main():
     parser.add_argument("--max-steps", type=int, default=3000)
     parser.add_argument("--seed-offset", type=int, default=1000)
     parser.add_argument("--device", default="cpu")
+    parser.add_argument("--workers", type=int, default=1, help="Independent trial processes; Carry scene directories remain per trial.")
     parser.add_argument("--output-dir", type=Path, default=Path("runs/object_state_experiments/closed_loop"))
     args = parser.parse_args()
     output = args.output_dir.resolve()
@@ -144,11 +146,16 @@ def main():
     scope_lock = (output / f"{args.scope}.lock").open("a")
     fcntl.flock(scope_lock, fcntl.LOCK_EX)
     rows = []
-    for checkpoint in args.checkpoint:
-        for task in (TASKS if args.task == "all" else (args.task,)):
-            for episode in range(args.episodes):
-                rows.append(evaluate(checkpoint, args.scope, task, episode, output, args.max_steps, args.seed_offset, args.device))
-                summarize(rows, output)
+    jobs = [(checkpoint, task, episode) for checkpoint in args.checkpoint
+            for task in (TASKS if args.task == "all" else (args.task,))
+            for episode in range(args.episodes)]
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        futures = [pool.submit(evaluate, checkpoint, args.scope, task, episode, output,
+                               args.max_steps, args.seed_offset, args.device)
+                   for checkpoint, task, episode in jobs]
+        for future in as_completed(futures):
+            rows.append(future.result())
+            summarize(rows, output)
     print(json.dumps(summarize(rows, output), indent=2), flush=True)
     if any(row["status"] != "complete" for row in rows):
         raise SystemExit(1)
