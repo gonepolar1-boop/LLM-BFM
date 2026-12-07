@@ -132,9 +132,9 @@ def _environment(
             VIEWER="0",
             MUJOCO_GL="egl",
             SCENE_SEED=str(seed),
-            INITIAL_DISTANCE=str(rng.uniform(0.8, 1.2)),
-            GOAL_OFFSET_X=str(rng.uniform(1.8, 2.2)),
-            GOAL_OFFSET_Y=str(rng.uniform(-0.3, 0.3)),
+            INITIAL_DISTANCE=np.format_float_positional(rng.uniform(0.8, 1.2), unique=True, trim="-"),
+            GOAL_OFFSET_X=np.format_float_positional(rng.uniform(1.8, 2.2), unique=True, trim="-"),
+            GOAL_OFFSET_Y=np.format_float_positional(rng.uniform(-0.3, 0.3), unique=True, trim="-"),
         )
     else:
         variant = index % 3
