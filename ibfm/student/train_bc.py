@@ -101,8 +101,6 @@ def run_epoch(model, dataset, args, device, optimizer=None, epoch=0):
             counts[task] = counts.get(task, 0) + len(error)
             squared[task] = squared.get(task, torch.zeros(29, device=device)) + error.square().sum(0)
             absolute[task] = absolute.get(task, torch.zeros(29, device=device)) + error.abs().sum(0)
-        if args.max_batches and frames >= args.max_batches * args.batch_size * args.chunk_length:
-            break
     if device.type == "cuda":
         torch.cuda.synchronize()
     total = sum(counts.values())
@@ -134,7 +132,8 @@ def provenance(args, model):
         "task_onehot_zero_displacement" if args.use_command else "disabled"
     )
     return {
-        "arguments": vars(args), "model_config": dataclasses.asdict(model.config),
+        "arguments": {**vars(args), "latent_source": "oracle", "label_root": None},
+        "model_config": dataclasses.asdict(model.config),
         "git_sha": git("rev-parse", "HEAD"), "git_dirty": git("status", "--short"),
         "source_sha256": {path.name: sha256(path) for path in Path(__file__).parent.glob("*.py")},
         "amp_precision": "bfloat16" if args.amp else "float32", "recurrent_precision": "float32",
@@ -149,8 +148,8 @@ def provenance(args, model):
         "parameter_count": sum(parameter.numel() for parameter in model.parameters()),
         "trainable_parameter_count": sum(parameter.numel() for parameter in model.parameters() if parameter.requires_grad),
         "inheritance_report": model.inheritance_report,
-        "latent_source": args.latent_source,
-        "label_manifest_sha256": sha256(Path(args.label_root) / "manifest.json") if args.label_root else None,
+        "latent_source": "oracle",
+        "label_manifest_sha256": None,
         "command_sha256": sha256(args.command_json) if args.command_json else None,
         "command_source": command_source,
         "goal_command_assumption": (
@@ -168,8 +167,6 @@ def main():
     parser.add_argument("--split-dir", required=True)
     parser.add_argument("--teacher-checkpoint", required=True)
     parser.add_argument("--output-dir", required=True)
-    parser.add_argument("--latent-source", choices=("oracle", "reward"), default="oracle")
-    parser.add_argument("--label-root")
     parser.add_argument("--resume")
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--batch-size", type=int, default=4)
@@ -193,12 +190,7 @@ def main():
                         help="Compile task + frame-zero world goal in the known reset heading frame once per episode")
     parser.add_argument("--unfreeze-backbone", action="store_true")
     parser.add_argument("--unfreeze-last-blocks", type=int, default=0)
-    parser.add_argument("--max-batches", type=int, default=0, help="Nonzero marks this run as smoke, not a formal result")
     args = parser.parse_args()
-    if args.latent_source == "reward" and not args.label_root:
-        parser.error("Reward-derived z requires relabeled Teacher actions in --label-root")
-    if args.latent_source == "oracle" and args.label_root:
-        parser.error("--label-root requires --latent-source reward")
     if args.episode_goal_command and args.command_json:
         parser.error("--episode-goal-command and --command-json are mutually exclusive command sources")
     if args.episode_goal_command:
@@ -229,11 +221,11 @@ def main():
         if args.use_command and not args.episode_goal_command else None
     )
     train = StudentSequenceDataset(
-        args.dataset_root, args.split_dir, "train", label_root=args.label_root,
+        args.dataset_root, args.split_dir, "train",
         commands_by_task=commands, episode_goal_commands=args.episode_goal_command,
     )
     val = StudentSequenceDataset(
-        args.dataset_root, args.split_dir, "val", label_root=args.label_root,
+        args.dataset_root, args.split_dir, "val",
         commands_by_task=commands, episode_goal_commands=args.episode_goal_command,
     )
     record = provenance(args, model)
@@ -286,8 +278,7 @@ def main():
         else:
             stale += 1
         item = {"epoch": epoch + 1, "train": training, "validation": validation,
-                "lr": optimizer.param_groups[0]["lr"], "best_val_mse": best,
-                "smoke": bool(args.max_batches)}
+                "lr": optimizer.param_groups[0]["lr"], "best_val_mse": best}
         with (output / "metrics.jsonl").open("a") as stream:
             stream.write(json.dumps(item) + "\n")
         saved = {
@@ -314,7 +305,7 @@ def main():
         "epochs_completed": epoch + 1, "best_val_mse": best,
         "validation_plateau": stale >= args.patience,
         "budget_exhausted": epoch + 1 == args.epochs and stale < args.patience,
-        "smoke": bool(args.max_batches), "best_sha256": sha256(output / "best.pt"),
+        "best_sha256": sha256(output / "best.pt"),
         "latest_sha256": sha256(output / "latest.pt"),
     })
 

@@ -14,7 +14,7 @@ import torch
 
 from student.dataset import StudentSequenceDataset
 from student.model import StudentActor
-from student.train_bc import run_epoch, sha256, to_device
+from student.train_bc import run_epoch, sha256
 
 def command_mapping(checkpoint_args: dict, provenance: dict, use_command: bool):
     if checkpoint_args.get("episode_goal_command"):
@@ -43,22 +43,14 @@ def command_mapping(checkpoint_args: dict, provenance: dict, use_command: bool):
 def validate_provenance(args, checkpoint, provenance):
     train_args = provenance.get("arguments", {})
     source = provenance.get("latent_source", train_args.get("latent_source"))
-    if source not in {"oracle", "reward"}:
-        raise ValueError(f"Unrecognized checkpoint latent_source: {source!r}")
+    if source != "oracle":
+        raise ValueError(f"Only oracle-z checkpoints are supported by this evaluator; got {source!r}")
     if train_args.get("latent_source", source) != source:
         raise ValueError("Checkpoint latent_source differs from its training arguments")
     recorded_label_root = train_args.get("label_root")
     recorded_manifest = provenance.get("label_manifest_sha256")
-    if source == "reward":
-        if not args.label_root:
-            raise ValueError("This checkpoint uses reward z; pass its --label-root")
-        if not recorded_label_root or not recorded_manifest:
-            raise ValueError("Checkpoint provenance lacks its reward-label manifest")
-        manifest_path = Path(args.label_root) / "manifest.json"
-        if sha256(manifest_path) != recorded_manifest:
-            raise ValueError("Reward-label manifest differs from the checkpoint provenance")
-    elif args.label_root or recorded_label_root or recorded_manifest:
-        raise ValueError("Oracle checkpoint cannot be evaluated with reward-label sidecars")
+    if recorded_label_root or recorded_manifest:
+        raise ValueError("Reward-label checkpoints are not supported by this evaluator")
 
     saved_config = provenance.get("model_config", {})
     saved_use_command = bool(checkpoint["model_config"].get("use_command", False))
@@ -93,48 +85,11 @@ def validate_provenance(args, checkpoint, provenance):
         raise ValueError("HDF5 dataset files differ from the checkpoint provenance")
     return source, commands, episode_goal_command
 
-def action_response(model, dataset, args, device):
-    """Compare actions at one fixed observation under two saved z vectors."""
-    reference = None
-    for batch in dataset.iter_tbptt_batches(args.batch_size, args.chunk_length, shuffle_episodes=False):
-        batch = to_device(batch, device)
-        for lane, step in batch["valid_mask"].nonzero(as_tuple=False).tolist():
-            z = batch["z"][lane, step]
-            if reference is None:
-                reference = (
-                    {key: value[lane, step].reshape(1, 1, *value.shape[2:]) for key, value in batch["observation"].items()},
-                    batch["command"][lane, step].reshape(1, 1, -1),
-                    z.reshape(1, 1, -1),
-                )
-                continue
-            observation, command, z_a = reference
-            if torch.allclose(z, z_a[0, 0]):
-                continue
-            z_b = z.reshape(1, 1, -1)
-            reset = torch.ones((1, 1), dtype=torch.bool, device=device)
-            valid = torch.ones_like(reset)
-            with torch.inference_mode():
-                action_a = model(observation, z_a, command, reset_mask=reset, valid_mask=valid)
-                action_b = model(observation, z_b, command, reset_mask=reset, valid_mask=valid)
-            difference = (action_a.float() - action_b.float()).flatten()
-            return {
-                "different_z_found": True,
-                "z_l2_difference": float(torch.linalg.vector_norm(z_a.flatten() - z_b.flatten()).cpu()),
-                "action_l2_difference": float(torch.linalg.vector_norm(difference).cpu()),
-                "action_mean_absolute_difference": float(difference.abs().mean().cpu()),
-                "interpretation": "Action-vector response only; this does not establish behavior-level generalization.",
-            }
-    return {
-        "different_z_found": False,
-        "interpretation": "No distinct valid z pair was found in this split; no response claim is made.",
-    }
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", required=True, help="Explicit selected Student checkpoint, normally best.pt")
     parser.add_argument("--dataset-root", required=True)
     parser.add_argument("--split-dir", required=True)
-    parser.add_argument("--label-root")
     parser.add_argument("--split", choices=("val", "test"), required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--device", default="cuda")
@@ -154,14 +109,13 @@ def main():
 
     dataset = StudentSequenceDataset(
         args.dataset_root, args.split_dir, args.split,
-        label_root=args.label_root, commands_by_task=commands,
-        episode_goal_commands=episode_goal_command,
+        commands_by_task=commands, episode_goal_commands=episode_goal_command,
     )
     train_args = provenance.get("arguments", {})
     eval_args = SimpleNamespace(
         batch_size=args.batch_size, chunk_length=args.chunk_length,
         seed=int(train_args.get("seed", 0)), amp=bool(train_args.get("amp", True)),
-        shuffle_z=False, max_batches=0,
+        shuffle_z=False,
     )
     metrics = run_epoch(model, dataset, eval_args, device)
     metrics["mae"] = float(np.mean(metrics["joint_mae"]))
@@ -170,7 +124,6 @@ def main():
         task_metrics["mae"] = float(np.mean(task_metrics["joint_mae"]))
         task_metrics["rmse"] = math.sqrt(task_metrics["mse"])
 
-    response = action_response(model, dataset, eval_args, device)
     repo = Path(__file__).resolve().parents[2]
     git_sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
     git_dirty = subprocess.check_output(["git", "status", "--short"], cwd=repo, text=True).strip()
@@ -189,7 +142,6 @@ def main():
         "checkpoint_selected_explicitly": True,
         "model_selection_performed": False,
         "metrics": metrics,
-        "z_action_response": response,
     }
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)

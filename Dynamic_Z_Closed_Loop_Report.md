@@ -2,6 +2,8 @@
 
 日期：2026-12-08，Asia/Shanghai。分支：`experiment/behavior-z-student-20261207`。本轮没有重训、修改 Student 结构、执行 PPO 或推送远程。
 
+后续清理说明：按用户要求，已清除错误固定 z 路线和 smoke/临时验证产物，仅保留 `dynamic_z_v061/formal` 的正式 train/val 结果。本文记录的验证历史不再作为需保留的临时文件清单；当前正式进展以 `Dynamic_Z_DAgger_Round1_Report.md` 为准。
+
 **已真实执行动态 z 闭环。正式六个配对场景中，Teacher 最终成功 5/6，Student 成功 2/6：Student 的两个 Push 场景成功，Carry 和 Kick 各两个场景均失败。** 这是 Teacher 特权在线技能调度下的 Student 测试，不能称为整个系统的非特权部署结果。
 
 ## 版本、机器与 checkpoint

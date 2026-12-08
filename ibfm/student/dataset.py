@@ -27,7 +27,6 @@ class _Episode:
     task: str
     episode_id: str
     length: int
-    label_path: Path | None
     command: np.ndarray
     reset_indices: np.ndarray
     cursor: int = 0
@@ -90,14 +89,13 @@ def make_goal_command(
 class StudentSequenceDataset:
     """Stream TBPTT batches without crossing or reordering an episode.
 
-    ``label_root`` optionally points to finalized Reward-z/Teacher-relabel HDF5
-    sidecars. Without it, the original HDF5 z/action/prompt are returned; z is
-    kept top-level and is never included in ``observation``. Stored HDF5 commands
-    take precedence and may vary by frame; otherwise commands are zero by default.
-    Use ``commands_by_task`` for externally authored displacements,
-    or ``episode_goal_commands=True`` to compile a fixed frame-zero goal from
-    the known reset pose. That option models an upstream simulator command
-    provider, not a live pose estimator or real-robot validation.
+    The original HDF5 stores z, raw action, and actor prompt; z is kept top-level
+    and is never included in ``observation``. Stored HDF5 commands take
+    precedence and may vary by frame; otherwise commands are zero by default.
+    Use ``commands_by_task`` for externally authored displacements, or
+    ``episode_goal_commands=True`` to compile a fixed frame-zero goal from the
+    known reset pose. That option models an upstream simulator command provider,
+    not a live pose estimator or real-robot validation.
     """
 
     def __init__(
@@ -105,7 +103,6 @@ class StudentSequenceDataset:
         dataset_root: str | Path,
         split_dir: str | Path,
         split: str,
-        label_root: str | Path | None = None,
         commands_by_task: Mapping[str, Sequence[float]] | None = None,
         episode_goal_commands: bool = False,
     ) -> None:
@@ -114,14 +111,9 @@ class StudentSequenceDataset:
         self.dataset_root = Path(dataset_root).expanduser().resolve()
         self.split_dir = Path(split_dir).expanduser().resolve()
         self.split = split
-        self.label_root = Path(label_root).expanduser().resolve() if label_root is not None else None
         if episode_goal_commands and commands_by_task is not None:
             raise ValueError("episode_goal_commands and commands_by_task are separate command sources")
         self.episode_goal_commands = episode_goal_commands
-        if self.label_root is not None:
-            manifest = json.loads((self.label_root / "manifest.json").read_text())
-            if not manifest.get("valid_for_training", True):
-                raise ValueError(f"Reward label version was marked invalid: {self.label_root}")
         self.commands_by_task = self._validate_commands(commands_by_task)
         self.episode_paths = self._load_split()
 
@@ -216,19 +208,7 @@ class StudentSequenceDataset:
             if z_shape not in {(length, _LATENT_DIM), (_LATENT_DIM,)}:
                 raise ValueError(f"Invalid z shape in {path}: {z_shape}")
 
-        label_path = None
-        if self.label_root is not None:
-            label_path = self.label_root / task / Path(relpath).name
-            with h5py.File(label_path, "r") as labels:
-                if int(labels.attrs.get("finalized", 0)) != 1:
-                    raise ValueError(f"unfinalized reward-z label cache: {label_path}")
-                if labels["z"].shape not in {(256,), (length, _LATENT_DIM)}:
-                    raise ValueError(f"invalid reward z shape in {label_path}")
-                if labels["raw_action"].shape != (length, _ACTION_DIM):
-                    raise ValueError(f"invalid relabeled raw_action shape in {label_path}")
-                if labels["actor_prompt"].shape != (length, _LATENT_DIM):
-                    raise ValueError(f"invalid relabeled actor_prompt shape in {label_path}")
-        return _Episode(path, relpath, task, Path(relpath).stem, length, label_path,
+        return _Episode(path, relpath, task, Path(relpath).stem, length,
                         command, reset_indices)
 
     def _command(self, task: str) -> np.ndarray:
@@ -250,29 +230,17 @@ class StudentSequenceDataset:
                 "terminated": np.asarray(h5["terminated"][start:stop], dtype=np.bool_),
                 "truncated": np.asarray(h5["truncated"][start:stop], dtype=np.bool_),
             }
-            if episode.label_path is None:
-                z_shape = h5["actions/z"].shape
-                if z_shape == (_LATENT_DIM,):
-                    z = np.broadcast_to(np.asarray(h5["actions/z"], dtype=np.float32),
-                                        (stop - start, _LATENT_DIM)).copy()
-                else:
-                    z = np.asarray(h5["actions/z"][start:stop], dtype=np.float32)
-                if z.shape != (stop - start, _LATENT_DIM) or not np.isfinite(z).all():
-                    raise ValueError(f"Invalid/non-finite z chunk in {episode.path} [{start}:{stop}]")
-                result["z"] = z
-                result["raw_action"] = np.asarray(h5["actions/raw_action"][start:stop], dtype=np.float32)
-                result["actor_prompt"] = np.asarray(h5["actions/actor_prompt"][start:stop], dtype=np.float32)
+            z_shape = h5["actions/z"].shape
+            if z_shape == (_LATENT_DIM,):
+                z = np.broadcast_to(np.asarray(h5["actions/z"], dtype=np.float32),
+                                    (stop - start, _LATENT_DIM)).copy()
             else:
-                with h5py.File(episode.label_path, "r") as labels:
-                    if labels["z"].shape == (_LATENT_DIM,):
-                        z = np.broadcast_to(np.asarray(labels["z"], dtype=np.float32), (stop - start, _LATENT_DIM))
-                    else:
-                        z = np.asarray(labels["z"][start:stop], dtype=np.float32)
-                    result["z"] = z.copy()
-                    result["raw_action"] = np.asarray(labels["raw_action"][start:stop], dtype=np.float32)
-                    result["actor_prompt"] = np.asarray(labels["actor_prompt"][start:stop], dtype=np.float32)
-                if not np.isfinite(result["z"]).all():
-                    raise ValueError(f"Non-finite reward z chunk in {episode.label_path} [{start}:{stop}]")
+                z = np.asarray(h5["actions/z"][start:stop], dtype=np.float32)
+            if z.shape != (stop - start, _LATENT_DIM) or not np.isfinite(z).all():
+                raise ValueError(f"Invalid/non-finite z chunk in {episode.path} [{start}:{stop}]")
+            result["z"] = z
+            result["raw_action"] = np.asarray(h5["actions/raw_action"][start:stop], dtype=np.float32)
+            result["actor_prompt"] = np.asarray(h5["actions/actor_prompt"][start:stop], dtype=np.float32)
         result["command"] = episode.command[start:stop].copy()
         return result
 

@@ -1,7 +1,8 @@
 """Incremental BC entry point for provider-conditioned Student DAgger labels.
 
-This implementation has not been run. Verify the Teacher task-success gate for
-the selected ZProvider before interpreting any future DAgger training result.
+The trainer consumes each sidecar's frame-aligned z sequence, including z values
+from dynamic providers. Its action-imitation metrics do not establish task success;
+that requires a separate closed-loop evaluation.
 """
 
 from __future__ import annotations
@@ -25,7 +26,6 @@ from student.train_bc import run_epoch, sha256, write_json
 
 
 TASKS = ("push_box", "carry_box", "kick_box")
-LEGACY_FIXED_ROLE = "T1-fixed-reward-z-student_dagger_v1"
 DYNAMIC_PROVIDER_ROLE = "T1-dynamic-provider-z-student_dagger_v1"
 
 
@@ -70,10 +70,10 @@ def _dagger_manifest(root: Path, expected_teacher_sha256: str):
             with h5py.File(path, "r") as h5:
                 role = str(_decode(h5.attrs.get("role", "")))
                 if (_decode(h5.attrs.get("dataset_schema", "")) != "student_dagger_v1"
-                        or role not in {LEGACY_FIXED_ROLE, DYNAMIC_PROVIDER_ROLE}
+                        or role != DYNAMIC_PROVIDER_ROLE
                         or _decode(h5.attrs.get("task", "")) != task
                         or int(h5.attrs.get("finalized", 0)) != 1):
-                    raise ValueError(f"Not a finalized student_dagger_v1 sidecar: {path}")
+                    raise ValueError(f"Not a finalized dynamic-provider student_dagger_v1 sidecar: {path}")
                 n = int(h5.attrs["num_steps"])
                 if n <= 0 or h5["state"].shape != (n, 64):
                     raise ValueError(f"Invalid DAgger state shape/length: {path}")
@@ -89,27 +89,14 @@ def _dagger_manifest(root: Path, expected_teacher_sha256: str):
                 z = np.asarray(h5["actions/z"], dtype=np.float32)
                 if z.shape != (n, 256) or not np.isfinite(z).all():
                     raise ValueError(f"Invalid/non-finite DAgger latent sequence: {path}")
-                if role == LEGACY_FIXED_ROLE:
-                    if not np.array_equal(z, np.broadcast_to(z[0], z.shape)):
-                        raise ValueError(f"Legacy fixed-z role has changing z values: {path}")
-                    provider_source = str(_decode(h5.attrs.get(
-                        "provider_source", "legacy_fixed_z_source_unspecified"))).strip()
-                    provider_source = provider_source or "legacy_fixed_z_source_unspecified"
-                    provider_type = str(_decode(h5.attrs.get("z_provider_type", "legacy_fixed_z"))).strip()
-                    provider_type = provider_type or "legacy_fixed_z"
-                    provider_metadata = (
-                        _json_attr(h5.attrs, "z_provider_metadata")
-                        if "z_provider_metadata" in h5.attrs else None
-                    )
-                else:
-                    provider_source = str(_decode(h5.attrs.get("provider_source", ""))).strip()
-                    provider_type = str(_decode(h5.attrs.get("z_provider_type", ""))).strip()
-                    if not provider_source or not provider_type:
-                        raise ValueError(f"Dynamic z sidecar is missing provider_source/z_provider_type: {path}")
-                    provider_metadata = (
-                        _json_attr(h5.attrs, "z_provider_metadata")
-                        if "z_provider_metadata" in h5.attrs else None
-                    )
+                provider_source = str(_decode(h5.attrs.get("provider_source", ""))).strip()
+                provider_type = str(_decode(h5.attrs.get("z_provider_type", ""))).strip()
+                if not provider_source or not provider_type:
+                    raise ValueError(f"Dynamic z sidecar is missing provider_source/z_provider_type: {path}")
+                provider_metadata = (
+                    _json_attr(h5.attrs, "z_provider_metadata")
+                    if "z_provider_metadata" in h5.attrs else None
+                )
                 command_rows = np.asarray(h5["command"], dtype=np.float32)
                 if command_rows.shape != (n, 6) or not np.isfinite(command_rows).all():
                     raise ValueError(f"Invalid/non-finite command sequence in {path}: {command_rows.shape}")
@@ -172,17 +159,16 @@ def _write_dagger_split(split_dir: Path, episodes):
     return split
 
 
-def _record(args, base, model, anchor_root, anchor_split, anchor_labels, dagger_root,
+def _record(args, base, model, anchor_root, anchor_split, dagger_root,
             episodes, split_dir, command_source):
     original = base["provenance"]
     anchor_files = sorted(anchor_root.glob("*/*.h5"))
     dataset_sha = {p.relative_to(anchor_root).as_posix(): sha256(p) for p in anchor_files}
     split_files = {name: sha256(anchor_split / name) for name in
                    ("split.json", "train.txt", "val.txt", "test.txt")}
-    label_sha = sha256(anchor_labels / "manifest.json") if anchor_labels else None
     arguments = {**original.get("arguments", {}), **vars(args),
                  "dataset_root": str(anchor_root), "split_dir": str(anchor_split),
-                 "label_root": str(anchor_labels) if anchor_labels else None,
+                 "label_root": None,
                  "latent_source": original.get("latent_source", "oracle"),
                  "use_command": bool(original.get("arguments", {}).get("use_command")),
                  "episode_goal_command": bool(original.get("arguments", {}).get("episode_goal_command")),
@@ -199,8 +185,8 @@ def _record(args, base, model, anchor_root, anchor_split, anchor_labels, dagger_
         "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"),
         "gpu": torch.cuda.get_device_name(args.device) if torch.device(args.device).type == "cuda" else None,
         "amp_precision": "bfloat16" if args.amp else "float32",
-        "implementation_note": "Entry point added; training execution is not asserted by this manifest.",
-        "precondition": "Verify the Teacher task-success gate for the selected ZProvider before interpreting DAgger results.",
+        "implementation_note": "This manifest records the run inputs; completion.json is written after training exits normally.",
+        "interpretation_note": "Action-imitation metrics do not establish task success; assess task success with separate closed-loop evaluation.",
         "arguments": arguments,
         "model_config": base["model_config"],
         "student_checkpoint": {"path": str(args.student_checkpoint), "sha256": sha256(args.student_checkpoint)},
@@ -210,7 +196,7 @@ def _record(args, base, model, anchor_root, anchor_split, anchor_labels, dagger_
         "latent_source_scope": "latent_source describes the anchor BC checkpoint; DAgger z providers are listed per episode",
         "dataset_sha256": dataset_sha,
         "split_sha256": split_files,
-        "label_manifest_sha256": label_sha,
+        "label_manifest_sha256": None,
         "command_source": command_source,
         "source_bc_command_source": command_source,
         "command_policy": {
@@ -221,10 +207,10 @@ def _record(args, base, model, anchor_root, anchor_split, anchor_labels, dagger_
         "source_sha256": source_hashes,
         "anchor": {
             "dataset_root": str(anchor_root), "split_dir": str(anchor_split),
-            "label_root": str(anchor_labels) if anchor_labels else None,
+            "label_root": None,
             "dataset_sha256": dataset_sha,
             "split_sha256": split_files,
-            "label_manifest_sha256": label_sha,
+            "label_manifest_sha256": None,
         },
         "dagger": {
             "dataset_root": str(dagger_root), "split_dir": str(split_dir),
@@ -266,7 +252,6 @@ def main():
     parser.add_argument("--output-dir", required=True, type=Path)
     parser.add_argument("--anchor-dataset-root", type=Path)
     parser.add_argument("--anchor-split-dir", type=Path)
-    parser.add_argument("--anchor-label-root", type=Path)
     parser.add_argument("--resume", type=Path)
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--batch-size", type=int, default=16)
@@ -279,7 +264,7 @@ def main():
     parser.add_argument("--gradient-clip", type=float, default=1.0)
     parser.add_argument("--seed", type=int, default=4728)
     parser.add_argument("--amp", action=argparse.BooleanOptionalAction, default=True)
-    parser.set_defaults(max_batches=0, shuffle_z=False)
+    parser.set_defaults(shuffle_z=False)
     args = parser.parse_args()
     if min(args.batch_size, args.chunk_length, args.epochs, args.min_epochs, args.patience) <= 0:
         parser.error("batch size, chunk length, epochs, min epochs and patience must be positive")
@@ -294,14 +279,10 @@ def main():
     original_args = original.get("arguments", {})
     anchor_root = _paths_from_checkpoint(args.anchor_dataset_root, original_args.get("dataset_root"), "--anchor-dataset-root")
     anchor_split = _paths_from_checkpoint(args.anchor_split_dir, original_args.get("split_dir"), "--anchor-split-dir")
-    saved_label_root = original_args.get("label_root")
-    anchor_labels = args.anchor_label_root or (Path(saved_label_root).expanduser() if saved_label_root else None)
-    anchor_labels = anchor_labels.resolve() if anchor_labels else None
-    if bool(anchor_labels) != (original.get("latent_source") == "reward"):
-        raise ValueError("Anchor reward-label source differs from the Student checkpoint")
-    if original.get("label_manifest_sha256") and (
-            anchor_labels is None or sha256(anchor_labels / "manifest.json") != original["label_manifest_sha256"]):
-        raise ValueError("Anchor reward-label manifest differs from the Student checkpoint")
+    if (original.get("latent_source", original_args.get("latent_source")) != "oracle"
+            or original.get("label_manifest_sha256") is not None
+            or original_args.get("label_root") not in (None, "")):
+        raise ValueError("DAgger requires the original oracle-z Student checkpoint")
 
     model = StudentActor.from_checkpoint(args.student_checkpoint, device="cpu")
     if base.get("model_config") != original.get("model_config"):
@@ -329,7 +310,7 @@ def main():
     if command_json and original.get("command_sha256") != sha256(Path(command_json)):
         raise ValueError("Anchor command JSON differs from the Student checkpoint")
 
-    args.anchor_dataset_root, args.anchor_split_dir, args.anchor_label_root = anchor_root, anchor_split, anchor_labels
+    args.anchor_dataset_root, args.anchor_split_dir = anchor_root, anchor_split
     split_dir = args.output_dir / "dagger_split"
     episodes = _dagger_manifest(args.dagger_root, original["teacher_sha256"])
     _write_dagger_split(split_dir, episodes)
@@ -340,10 +321,10 @@ def main():
         if original_args.get("use_command") and not original_args.get("episode_goal_command") else None
     )
     episode_goal = bool(original_args.get("episode_goal_command"))
-    anchor_train = StudentSequenceDataset(anchor_root, anchor_split, "train", label_root=anchor_labels,
+    anchor_train = StudentSequenceDataset(anchor_root, anchor_split, "train",
                                           commands_by_task=commands, episode_goal_commands=episode_goal)
     dagger_train = StudentSequenceDataset(args.dagger_root, split_dir, "train")
-    val = StudentSequenceDataset(anchor_root, anchor_split, "val", label_root=anchor_labels,
+    val = StudentSequenceDataset(anchor_root, anchor_split, "val",
                                  commands_by_task=commands, episode_goal_commands=episode_goal)
     if not len(anchor_train) or not len(dagger_train) or not len(val):
         raise ValueError("Anchor train, DAgger train and fixed original val splits must be nonempty")
@@ -358,7 +339,7 @@ def main():
     scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
         optimizer, factor=0.5, patience=5, min_lr=1e-6,
     )
-    record = _record(args, base, model, anchor_root, anchor_split, anchor_labels,
+    record = _record(args, base, model, anchor_root, anchor_split,
                      args.dagger_root, episodes, split_dir, recorded_source)
     record["arguments"] = {key: str(value) if isinstance(value, Path) else value
                            for key, value in record["arguments"].items()}

@@ -1,4 +1,4 @@
-"""Per-frame latent providers for fixed, recorded, and controller-selected z.
+"""Per-frame latent providers for recorded and controller-selected z.
 
 The oracle path loads the same task launcher wrappers used by sim2sim and calls
 their original controller ``latent`` and ``update`` methods.  The nonprivileged
@@ -31,7 +31,6 @@ Z_DIM = 256
 PROVIDER_MODES = (
     "teacher_oracle_dynamic",
     "recorded_dynamic",
-    "fixed_reward_z",
     "nonprivileged_dynamic",
 )
 
@@ -463,7 +462,6 @@ class ZProvider:
         task: str,
         *,
         device: torch.device | str = "cpu",
-        fixed_z: Any = None,
         recorded_z: Any = None,
         source_path: Path | None = None,
         controller: Any = None,
@@ -480,7 +478,6 @@ class ZProvider:
         self.mode = mode
         self.task = task
         self.device = torch.device(device)
-        self.fixed_z = None if fixed_z is None else _as_z(fixed_z, device=self.device, name="fixed_z")
         self.recorded_z = None if recorded_z is None else _as_z(
             recorded_z, device=self.device, name="recorded_z", allow_sequence=True
         )
@@ -592,13 +589,6 @@ class ZProvider:
             policy_observation = observation
             mode = "recorded_dynamic"
             self._pending_update = True
-        elif self.mode == "fixed_reward_z":
-            if self.fixed_z is None:
-                raise RuntimeError("fixed_reward_z has no latent")
-            selected_z = self.fixed_z
-            policy_observation = observation
-            mode = "fixed_reward_z"
-            self._pending_update = True
         else:
             if self.selector is None:
                 raise NotImplementedError(
@@ -662,7 +652,7 @@ def _mode_from_args(args: argparse.Namespace) -> str:
         value = getattr(args, name, None)
         if value is not None:
             return str(value)
-    return "fixed_reward_z"
+    return "teacher_oracle_dynamic"
 
 
 def make_z_provider(
@@ -672,7 +662,6 @@ def make_z_provider(
     device: torch.device | str,
     *,
     policy: Any = None,
-    fixed_z: Any = None,
     selector: Callable[..., Any] | None = None,
 ) -> ZProvider:
     """Construct a per-frame provider from rollout args and recorded scene metadata."""
@@ -684,8 +673,6 @@ def make_z_provider(
     device = torch.device(device)
     if policy is None:
         policy = getattr(args, "teacher_policy", None)
-    if fixed_z is None:
-        fixed_z = getattr(args, "fixed_z", None)
     if mode == "nonprivileged_dynamic":
         # This provider must not even inspect simulation scene/reset metadata.
         selector = selector or getattr(args, "nonprivileged_z_selector", None)
@@ -699,18 +686,6 @@ def make_z_provider(
         "controller_environment": runtime_env,
         "asset_root": str(ASSET_ROOT.resolve()),
     }
-
-    if mode == "fixed_reward_z":
-        if fixed_z is None:
-            latent_path = _relocate_path(getattr(args, "latent_file", None))
-            if latent_path is None:
-                raise ValueError("fixed_reward_z requires --latent-file or fixed_z")
-            _reject_lfs_pointer(latent_path)
-            fixed_z = np.load(latent_path, allow_pickle=False)
-            metadata["provider_source"] = "fixed_reward_latent_file"
-            metadata["fixed_latent_path"] = str(latent_path)
-            metadata["fixed_latent_sha256"] = _sha256(latent_path)
-        return ZProvider(mode, task, device=device, fixed_z=fixed_z, metadata=metadata)
 
     if mode == "recorded_dynamic":
         source_path = _relocate_path(getattr(args, "episode_file", None))

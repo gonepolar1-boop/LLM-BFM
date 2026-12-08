@@ -2,7 +2,6 @@
 
 Oracle task scheduling is privileged; Student's action network receives only
 legal observations and canonical z. Recorded z is a synchronization diagnostic.
-The fixed-reward provider remains available for historical control experiments.
 """
 
 from __future__ import annotations
@@ -239,17 +238,6 @@ def _command(task: str, supplied: list[float] | None) -> np.ndarray:
     return np.asarray((*one_hot, 0.0, 0.0, 0.0), dtype=np.float32)
 
 
-def _load_reward_z(path: Path) -> torch.Tensor:
-    if not path.is_file():
-        raise FileNotFoundError(path)
-    z = torch.as_tensor(np.load(path, allow_pickle=False), dtype=torch.float32)
-    if z.ndim == 2 and z.shape[0] == 1:
-        z = z[0]
-    if z.shape != (Z_DIM,) or not torch.isfinite(z).all():
-        raise ValueError(f"--latent-file must contain one finite reward z [{Z_DIM}]")
-    return z.reshape(1, Z_DIM)
-
-
 class DaggerSidecar:
     """Independent student_dagger_v1 episode consumable as a dataset episode."""
 
@@ -354,10 +342,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         ]
         first["goal"] = np.asarray(initial["goal_position"], dtype=np.float64)
         args.initialization = "official_reset"
-    args.z_provider = getattr(args, "z_provider", "fixed_reward_z")
-    latent_path = args.latent_file.expanduser().resolve() if args.latent_file else None
+    args.z_provider = getattr(args, "z_provider", "teacher_oracle_dynamic")
     code_sha256 = _sha256(Path(__file__).resolve())
-    latent_sha256 = _sha256(latent_path) if latent_path else None
     command_np = (
         make_goal_command(args.task, first["goal"], first["robot_pos"], first["robot_quat"])
         if args.episode_goal_command else _command(args.task, args.command)
@@ -644,17 +630,6 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     previous_z = None
     previous_mode = None
     z_change_steps, mode_change_steps = [], []
-    z_probe_rows = []
-    probe_latents = []
-    if student is not None and getattr(args, "z_probes", False):
-        with h5py.File(episode_path, "r") as h5:
-            recorded_z = np.asarray(h5["actions/z"], dtype=np.float32)
-        # Valid recorded latents spanning this task's stream; never feed their
-        # phase labels or object state to Student, and never advance its memory.
-        for index in np.linspace(0, len(recorded_z) - 1, 8, dtype=int):
-            value = torch.as_tensor(recorded_z[index], device=device).reshape(1, Z_DIM)
-            if all(float(torch.linalg.vector_norm(value - old)) > 0.1 for old in probe_latents):
-                probe_latents.append(value)
     rollout_started = time.perf_counter()
     try:
         if args.mode == "dagger":
@@ -662,12 +637,12 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 args.dataset_root.expanduser().resolve(), args.task, episode_path,
                 {"role": "T1-dynamic-provider-z-student_dagger_v1", "task": args.task,
                  "seed": args.seed, "command": command_np.tolist(), "command_source": command_source,
-                 "source_episode": str(episode_path), "latent_file": str(latent_path),
+                 "source_episode": str(episode_path),
                  "initial_conditions_override": initial_conditions_override,
                  "z_provider_type": args.z_provider,
                  "provider_source": provider.metadata["provider_source"],
                  "z_provider_metadata": provider.metadata,
-                 "latent_sha256": latent_sha256, "code_sha256": code_sha256,
+                 "code_sha256": code_sha256,
                  "checkpoint_sha256": checkpoint_hashes,
                  "teacher_body_order": body_order_report,
                  "guard_quiet_z": provider.z_bank["get_up_stand"][0].cpu().tolist() if kick_guard is not None else None,
@@ -753,11 +728,6 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 policy_obs = teacher_obs
             z = z.to(device=device, dtype=torch.float32).reshape(1, Z_DIM)
             active_phase = str(getattr(getattr(provider, "controller", None), "phase", mode))
-            intervention_start = getattr(args, "z_intervention_start", -1)
-            if intervention_start <= step < intervention_start + getattr(args, "z_intervention_steps", 0):
-                if not probe_latents:
-                    raise ValueError("A z intervention requires --z-probes and valid recorded latents")
-                z = probe_latents[args.z_intervention_index % len(probe_latents)]
             z_delta = float(torch.linalg.vector_norm(z - previous_z)) if previous_z is not None else 0.0
             z_changed = previous_z is not None and z_delta > 1e-4
             mode_changed = previous_mode is not None and mode != previous_mode
@@ -766,22 +736,6 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             if mode_changed:
                 mode_change_steps.append(step)
             previous_z, previous_mode = z.clone(), mode
-
-            if probe_latents and (step == 0 or mode_changed or step % 250 == 0):
-                original_hidden = hidden.clone() if hidden is not None else None
-                probe_actions = []
-                for probe_z in [z, *probe_latents]:
-                    response, _ = _student_step(student, student_obs, probe_z, command, original_hidden)
-                    probe_actions.append(response[0].cpu().numpy())
-                z_probe_rows.append({
-                    "step": step, "time_seconds": float(data.time), "mode": mode,
-                    "phase": active_phase,
-                    "hidden_reset": hidden is None,
-                    "actions": [a.tolist() for a in probe_actions],
-                    "z": [v[0].cpu().tolist() for v in [z, *probe_latents]],
-                    "rmse_from_runtime_z": [float(np.sqrt(np.mean((a - probe_actions[0]) ** 2)))
-                                             for a in probe_actions[1:]],
-                })
 
             prompt = None
             student_raw = None
@@ -1068,7 +1022,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "mode": args.mode,
         "initialization": initialization_mode,
         "initial_conditions_override": initial_conditions_override,
-        "label": ("T0_original_controller_teacher" if args.z_provider == "teacher_oracle_dynamic" else "T1_fixed_reward_z_teacher") if args.mode == "teacher" else args.mode,
+        "label": ("T0_original_controller_teacher" if args.z_provider == "teacher_oracle_dynamic" else "recorded_z_teacher_diagnostic") if args.mode == "teacher" else args.mode,
         "z_provider": provider.metadata,
         "student_visited_teacher_error": {
             name: {"frames": count // ACTION_DIM,
@@ -1091,10 +1045,6 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "z_change_count": len(z_change_steps),
         "z_change_steps": z_change_steps,
         "mode_change_steps": mode_change_steps,
-        "z_probes": z_probe_rows,
-        "z_intervention": {"start": getattr(args, "z_intervention_start", -1),
-                           "steps": getattr(args, "z_intervention_steps", 0),
-                           "latent_index": getattr(args, "z_intervention_index", 0)},
         "task": args.task,
         "episode_file": str(episode_path),
         "steps": steps_executed,
@@ -1130,8 +1080,6 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             name: _sha256(Path(__file__).parent / name)
             for name in ("model.py", "dataset.py", "rollout.py", "z_provider.py", "kick_guard.py", "teacher_query.py")
         },
-        "latent_file": str(latent_path),
-        "latent_sha256": latent_sha256,
         "checkpoint_sha256": checkpoint_hashes,
         "teacher_body_order": body_order_report,
         "initial_observation_max_abs_errors": initial_observation_errors,
@@ -1163,13 +1111,8 @@ def main() -> None:
     parser.add_argument("--initial-conditions", type=Path, help="Explicit seeded fresh reset parameters; source HDF is read-only and used as a scene template")
     parser.add_argument("--initialization", choices=("recorded_pose", "official_reset"),
                         help="Oracle controller defaults to the exact official reset; legacy controls keep recorded-pose reconstruction")
-    parser.add_argument("--latent-file", type=Path)
-    parser.add_argument("--z-provider", choices=("teacher_oracle_dynamic", "recorded_dynamic", "fixed_reward_z", "nonprivileged_dynamic"), default="fixed_reward_z")
+    parser.add_argument("--z-provider", choices=("teacher_oracle_dynamic", "recorded_dynamic", "nonprivileged_dynamic"), default="teacher_oracle_dynamic")
     parser.add_argument("--kick-guard", choices=("match_task", "off"), default="match_task")
-    parser.add_argument("--z-probes", action="store_true", help="Evaluate valid recorded z at identical current observation and hidden state")
-    parser.add_argument("--z-intervention-start", type=int, default=-1)
-    parser.add_argument("--z-intervention-steps", type=int, default=0)
-    parser.add_argument("--z-intervention-index", type=int, default=0)
     parser.add_argument("--teacher-checkpoint", type=Path)
     parser.add_argument("--student-checkpoint", type=Path)
     parser.add_argument("--dataset-root", type=Path)
