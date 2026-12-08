@@ -48,6 +48,32 @@ def amp_context(device, enabled):
     return torch.autocast("cuda", dtype=torch.bfloat16) if enabled and device.type == "cuda" else nullcontext()
 
 
+def closed_loop_selection_score(metrics):
+    score = {
+        "task_macro_final_success": float(metrics["task_macro_final_success"]),
+        "task_macro_fall_rate": float(metrics["task_macro_fall_rate"]),
+        "task_macro_normalized_goal_distance": float(metrics["task_macro_normalized_goal_distance"]),
+    }
+    if not np.isfinite(list(score.values())).all():
+        raise ValueError(f"Closed-loop validation returned a non-finite selection score: {score}")
+    return score
+
+
+def closed_loop_score_key(score):
+    return (
+        score["task_macro_final_success"],
+        -score["task_macro_fall_rate"],
+        -score["task_macro_normalized_goal_distance"],
+    )
+
+
+def atomic_torch_save(value, path):
+    path = Path(path)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    torch.save(value, temporary)
+    temporary.replace(path)
+
+
 def batch_z(batch, shuffle):
     z = batch["z"]
     if shuffle:
@@ -151,6 +177,7 @@ def provenance(args, model):
         "latent_source": "oracle",
         "label_manifest_sha256": None,
         "command_sha256": sha256(args.command_json) if args.command_json else None,
+        "closed_loop_scenarios_sha256": sha256(args.closed_loop_scenarios),
         "command_source": command_source,
         "goal_command_assumption": (
             "HDF5 frame-zero goal plus known reset pose are formatted once as an upstream simulator command; "
@@ -167,14 +194,19 @@ def main():
     parser.add_argument("--split-dir", required=True)
     parser.add_argument("--teacher-checkpoint", required=True)
     parser.add_argument("--output-dir", required=True)
+    parser.add_argument("--closed-loop-scenarios", required=True,
+                        help="Scenario JSON containing the independent closed-loop val and test cases")
     parser.add_argument("--resume")
     parser.add_argument("--device", default="cuda")
-    parser.add_argument("--batch-size", type=int, default=4)
+    parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--chunk-length", type=int, default=128)
-    parser.add_argument("--epochs", type=int, default=100)
-    parser.add_argument("--min-epochs", type=int, default=20)
-    parser.add_argument("--patience", type=int, default=15)
-    parser.add_argument("--lr", type=float, default=3e-4)
+    parser.add_argument("--epochs", type=int, default=200)
+    parser.add_argument("--min-epochs", type=int, default=40)
+    parser.add_argument("--patience", type=int, default=5,
+                        help="Early-stop after this many closed-loop validation checks without improvement")
+    parser.add_argument("--validation-interval", type=int, default=10,
+                        help="Run closed-loop validation every this many training epochs")
+    parser.add_argument("--lr", type=float, default=1e-4)
     parser.add_argument("--weight-decay", type=float, default=1e-5)
     parser.add_argument("--gradient-clip", type=float, default=1.0)
     parser.add_argument("--seed", type=int, default=4728)
@@ -195,6 +227,15 @@ def main():
         parser.error("--episode-goal-command and --command-json are mutually exclusive command sources")
     if args.episode_goal_command:
         args.use_command = True
+    if args.validation_interval <= 0:
+        parser.error("--validation-interval must be positive")
+    if args.patience <= 0:
+        parser.error("--patience must be positive")
+    if not Path(args.closed_loop_scenarios).is_file():
+        parser.error(f"Closed-loop scenario JSON does not exist: {args.closed_loop_scenarios}")
+    # Delayed import avoids the evaluate.py -> run_epoch dependency at module import time.
+    from student.evaluate import evaluate_closed_loop
+
     output = Path(args.output_dir)
     output.mkdir(parents=True, exist_ok=True)
     if (output / "latest.pt").exists() and not args.resume:
@@ -224,16 +265,14 @@ def main():
         args.dataset_root, args.split_dir, "train",
         commands_by_task=commands, episode_goal_commands=args.episode_goal_command,
     )
-    val = StudentSequenceDataset(
-        args.dataset_root, args.split_dir, "val",
-        commands_by_task=commands, episode_goal_commands=args.episode_goal_command,
-    )
     record = provenance(args, model)
-    start_epoch, best, stale = 0, float("inf"), 0
+    start_epoch, best_score, best_epoch = 0, None, None
+    validation_checks, checks_without_improvement = 0, 0
+    best_validation_metrics, last_validation_metrics = None, None
     if args.resume:
         saved = torch.load(args.resume, map_location=device, weights_only=False)
         for key in ("model_config", "split_sha256", "dataset_sha256", "teacher_sha256", "latent_source",
-                    "label_manifest_sha256", "command_sha256"):
+                    "label_manifest_sha256", "command_sha256", "closed_loop_scenarios_sha256"):
             if saved["provenance"][key] != record[key]:
                 raise ValueError(f"Resume {key} differs from the recorded run")
         previous_args = saved["provenance"]["arguments"]
@@ -248,7 +287,13 @@ def main():
         record["inheritance_report"] = model.inheritance_report
         optimizer.load_state_dict(saved["optimizer"])
         scheduler.load_state_dict(saved["scheduler"])
-        start_epoch, best, stale = saved["epoch"] + 1, saved["best_val_mse"], saved["stale_epochs"]
+        start_epoch = saved["epoch"] + 1
+        best_score = saved.get("best_score")
+        best_epoch = saved.get("best_epoch")
+        validation_checks = saved.get("validation_checks", 0)
+        checks_without_improvement = saved.get("checks_without_improvement", 0)
+        best_validation_metrics = saved.get("best_validation_metrics")
+        last_validation_metrics = saved.get("last_validation_metrics")
         random.setstate(saved["random_state"])
         np.random.set_state(saved["numpy_state"])
         torch.set_rng_state(saved["torch_rng"].cpu())
@@ -266,46 +311,106 @@ def main():
     if start_epoch >= args.epochs:
         print(f"Checkpoint already reached {start_epoch} epochs; increase --epochs to continue.", flush=True)
         return
+    stopped_early = False
     for epoch in range(start_epoch, args.epochs):
         if device.type == "cuda":
             torch.cuda.reset_peak_memory_stats()
         training = run_epoch(model, train, args, device, optimizer, epoch)
-        validation = run_epoch(model, val, args, device)
-        scheduler.step(validation["mse"])
-        improved = validation["mse"] < best - max(1e-8, best * 1e-4) if np.isfinite(best) else True
-        if improved:
-            best, stale = validation["mse"], 0
-        else:
-            stale += 1
-        item = {"epoch": epoch + 1, "train": training, "validation": validation,
-                "lr": optimizer.param_groups[0]["lr"], "best_val_mse": best}
-        with (output / "metrics.jsonl").open("a") as stream:
-            stream.write(json.dumps(item) + "\n")
-        saved = {
-            **model.checkpoint_state(),
-            "optimizer": optimizer.state_dict(), "scheduler": scheduler.state_dict(),
-            "epoch": epoch, "best_val_mse": best, "stale_epochs": stale, "provenance": record,
-            "random_state": random.getstate(), "numpy_state": np.random.get_state(),
-            "torch_rng": torch.get_rng_state(),
-            "cuda_rng": torch.cuda.get_rng_state_all() if device.type == "cuda" else [],
+        scheduler.step(training["mse"])
+        epoch_number = epoch + 1
+        run_validation = (
+            epoch_number % args.validation_interval == 0 or epoch_number == args.epochs
+        )
+        validation_summary = None
+        improved = False
+
+        def make_checkpoint():
+            return {
+                **model.checkpoint_state(),
+                "optimizer": optimizer.state_dict(), "scheduler": scheduler.state_dict(),
+                "epoch": epoch, "best_score": best_score, "best_epoch": best_epoch,
+                "validation_checks": validation_checks,
+                "checks_without_improvement": checks_without_improvement,
+                "best_validation_metrics": best_validation_metrics,
+                "last_validation_metrics": last_validation_metrics,
+                "provenance": record,
+                "random_state": random.getstate(), "numpy_state": np.random.get_state(),
+                "torch_rng": torch.get_rng_state(),
+                "cuda_rng": torch.cuda.get_rng_state_all() if device.type == "cuda" else [],
+            }
+
+        if run_validation:
+            candidate_path = output / "validation_candidate.pt"
+            candidate = make_checkpoint()
+            atomic_torch_save(candidate, candidate_path)
+            validation_output = output / "closed_loop_val" / f"epoch_{epoch_number:04d}"
+            evaluation = evaluate_closed_loop(
+                candidate_path, args.closed_loop_scenarios, "val", validation_output,
+                device=device, teacher_checkpoint=args.teacher_checkpoint, workers=3,
+            )
+            score = closed_loop_selection_score(evaluation)
+            validation_checks += 1
+            improved = best_score is None or closed_loop_score_key(score) > closed_loop_score_key(best_score)
+            if improved:
+                best_score, best_epoch = score, epoch_number
+                checks_without_improvement = 0
+            else:
+                checks_without_improvement += 1
+
+            validation_summary = {
+                "split": "val",
+                "selection_score": score,
+                "improved": improved,
+                "per_task": evaluation.get("per_task"),
+                "rollout_count": len(evaluation.get("rollouts", [])),
+                "output_dir": str(validation_output),
+            }
+            last_validation_metrics = validation_summary
+            if improved:
+                best_validation_metrics = validation_summary
+
+            # Keep validation randomness out of the resumed training RNG stream.
+            random.setstate(candidate["random_state"])
+            np.random.set_state(candidate["numpy_state"])
+            torch.set_rng_state(candidate["torch_rng"].cpu())
+            if device.type == "cuda":
+                torch.cuda.set_rng_state_all([state.cpu() for state in candidate["cuda_rng"]])
+
+            candidate = make_checkpoint()
+            atomic_torch_save(candidate, candidate_path)
+            if improved:
+                atomic_torch_save(candidate, output / "best.pt")
+
+        item = {
+            "epoch": epoch_number,
+            "train": training,
+            "closed_loop_validation": validation_summary,
+            "lr": optimizer.param_groups[0]["lr"],
+            "best_score": best_score,
+            "best_epoch": best_epoch,
+            "checks_without_improvement": checks_without_improvement,
         }
-        temporary = output / "latest.pt.tmp"
-        torch.save(saved, temporary)
-        temporary.replace(output / "latest.pt")
-        if improved:
-            torch.save(saved, output / "best.pt")
-        print(json.dumps({"epoch": epoch + 1, "train_mse": training["mse"],
-                          "val_mse": validation["mse"], "lr": item["lr"],
-                          "frames_per_second": training["frames_per_second"],
-                          "peak_gpu_gb": training["peak_gpu_memory_bytes"] / 1e9}), flush=True)
-        if epoch + 1 >= args.min_epochs and stale >= args.patience:
-            print("Validation plateau: early stopping; test split was not used for selection.", flush=True)
+        with (output / "metrics.jsonl").open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps(item) + "\n")
+        atomic_torch_save(make_checkpoint(), output / "latest.pt")
+        print(json.dumps({
+            "epoch": epoch_number, "train_mse": training["mse"],
+            "lr": item["lr"], "frames_per_second": training["frames_per_second"],
+            "peak_gpu_gb": training["peak_gpu_memory_bytes"] / 1e9,
+            "closed_loop_validation": validation_summary,
+            "best_score": best_score,
+        }), flush=True)
+        if run_validation and epoch_number >= args.min_epochs and checks_without_improvement >= args.patience:
+            print("Closed-loop validation plateau: early stopping; test scenarios were not evaluated.", flush=True)
+            stopped_early = True
             break
     write_json(output / "completion.json", {
-        "epochs_completed": epoch + 1, "best_val_mse": best,
-        "validation_plateau": stale >= args.patience,
-        "budget_exhausted": epoch + 1 == args.epochs and stale < args.patience,
-        "best_sha256": sha256(output / "best.pt"),
+        "epochs_completed": epoch + 1, "best_score": best_score, "best_epoch": best_epoch,
+        "validation_checks": validation_checks,
+        "checks_without_improvement": checks_without_improvement,
+        "validation_plateau": stopped_early,
+        "budget_exhausted": epoch + 1 == args.epochs and not stopped_early,
+        "best_sha256": sha256(output / "best.pt") if (output / "best.pt").exists() else None,
         "latest_sha256": sha256(output / "latest.pt"),
     })
 

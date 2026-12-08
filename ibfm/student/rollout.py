@@ -1,4 +1,4 @@
-"""Run Teacher/Student/DAgger with an explicit per-control-cycle ZProvider.
+"""Run Teacher or Student with an explicit per-control-cycle ZProvider.
 
 Oracle task scheduling is privileged; Student's action network receives only
 legal observations and canonical z. Recorded z is a synchronization diagnostic.
@@ -7,7 +7,6 @@ legal observations and canonical z. Recorded z is a synchronization diagnostic.
 from __future__ import annotations
 
 import argparse
-import copy
 import hashlib
 import importlib
 import importlib.util
@@ -197,10 +196,6 @@ def _load_episode(path: Path, task: str) -> dict[str, Any]:
             "object_pos": np.asarray(h5["object/position"][0], dtype=np.float64),
             "object_quat": np.asarray(h5["object/quaternion"][0], dtype=np.float64),
             "goal": np.asarray(h5["goal_position"][0], dtype=np.float64),
-            "object_context": np.asarray(h5["object_context"][0], dtype=np.float32),
-            "privileged_self": np.asarray(h5["privileged_self"][0], dtype=np.float32),
-            "z": np.asarray(h5["actions/z"][0], dtype=np.float32),
-            "raw_action": np.asarray(h5["actions/raw_action"][0], dtype=np.float32),
         }
     if not isinstance(scene, dict) or not isinstance(initial, dict):
         raise ValueError("scene_parameters_json and initial_conditions_json must be JSON objects")
@@ -238,26 +233,25 @@ def _command(task: str, supplied: list[float] | None) -> np.ndarray:
     return np.asarray((*one_hot, 0.0, 0.0, 0.0), dtype=np.float32)
 
 
-class DaggerSidecar:
-    """Independent student_dagger_v1 episode consumable as a dataset episode."""
+class RolloutTrace:
+    """Write a student_closed_loop_v1 trace of pre-step policy inputs and outcomes."""
 
     def __init__(self, root: Path, task: str, episode: Path, metadata: dict[str, Any]):
         folder = root / task
         folder.mkdir(parents=True, exist_ok=True)
         self.path = folder / episode.name
         self.file = h5py.File(self.path, "x")
-        self.file.attrs["dataset_schema"] = "student_dagger_v1"
+        self.file.attrs["dataset_schema"] = "student_closed_loop_v1"
         self.file.attrs["schema_version"] = 1
         self.file.attrs["observation_schema"] = json.dumps({
             "state": "raw legal actor state[0:64]",
             "last_action": "pre-control normalized action",
             "history_actor": "legal actor observation history",
-            "depth_mm": "raw D435i depth in millimeters",
             "actions/z": "per-frame canonical latent from the runtime ZProvider",
-            "actions/raw_action": "same-z Teacher action label",
-            "actions/actor_prompt": "same-z Teacher actor prompt label",
+            "actions/raw_action": "raw output of the policy executed in this mode; not a Teacher label",
+            "command": "six-dimensional policy command used before control",
         }, sort_keys=True)
-        self.file.attrs["sample_timing"] = "pre-control observations, labels, world state, and timestamp"
+        self.file.attrs["sample_timing"] = "policy observations, command, policy action, and world state are pre-control; evaluation/pre_* are pre-control and evaluation/post_* outcomes are post-control"
         self.file.attrs["num_steps"] = 0
         self.file.attrs["finalized"] = np.uint8(0)
         for key, value in metadata.items():
@@ -355,11 +349,11 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
 
     teacher = None
     student = None
-    if args.mode in ("teacher", "dagger") or args.z_provider == "teacher_oracle_dynamic" or getattr(args, "diagnose_teacher", False):
+    if args.mode == "teacher" or args.z_provider == "teacher_oracle_dynamic":
         teacher = TeacherQuery.from_checkpoint(
             args.teacher_checkpoint, task=args.task, device=device, load_mode="actor_only"
         )
-    if args.mode in ("student", "dagger"):
+    if args.mode == "student":
         student = StudentActor.from_checkpoint(args.student_checkpoint, device=device).eval()
     runtime_initial = {**initial, "initial_box_position": initial.get("initial_box_position", first["object_pos"].tolist())}
     provider = make_z_provider(args, scene, runtime_initial, device, policy=teacher.model if teacher else None)
@@ -575,7 +569,6 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         }.items():
             setattr(success_args, key, scene.get(key, default))
 
-    dagger = None
     trace = None
     renderer = (
         mujoco.Renderer(model, height=int(D435I_CONFIG.height), width=int(D435I_CONFIG.width))
@@ -605,8 +598,6 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     steps = int(args.steps if args.steps is not None else record["length"])
     hidden = None
     last_metrics: dict[str, Any] = {}
-    initial_observation_errors: dict[str, float] = {}
-    initial_policy_errors: dict[str, float] = {}
     steps_executed = 0
     termination_reason = "max_steps" if args.steps is not None else "source_horizon"
     ever_fallen = False
@@ -623,42 +614,21 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     )
     guard_modified_steps = 0
     guard_action_delta_sq = 0.0
-    diagnostic_sums = {name: [0, 0.0, 0.0] for name in ("main_raw", "quiet_raw", "guarded_normalized")}
-    first_persistent_action_error_time = None
-    action_error_steps = 0
     first_success_lost_time = None
     previous_z = None
     previous_mode = None
     z_change_steps, mode_change_steps = [], []
     rollout_started = time.perf_counter()
     try:
-        if args.mode == "dagger":
-            dagger = DaggerSidecar(
-                args.dataset_root.expanduser().resolve(), args.task, episode_path,
-                {"role": "T1-dynamic-provider-z-student_dagger_v1", "task": args.task,
-                 "seed": args.seed, "command": command_np.tolist(), "command_source": command_source,
-                 "source_episode": str(episode_path),
-                 "initial_conditions_override": initial_conditions_override,
-                 "z_provider_type": args.z_provider,
-                 "provider_source": provider.metadata["provider_source"],
-                 "z_provider_metadata": provider.metadata,
-                 "code_sha256": code_sha256,
-                 "checkpoint_sha256": checkpoint_hashes,
-                 "teacher_body_order": body_order_report,
-                 "guard_quiet_z": provider.z_bank["get_up_stand"][0].cpu().tolist() if kick_guard is not None else None,
-                 "teacher_label_semantics": "main raw action at current Student state and identical provider z; auxiliary quiet/final guarded actions are diagnostics only",
-                 "teacher_fb_model_file": str(FB_MODEL_FILE),
-                 "teacher_fb_model_sha256": FB_MODEL_SHA256},
-            )
         if args.output is not None:
             trace_root = args.output.expanduser().resolve().parent / (args.output.stem + "_trace")
-            trace = DaggerSidecar(trace_root, args.task, episode_path, {
+            trace = RolloutTrace(trace_root, args.task, episode_path, {
                 "role": "dynamic_z_closed_loop_trace", "task": args.task,
                 "z_provider_type": args.z_provider, "z_provider_metadata": provider.metadata,
                 "checkpoint_sha256": checkpoint_hashes, "seed": args.seed,
                 "source_episode": str(episode_path),
+                "policy_mode": args.mode,
             })
-            trace.file.attrs["dataset_schema"] = "student_closed_loop_v1"
         for step in range(steps):
             dof_pos, dof_vel = data.qpos[qpos].copy(), data.qvel[qvel].copy()
             base_lin, base_ang = _world_body_velocity(model, data, base_body_id)
@@ -691,20 +661,6 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             teacher_obs = {key: value.clone() for key, value in raw_obs.items()}
             if teacher is not None:
                 teacher_obs["privileged_state"] = privileged(raw_obs["state"][:, STATE_DIM:])
-            if step == 0:
-                # Audit reconstruction only; these stored labels never feed the Student.
-                reconstructed = {
-                    "state": raw_obs["state"][0, :STATE_DIM],
-                    "last_action": raw_obs["last_action"][0],
-                    "history_actor": raw_obs["history_actor"][0],
-                    "object_context": raw_obs["state"][0, STATE_DIM:],
-                }
-                if teacher is not None:
-                    reconstructed["privileged_self"] = teacher_obs["privileged_state"][0, :463]
-                initial_observation_errors = {
-                    key: float(np.max(np.abs(value.cpu().numpy() - first[key])))
-                    for key, value in reconstructed.items()
-                }
             student_obs = {
                 "state": raw_obs["state"][:, :STATE_DIM].clone().unsqueeze(1),
                 "last_action": raw_obs["last_action"].clone().unsqueeze(1),
@@ -723,7 +679,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 legal_observation=student_obs, command=command,
             )
             if nonprivileged_provider:
-                # Privileged Teacher labeling remains outside the legal skill
+                # Teacher policy execution remains outside the legal skill
                 # selector, using that selector's unchanged canonical z.
                 policy_obs = teacher_obs
             z = z.to(device=device, dtype=torch.float32).reshape(1, Z_DIM)
@@ -737,82 +693,29 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 mode_change_steps.append(step)
             previous_z, previous_mode = z.clone(), mode
 
-            prompt = None
-            student_raw = None
-            teacher_raw = None
             hidden_before = hidden.clone() if hidden is not None else None
             if args.mode == "teacher":
-                raw_action = teacher.query(policy_obs, z)
-                action_to_execute = raw_action
-            elif args.mode == "student":
-                raw_action, hidden = _student_step(student, student_obs, z, command, hidden)
-                action_to_execute = raw_action
-                if getattr(args, "diagnose_teacher", False):
-                    teacher_raw = teacher.query(policy_obs, z)
+                action_to_execute = teacher.query(policy_obs, z)
             else:
-                student_raw, hidden = _student_step(student, student_obs, z, command, hidden)
-                teacher_result = teacher.query_with_prompt(policy_obs, z)
-                raw_action, prompt = teacher_result["action"], teacher_result["prompt"]
-                raw_action = raw_action.reshape(1, ACTION_DIM)
-                teacher_raw = raw_action
-                action_to_execute = student_raw
-
-            if step == 0:
-                initial_policy_errors = {
-                    "z": float(np.max(np.abs(z[0].cpu().numpy() - first["z"]))),
-                    "raw_action": float(np.max(np.abs(action_to_execute[0].cpu().numpy() - first["raw_action"]))),
-                }
+                action_to_execute, hidden = _student_step(student, student_obs, z, command, hidden)
 
             action = action_to_execute.reshape(1, ACTION_DIM)[0].detach().cpu().numpy()
             current_action = np.clip(action * float(training.normalize_action_to), -action_clip, action_clip)
             unguarded_action = current_action.copy()
             guard_diagnostics = {}
-            teacher_current_action = None
-            teacher_guard = copy.deepcopy(kick_guard) if kick_guard is not None and teacher_raw is not None else None
-            student_quiet_raw = teacher_quiet_raw = None
             if kick_guard is not None:
                 def quiet_action():
-                    nonlocal student_quiet_raw
                     stand_z = provider.z_bank["get_up_stand"]
                     if args.mode == "teacher":
                         quiet_raw = teacher.query(helpers._masked_object_observation(teacher_obs), stand_z)
                     else:
                         quiet_raw, _ = _student_step(student, student_obs, stand_z, command, hidden_before)
-                        student_quiet_raw = quiet_raw[0].cpu().numpy()
                     return np.clip(quiet_raw[0].cpu().numpy() * float(training.normalize_action_to), -action_clip, action_clip)
 
                 current_action, guard_diagnostics = kick_guard.apply(
                     current_action, mode=mode, metrics=pre_metrics,
                     surface_distance=surface_distance, quiet_action_callable=quiet_action,
                 )
-            if teacher_raw is not None:
-                teacher_current_action = np.clip(teacher_raw[0].cpu().numpy() * float(training.normalize_action_to), -action_clip, action_clip)
-                if teacher_guard is not None:
-                    def teacher_quiet_action():
-                        nonlocal teacher_quiet_raw
-                        quiet = teacher.query(helpers._masked_object_observation(teacher_obs), provider.z_bank["get_up_stand"])
-                        teacher_quiet_raw = quiet[0].cpu().numpy()
-                        return np.clip(teacher_quiet_raw * float(training.normalize_action_to), -action_clip, action_clip)
-                    teacher_current_action, teacher_guard_diagnostics = teacher_guard.apply(
-                        teacher_current_action, mode=mode, metrics=pre_metrics,
-                        surface_distance=surface_distance, quiet_action_callable=teacher_quiet_action,
-                    )
-                    # Both guards start from exactly the Student runtime guard
-                    # state. This is a same-state counterfactual, never executed.
-                    assert guard_diagnostics == teacher_guard_diagnostics
-                main_error = action_to_execute[0].cpu().numpy() - teacher_raw[0].cpu().numpy()
-                errors = {"main_raw": main_error, "guarded_normalized": current_action - teacher_current_action}
-                if student_quiet_raw is not None and teacher_quiet_raw is not None:
-                    errors["quiet_raw"] = student_quiet_raw - teacher_quiet_raw
-                for name, error in errors.items():
-                    diagnostic_sums[name][0] += int(error.size)
-                    diagnostic_sums[name][1] += float(np.square(error).sum())
-                    diagnostic_sums[name][2] += float(np.abs(error).sum())
-                # A declared action-disagreement diagnostic, not a physical
-                # task failure or an intervention in the control algorithm.
-                action_error_steps = action_error_steps + 1 if np.sqrt(np.mean(main_error ** 2)) > 0.1 else 0
-                if action_error_steps >= 5 and first_persistent_action_error_time is None:
-                    first_persistent_action_error_time = float(data.time) - 4 * CONTROL_DT
             guard_delta = current_action - unguarded_action
             guard_modified_steps += int(np.max(np.abs(guard_delta)) > 1e-7)
             guard_action_delta_sq += float(np.square(guard_delta).sum())
@@ -831,10 +734,10 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             if pre_fallen and not ever_fallen:
                 ever_fallen, first_fall_time = True, float(data.time)
 
-            dagger_row = None
             trace_row = {
                 "timestamp": np.asarray(data.time, dtype=np.float64),
                 "step": np.asarray(step, dtype=np.int64),
+                "policy_mode": np.asarray(args.mode.encode(), dtype="S16"),
                 "actions/z": z[0].cpu().numpy(),
                 "actions/raw_action": action_to_execute[0].cpu().numpy(),
                 "actions/current_action": current_action.astype(np.float32),
@@ -853,59 +756,14 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 "history_actor": student_obs["history_actor"][0, 0].cpu().numpy(),
                 "hidden_reset": np.asarray(step == 0, dtype=np.uint8),
                 "state": student_obs["state"][0, 0].cpu().numpy(),
+                "command": command_np.astype(np.float32),
                 "evaluation/pre_goal_distance": np.asarray(pre_metrics["goal_distance"], dtype=np.float32),
+                "evaluation/pre_object_height": np.asarray(pre_metrics["object_height"], dtype=np.float32),
+                "evaluation/pre_root_height": np.asarray(pre_metrics["root_height"], dtype=np.float32),
+                "evaluation/pre_object_speed": np.asarray(pre_metrics["object_speed"], dtype=np.float32),
+                "physical_contact": physical.astype(np.float32),
             }
             trace_row.update({"guard/" + key: np.asarray(value) for key, value in guard_diagnostics.items()})
-            if teacher_raw is not None:
-                trace_row.update({
-                    "actions/teacher_raw_action": teacher_raw[0].cpu().numpy(),
-                    "actions/teacher_current_action": teacher_current_action.astype(np.float32),
-                    "actions/student_quiet_raw_action": np.zeros(ACTION_DIM, np.float32) if student_quiet_raw is None else student_quiet_raw.astype(np.float32),
-                    "actions/teacher_quiet_raw_action": np.zeros(ACTION_DIM, np.float32) if teacher_quiet_raw is None else teacher_quiet_raw.astype(np.float32),
-                    "guard/quiet_valid": np.asarray(student_quiet_raw is not None and teacher_quiet_raw is not None, dtype=np.uint8),
-                    "physical_contact": physical.astype(np.float32),
-                    "evaluation/pre_object_height": np.asarray(pre_metrics["object_height"], dtype=np.float32),
-                    "evaluation/pre_root_height": np.asarray(pre_metrics["root_height"], dtype=np.float32),
-                    "evaluation/pre_object_speed": np.asarray(pre_metrics["object_speed"], dtype=np.float32),
-                })
-            if dagger is not None:
-                if prompt is None:
-                    raise RuntimeError("TeacherQuery.query_with_prompt returned no DAgger prompt")
-                row = {
-                    "state": student_obs["state"][0, 0].cpu().numpy(),
-                    "last_action": student_obs["last_action"][0, 0].cpu().numpy(),
-                    "history_actor": student_obs["history_actor"][0, 0].cpu().numpy(),
-                    "depth_mm": depth_mm,
-                    "discontinuity": np.asarray(0, dtype=np.uint8),
-                    "discontinuity_kind": np.asarray(0, dtype=np.uint8),
-                    "terminated": np.asarray(0, dtype=np.uint8),
-                    "truncated": np.asarray(step == steps - 1, dtype=np.uint8),
-                    "actions/z": z[0].cpu().numpy(),
-                    "actions/actor_prompt": prompt[0].cpu().numpy(),
-                    "actions/raw_action": raw_action[0].cpu().numpy(),
-                    "actions/student_raw_action": student_raw[0].cpu().numpy(),
-                    "actions/current_action": current_action.astype(np.float32),
-                    "actions/q_target": q_target.astype(np.float32),
-                    "command": command_np,
-                    "timestamp": np.asarray(data.time, dtype=np.float64),
-                    "world/object_position": data.qpos[box_qpos:box_qpos + 3].astype(np.float32),
-                    "world/object_quaternion": data.qpos[box_qpos + 3:box_qpos + 7].astype(np.float32),
-                    "world/robot_position": data.xpos[base_body_id].astype(np.float32),
-                    "world/robot_quaternion": data.xquat[base_body_id].astype(np.float32),
-                    "world/robot_linear_velocity": base_lin.astype(np.float32),
-                    "world/robot_angular_velocity": base_ang.astype(np.float32),
-                    "world/object_linear_velocity": object_lin.astype(np.float32),
-                    "world/object_angular_velocity": object_ang.astype(np.float32),
-                    "world/goal_position": goal.astype(np.float32),
-                    "evaluation/goal_distance": np.asarray(pre_metrics["goal_distance"], dtype=np.float32),
-                    "evaluation/object_speed": np.asarray(pre_metrics["object_speed"], dtype=np.float32),
-                    "evaluation/success_window": np.asarray(success.success, dtype=np.uint8),
-                    "physical_contact": physical.astype(np.float32),
-                }
-                row.update({name: value for name, value in trace_row.items()
-                            if name.startswith("guard/") or name.startswith("actions/teacher_")
-                            or name == "actions/student_quiet_raw_action"})
-                dagger_row = row
 
             previous_physics_time = float(data.time)
             physics_reset = False
@@ -928,9 +786,6 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 termination_reason = "physics_reset"
                 success.success = False
                 success._success_steps = 0
-                if dagger_row is not None:
-                    dagger_row["truncated"] = np.asarray(1, dtype=np.uint8)
-                    dagger.append(dagger_row)
                 if trace is not None:
                     trace_row["evaluation/success_window"] = np.asarray(0, dtype=np.uint8)
                     trace_row["evaluation/fallen"] = np.asarray(ever_fallen, dtype=np.uint8)
@@ -961,8 +816,6 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 ever_success = True
                 if first_success_time is None:
                     first_success_time = float(data.time)
-            if dagger_row is not None:
-                dagger.append(dagger_row)
             if trace is not None:
                 trace_row.update({
                     "evaluation/success_window": np.asarray(success.success, dtype=np.uint8),
@@ -977,8 +830,6 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 trace.append(trace_row)
 
     except Exception:
-        if dagger is not None:
-            dagger.close(bool(success.success), "exception", finalized=False)
         if trace is not None:
             trace.close(bool(success.success), "exception", finalized=False)
         raise
@@ -987,8 +838,6 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             renderer.close()
     rollout_elapsed = time.perf_counter() - rollout_started
 
-    if dagger is not None:
-        dagger.close(bool(success.success), termination_reason, finalized=termination_reason != "physics_reset")
     if trace is not None:
         trace.close(bool(success.success), termination_reason, finalized=termination_reason != "physics_reset")
     elapsed = time.perf_counter() - run_started
@@ -1022,16 +871,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "mode": args.mode,
         "initialization": initialization_mode,
         "initial_conditions_override": initial_conditions_override,
-        "label": ("T0_original_controller_teacher" if args.z_provider == "teacher_oracle_dynamic" else "recorded_z_teacher_diagnostic") if args.mode == "teacher" else args.mode,
+        "label": "T0_original_controller_teacher" if args.mode == "teacher" and args.z_provider == "teacher_oracle_dynamic" else args.mode,
         "z_provider": provider.metadata,
-        "student_visited_teacher_error": {
-            name: {"frames": count // ACTION_DIM,
-                   "rmse": float(np.sqrt(squared / count)) if count else None,
-                   "mae": absolute / count if count else None}
-            for name, (count, squared, absolute) in diagnostic_sums.items()
-        },
-        "first_persistent_action_error_time_seconds": first_persistent_action_error_time,
-        "action_error_diagnostic_definition": "same-state same-z raw RMSE >0.1 for5 consecutive controls; not physical failure",
         "first_success_lost_time_seconds": first_success_lost_time,
         "kick_guard": {
             "enabled": kick_guard is not None,
@@ -1070,7 +911,6 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "command": command_np.tolist(),
         "command_source": command_source,
         "depth_capture": renderer is not None,
-        "sidecar": None if dagger is None else str(dagger.path),
         "trace": None if trace is None else str(trace.path),
         "scene_parameters": scene,
         "physics_identity": physics_identity,
@@ -1082,8 +922,6 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         },
         "checkpoint_sha256": checkpoint_hashes,
         "teacher_body_order": body_order_report,
-        "initial_observation_max_abs_errors": initial_observation_errors,
-        "initial_policy_max_abs_errors": initial_policy_errors,
         "teacher_fb_model_file": str(FB_MODEL_FILE),
         "teacher_fb_model_sha256": FB_MODEL_SHA256,
     }
@@ -1104,8 +942,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--mode", choices=("teacher", "student", "dagger"), required=True)
-    parser.add_argument("--diagnose-teacher", action="store_true", help="Query same-state same-z Teacher labels without executing them")
+    parser.add_argument("--mode", choices=("teacher", "student"), required=True)
     parser.add_argument("--task", choices=TASKS, required=True)
     parser.add_argument("--episode-file", type=Path, required=True)
     parser.add_argument("--initial-conditions", type=Path, help="Explicit seeded fresh reset parameters; source HDF is read-only and used as a scene template")
@@ -1115,7 +952,6 @@ def main() -> None:
     parser.add_argument("--kick-guard", choices=("match_task", "off"), default="match_task")
     parser.add_argument("--teacher-checkpoint", type=Path)
     parser.add_argument("--student-checkpoint", type=Path)
-    parser.add_argument("--dataset-root", type=Path)
     command_args = parser.add_mutually_exclusive_group()
     command_args.add_argument("--command", type=float, nargs=6, help="Policy-command override; simulator goal stays at the recorded destination")
     command_args.add_argument("--episode-goal-command", action="store_true")
@@ -1126,12 +962,10 @@ def main() -> None:
     parser.add_argument("--goal-marker-radius", type=float, default=0.20)
     parser.add_argument("--render-size", type=int, default=720)
     args = parser.parse_args()
-    if (args.mode in ("teacher", "dagger") or args.z_provider == "teacher_oracle_dynamic") and args.teacher_checkpoint is None:
-        parser.error("--teacher-checkpoint is required for teacher and dagger modes")
-    if args.mode in ("student", "dagger") and args.student_checkpoint is None:
-        parser.error("--student-checkpoint is required for student and dagger modes")
-    if args.mode == "dagger" and args.dataset_root is None:
-        parser.error("--dataset-root is required for dagger mode")
+    if (args.mode == "teacher" or args.z_provider == "teacher_oracle_dynamic") and args.teacher_checkpoint is None:
+        parser.error("--teacher-checkpoint is required for Teacher mode and the Teacher Oracle ZProvider")
+    if args.mode == "student" and args.student_checkpoint is None:
+        parser.error("--student-checkpoint is required for Student mode")
     if args.steps is not None and args.steps <= 0:
         parser.error("--steps must be positive")
     run(args)
