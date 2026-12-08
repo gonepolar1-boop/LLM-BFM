@@ -1,7 +1,7 @@
-"""Incremental BC entry point for fixed-z Student DAgger labels.
+"""Incremental BC entry point for provider-conditioned Student DAgger labels.
 
-This implementation has not been run. Verify the fixed-z Teacher task-success
-gate before interpreting any future DAgger training result.
+This implementation has not been run. Verify the Teacher task-success gate for
+the selected ZProvider before interpreting any future DAgger training result.
 """
 
 from __future__ import annotations
@@ -25,6 +25,8 @@ from student.train_bc import run_epoch, sha256, write_json
 
 
 TASKS = ("push_box", "carry_box", "kick_box")
+LEGACY_FIXED_ROLE = "T1-fixed-reward-z-student_dagger_v1"
+DYNAMIC_PROVIDER_ROLE = "T1-dynamic-provider-z-student_dagger_v1"
 
 
 def _decode(value):
@@ -66,8 +68,9 @@ def _dagger_manifest(root: Path, expected_teacher_sha256: str):
         for path in sorted((root / task).glob("*.h5")):
             relpath = f"{task}/{path.name}"
             with h5py.File(path, "r") as h5:
+                role = str(_decode(h5.attrs.get("role", "")))
                 if (_decode(h5.attrs.get("dataset_schema", "")) != "student_dagger_v1"
-                        or _decode(h5.attrs.get("role", "")) != "T1-fixed-reward-z-student_dagger_v1"
+                        or role not in {LEGACY_FIXED_ROLE, DYNAMIC_PROVIDER_ROLE}
                         or _decode(h5.attrs.get("task", "")) != task
                         or int(h5.attrs.get("finalized", 0)) != 1):
                     raise ValueError(f"Not a finalized student_dagger_v1 sidecar: {path}")
@@ -84,12 +87,36 @@ def _dagger_manifest(root: Path, expected_teacher_sha256: str):
                 if h5["depth_mm"].shape != (n, 72, 128):
                     raise ValueError(f"Invalid depth shape in {path}: {h5['depth_mm'].shape}")
                 z = np.asarray(h5["actions/z"], dtype=np.float32)
-                if not np.array_equal(z, np.broadcast_to(z[0], z.shape)):
-                    raise ValueError(f"The DAgger latent is not fixed within episode: {path}")
-                command = np.asarray(h5["command"][0], dtype=np.float32)
-                if not np.array_equal(np.asarray(h5["command"], dtype=np.float32),
-                                      np.broadcast_to(command, (n, 6))):
-                    raise ValueError(f"Per-frame command changes are unsupported in this run: {path}")
+                if z.shape != (n, 256) or not np.isfinite(z).all():
+                    raise ValueError(f"Invalid/non-finite DAgger latent sequence: {path}")
+                if role == LEGACY_FIXED_ROLE:
+                    if not np.array_equal(z, np.broadcast_to(z[0], z.shape)):
+                        raise ValueError(f"Legacy fixed-z role has changing z values: {path}")
+                    provider_source = str(_decode(h5.attrs.get(
+                        "provider_source", "legacy_fixed_z_source_unspecified"))).strip()
+                    provider_source = provider_source or "legacy_fixed_z_source_unspecified"
+                    provider_type = str(_decode(h5.attrs.get("z_provider_type", "legacy_fixed_z"))).strip()
+                    provider_type = provider_type or "legacy_fixed_z"
+                    provider_metadata = (
+                        _json_attr(h5.attrs, "z_provider_metadata")
+                        if "z_provider_metadata" in h5.attrs else None
+                    )
+                else:
+                    provider_source = str(_decode(h5.attrs.get("provider_source", ""))).strip()
+                    provider_type = str(_decode(h5.attrs.get("z_provider_type", ""))).strip()
+                    if not provider_source or not provider_type:
+                        raise ValueError(f"Dynamic z sidecar is missing provider_source/z_provider_type: {path}")
+                    provider_metadata = (
+                        _json_attr(h5.attrs, "z_provider_metadata")
+                        if "z_provider_metadata" in h5.attrs else None
+                    )
+                command_rows = np.asarray(h5["command"], dtype=np.float32)
+                if command_rows.shape != (n, 6) or not np.isfinite(command_rows).all():
+                    raise ValueError(f"Invalid/non-finite command sequence in {path}: {command_rows.shape}")
+                command = command_rows[0]
+                command_varying = not np.array_equal(
+                    command_rows, np.broadcast_to(command, command_rows.shape)
+                )
                 meta_command = np.asarray(_json_attr(h5.attrs, "command"), dtype=np.float32)
                 command_source = str(_decode(h5.attrs["command_source"]))
                 if (meta_command.shape != (6,) or not np.isfinite(command).all()
@@ -111,10 +138,16 @@ def _dagger_manifest(root: Path, expected_teacher_sha256: str):
                 if str(teacher_hash) != combined_hash or weights_hash != expected_teacher_sha256:
                     raise ValueError(f"DAgger labels use a different/unavailable Teacher checkpoint: {path}")
                 teacher_ids.add(combined_hash)
+                latent_sha256 = _decode(h5.attrs.get("latent_sha256"))
+                if latent_sha256 is None or str(latent_sha256).strip().lower() in {"", "null"}:
+                    latent_sha256 = None
                 episodes.append({
                     "path": relpath, "sha256": sha256(path), "num_steps": n, "task": task,
                     "command": command.tolist(), "command_source": command_source,
-                    "latent_sha256": str(_decode(h5.attrs["latent_sha256"])),
+                    "command_varying_within_episode": command_varying,
+                    "latent_sha256": str(latent_sha256) if latent_sha256 is not None else None,
+                    "z_provider": {"role": role, "type": provider_type, "source": provider_source,
+                                   "metadata": provider_metadata},
                     "teacher_checkpoint": {"path": str(teacher_path), "sha256": combined_hash,
                                            "weights_sha256": weights_hash},
                     "rollout_student_checkpoint": rollout_student,
@@ -167,21 +200,23 @@ def _record(args, base, model, anchor_root, anchor_split, anchor_labels, dagger_
         "gpu": torch.cuda.get_device_name(args.device) if torch.device(args.device).type == "cuda" else None,
         "amp_precision": "bfloat16" if args.amp else "float32",
         "implementation_note": "Entry point added; training execution is not asserted by this manifest.",
-        "precondition": "Verify the fixed-z Teacher task-success gate before interpreting DAgger results.",
+        "precondition": "Verify the Teacher task-success gate for the selected ZProvider before interpreting DAgger results.",
         "arguments": arguments,
         "model_config": base["model_config"],
         "student_checkpoint": {"path": str(args.student_checkpoint), "sha256": sha256(args.student_checkpoint)},
         "teacher_sha256": original["teacher_sha256"],
         "latent_source": original.get("latent_source"),
+        "anchor_latent_source": original.get("latent_source"),
+        "latent_source_scope": "latent_source describes the anchor BC checkpoint; DAgger z providers are listed per episode",
         "dataset_sha256": dataset_sha,
         "split_sha256": split_files,
         "label_manifest_sha256": label_sha,
         "command_source": command_source,
         "source_bc_command_source": command_source,
         "command_policy": {
-            "dataset_precedence": "HDF5 command[0] overrides CLI command mappings",
-            "dagger_source": "each sidecar command_source attr; actual HDF5 command[0] recorded per episode",
-            "variable_command_within_episode": "rejected; would require chunk-level command reads",
+            "dataset_precedence": "HDF5 command sequence overrides CLI command mappings frame by frame",
+            "dagger_source": "each sidecar command_source attr; frame-zero command and within-episode variation are recorded per episode",
+            "variable_command_within_episode": "preserved and passed to the Student as [B,T,6] chunks",
         },
         "source_sha256": source_hashes,
         "anchor": {
@@ -195,6 +230,13 @@ def _record(args, base, model, anchor_root, anchor_split, anchor_labels, dagger_
             "dataset_root": str(dagger_root), "split_dir": str(split_dir),
             "split_sha256": sha256(split_dir / "split.json"),
             "split_policy": "all new student_dagger_v1 episodes train-only; no DAgger val/test",
+            "z_provider_sources": [
+                {"role": role, "type": provider_type, "source": source}
+                for role, provider_type, source in sorted({
+                    (item["z_provider"]["role"], item["z_provider"]["type"],
+                     item["z_provider"]["source"]) for item in episodes
+                })
+            ],
             "episodes": episodes,
         },
         "validation": "only the fixed original BC val episodes; no test episodes are loaded or evaluated",

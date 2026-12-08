@@ -29,6 +29,7 @@ class _Episode:
     length: int
     label_path: Path | None
     command: np.ndarray
+    reset_indices: np.ndarray
     cursor: int = 0
 
 
@@ -91,8 +92,9 @@ class StudentSequenceDataset:
 
     ``label_root`` optionally points to finalized Reward-z/Teacher-relabel HDF5
     sidecars. Without it, the original HDF5 z/action/prompt are returned; z is
-    kept top-level and is never included in ``observation``. Commands are zero
-    by default. Use ``commands_by_task`` for externally authored displacements,
+    kept top-level and is never included in ``observation``. Stored HDF5 commands
+    take precedence and may vary by frame; otherwise commands are zero by default.
+    Use ``commands_by_task`` for externally authored displacements,
     or ``episode_goal_commands=True`` to compile a fixed frame-zero goal from
     the known reset pose. That option models an upstream simulator command
     provider, not a live pose estimator or real-robot validation.
@@ -171,18 +173,48 @@ class StudentSequenceDataset:
         task = Path(relpath).parts[0]
         with h5py.File(path, "r") as h5:
             length = int(h5["state"].shape[0])
+            if length <= 0:
+                raise ValueError(f"Empty episode cannot be used for training: {path}")
             if int(h5.attrs["finalized"]) != 1 or int(h5.attrs["num_steps"]) != length:
                 raise ValueError(f"Incomplete episode cannot be used for training: {path}")
-            command = self._command(task)
+            command = np.broadcast_to(self._command(task), (length, 6)).copy()
             if "command" in h5:
-                command = np.asarray(h5["command"][0], dtype=np.float32)
+                stored_command = np.asarray(h5["command"], dtype=np.float32)
+                if stored_command.shape == (6,):
+                    command = np.broadcast_to(stored_command, (length, 6)).copy()
+                elif stored_command.shape == (length, 6):
+                    command = stored_command
+                else:
+                    raise ValueError(f"Invalid command shape in {path}: {stored_command.shape}")
             elif self.episode_goal_commands:
-                command = make_goal_command(
+                episode_command = make_goal_command(
                     task,
                     h5["goal_position"][0],
                     h5["robot/position"][0],
                     h5["robot/quaternion"][0],
                 )
+                command = np.broadcast_to(episode_command, (length, 6)).copy()
+
+            if not np.isfinite(command).all():
+                raise ValueError(f"Non-finite command in {path}")
+            for name, expected in (("discontinuity", (length,)), ("terminated", (length,)),
+                                   ("truncated", (length,))):
+                if h5[name].shape != expected:
+                    raise ValueError(f"Invalid {name} shape in {path}: {h5[name].shape}")
+            reset_before = np.zeros(length, dtype=bool)
+            if length:
+                reset_before[0] = True
+                terminated = np.asarray(h5["terminated"], dtype=bool)
+                truncated = np.asarray(h5["truncated"], dtype=bool)
+                # schema-3 physical resets already start a new episode.
+                # Goal changes, relocations and pushes/falls are diagnostics,
+                # not a privileged signal for clearing deployed GRU memory.
+                reset_before[1:] |= terminated[:-1] | truncated[:-1]
+            reset_indices = np.flatnonzero(reset_before)
+
+            z_shape = h5["actions/z"].shape
+            if z_shape not in {(length, _LATENT_DIM), (_LATENT_DIM,)}:
+                raise ValueError(f"Invalid z shape in {path}: {z_shape}")
 
         label_path = None
         if self.label_root is not None:
@@ -196,7 +228,8 @@ class StudentSequenceDataset:
                     raise ValueError(f"invalid relabeled raw_action shape in {label_path}")
                 if labels["actor_prompt"].shape != (length, _LATENT_DIM):
                     raise ValueError(f"invalid relabeled actor_prompt shape in {label_path}")
-        return _Episode(path, relpath, task, Path(relpath).stem, length, label_path, command)
+        return _Episode(path, relpath, task, Path(relpath).stem, length, label_path,
+                        command, reset_indices)
 
     def _command(self, task: str) -> np.ndarray:
         command = np.zeros(6, dtype=np.float32)
@@ -218,7 +251,15 @@ class StudentSequenceDataset:
                 "truncated": np.asarray(h5["truncated"][start:stop], dtype=np.bool_),
             }
             if episode.label_path is None:
-                result["z"] = np.asarray(h5["actions/z"][start:stop], dtype=np.float32)
+                z_shape = h5["actions/z"].shape
+                if z_shape == (_LATENT_DIM,):
+                    z = np.broadcast_to(np.asarray(h5["actions/z"], dtype=np.float32),
+                                        (stop - start, _LATENT_DIM)).copy()
+                else:
+                    z = np.asarray(h5["actions/z"][start:stop], dtype=np.float32)
+                if z.shape != (stop - start, _LATENT_DIM) or not np.isfinite(z).all():
+                    raise ValueError(f"Invalid/non-finite z chunk in {episode.path} [{start}:{stop}]")
+                result["z"] = z
                 result["raw_action"] = np.asarray(h5["actions/raw_action"][start:stop], dtype=np.float32)
                 result["actor_prompt"] = np.asarray(h5["actions/actor_prompt"][start:stop], dtype=np.float32)
             else:
@@ -230,7 +271,9 @@ class StudentSequenceDataset:
                     result["z"] = z.copy()
                     result["raw_action"] = np.asarray(labels["raw_action"][start:stop], dtype=np.float32)
                     result["actor_prompt"] = np.asarray(labels["actor_prompt"][start:stop], dtype=np.float32)
-        result["command"] = np.broadcast_to(episode.command, (stop - start, 6)).copy()
+                if not np.isfinite(result["z"]).all():
+                    raise ValueError(f"Non-finite reward z chunk in {episode.label_path} [{start}:{stop}]")
+        result["command"] = episode.command[start:stop].copy()
         return result
 
     def iter_tbptt_batches(
@@ -287,12 +330,20 @@ class StudentSequenceDataset:
                     continue
                 start = episode.cursor
                 stop = min(start + chunk_length, episode.length)
+                boundary_slot = int(np.searchsorted(episode.reset_indices, start, side="right"))
+                if boundary_slot < len(episode.reset_indices):
+                    stop = min(stop, int(episode.reset_indices[boundary_slot]))
                 count = stop - start
                 chunk = self._read_chunk(episode, start, stop)
                 episode.cursor = stop
                 tasks[lane], episode_ids[lane] = episode.task, episode.episode_id
                 valid_mask[lane, :count] = True
-                if new_episode[lane]:
+                reset_slot = int(np.searchsorted(episode.reset_indices, start, side="left"))
+                starts_at_reset = (
+                    reset_slot < len(episode.reset_indices)
+                    and int(episode.reset_indices[reset_slot]) == start
+                )
+                if new_episode[lane] or starts_at_reset:
                     reset_mask[lane, 0] = True
                 discontinuity[lane, :count] = torch.as_tensor(chunk["discontinuity"] != 0)
                 discontinuity_kind[lane, :count] = torch.as_tensor(chunk["discontinuity_kind"])

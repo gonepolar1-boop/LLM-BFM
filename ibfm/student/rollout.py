@@ -1,11 +1,8 @@
-"""Run T1 fixed-reward-z Teacher, Student, or DAgger in the recorded MuJoCo scene.
+"""Run Teacher/Student/DAgger with an explicit per-control-cycle ZProvider.
 
-Starts at the schema-3 episode's first recorded robot/object pose (qpos offsets
-are relative to the RobotSpec defaults), then runs a fresh 50 Hz / 5 ms CPU
-MuJoCo loop. The task launchers' FSM action path is intentionally bypassed:
-it selects privileged phase latents and guards, while T1/Student must use one
-fixed z for the full episode. Scene construction, observation, camera, contact,
-RobotSpec, and PD helpers are imported from the existing implementation.
+Oracle task scheduling is privileged; Student's action network receives only
+legal observations and canonical z. Recorded z is a synchronization diagnostic.
+The fixed-reward provider remains available for historical control experiments.
 """
 
 from __future__ import annotations
@@ -14,6 +11,7 @@ import argparse
 import hashlib
 import importlib
 import importlib.util
+import inspect
 import json
 import os
 import random
@@ -70,6 +68,8 @@ from humanoidverse.utils.helpers import D435I_CONFIG
 from humanoidverse.utils.robot_spec import load_robot_training_spec
 from student.dataset import make_goal_command, preprocess_depth
 from student.model import StudentActor
+from student.z_provider import make_z_provider
+from student.kick_guard import KickActionGuard
 
 TASKS = ("push_box", "carry_box", "kick_box")
 ACTION_DIM, Z_DIM, STATE_DIM = 29, 256, 64
@@ -118,9 +118,17 @@ def _relocate_recorded_path(raw: str | Path, option: str) -> Path:
         return path.resolve()
     parts = [part for part in value.split("/") if part and part != "."]
     if "ibfm" in parts:
-        candidate = REPO.joinpath(*parts[parts.index("ibfm"):])
-        if candidate.is_file():
-            return candidate.resolve()
+        relative = Path(*parts[parts.index("ibfm") + 1:])
+        roots = [IBFM]
+        if os.environ.get("IBFM_ASSET_ROOT"):
+            roots.append(Path(os.environ["IBFM_ASSET_ROOT"]).expanduser())
+        for root in roots:
+            candidate = root / relative
+            if candidate.is_file():
+                with candidate.open("rb") as stream:
+                    pointer = stream.read(80).startswith(b"version https://git-lfs.github.com/spec")
+                if not pointer:
+                    return candidate.resolve()
     raise FileNotFoundError(f"Cannot relocate recorded {option} path {raw!r} under this repository.")
 
 
@@ -190,6 +198,8 @@ def _load_episode(path: Path, task: str) -> dict[str, Any]:
             "goal": np.asarray(h5["goal_position"][0], dtype=np.float64),
             "object_context": np.asarray(h5["object_context"][0], dtype=np.float32),
             "privileged_self": np.asarray(h5["privileged_self"][0], dtype=np.float32),
+            "z": np.asarray(h5["actions/z"][0], dtype=np.float32),
+            "raw_action": np.asarray(h5["actions/raw_action"][0], dtype=np.float32),
         }
     if not isinstance(scene, dict) or not isinstance(initial, dict):
         raise ValueError("scene_parameters_json and initial_conditions_json must be JSON objects")
@@ -253,7 +263,7 @@ class DaggerSidecar:
             "last_action": "pre-control normalized action",
             "history_actor": "legal actor observation history",
             "depth_mm": "raw D435i depth in millimeters",
-            "actions/z": "one fixed reward latent for the episode",
+            "actions/z": "per-frame canonical latent from the runtime ZProvider",
             "actions/raw_action": "same-z Teacher action label",
             "actions/actor_prompt": "same-z Teacher actor prompt label",
         }, sort_keys=True)
@@ -324,10 +334,10 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     episode_path = args.episode_file.expanduser().resolve()
     record = _load_episode(episode_path, args.task)
     scene, initial, first = record["scene"], record["initial"], record["first"]
-    latent_path = args.latent_file.expanduser().resolve()
+    args.z_provider = getattr(args, "z_provider", "fixed_reward_z")
+    latent_path = args.latent_file.expanduser().resolve() if args.latent_file else None
     code_sha256 = _sha256(Path(__file__).resolve())
-    latent_sha256 = _sha256(latent_path)
-    z = _load_reward_z(latent_path).to(device)
+    latent_sha256 = _sha256(latent_path) if latent_path else None
     command_np = (
         make_goal_command(args.task, first["goal"], first["robot_pos"], first["robot_quat"])
         if args.episode_goal_command else _command(args.task, args.command)
@@ -339,12 +349,15 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
 
     teacher = None
     student = None
-    if args.mode in ("teacher", "dagger"):
+    if args.mode in ("teacher", "dagger") or args.z_provider == "teacher_oracle_dynamic":
         teacher = TeacherQuery.from_checkpoint(
             args.teacher_checkpoint, task=args.task, device=device, load_mode="actor_only"
         )
     if args.mode in ("student", "dagger"):
         student = StudentActor.from_checkpoint(args.student_checkpoint, device=device).eval()
+    runtime_initial = {**initial, "initial_box_position": first["object_pos"].tolist()}
+    provider = make_z_provider(args, scene, runtime_initial, device, policy=teacher.model if teacher else None)
+    provider.reset()
     checkpoint_hashes = {}
     if teacher is not None:
         checkpoint_hashes["teacher"] = {
@@ -438,7 +451,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             data.mocap_pos[support_mocap_id, 2] = box_bottom - float(model.geom_size[support_geom_id, 2])
     mujoco.mj_forward(model, data)
 
-    helpers = _load_scene_helpers()
+    helpers = getattr(provider, "module", None) or _load_scene_helpers()
     observer = ActorObservation(
         device=device, default_dof_pos=defaults, target_object_pos=goal,
         hand_contact_offsets=np.asarray(box_cfg["hand_contact_offsets"]),
@@ -451,6 +464,17 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         exit_distance=float(scene.get("contact_exit_distance", 0.060)),
     )
     contact_source = str(scene.get("contact_source", "physical"))
+    metric_options = dict(
+        base_body_id=base_body_id, box_body_id=box_body_id,
+        box_qpos_address=box_qpos, goal=goal, ground_height=ground_height,
+        lift_height=lift_height,
+        push_standoff_distance=float(scene.get("push_standoff_distance", 0.55)),
+    )
+    if "hand_body_ids" in inspect.signature(helpers._controller_metrics).parameters:
+        metric_options["hand_body_ids"] = hand_ids
+
+    def metrics_now(contact):
+        return helpers._controller_metrics(model, data, contact=contact, **metric_options)
     privileged_body_names: list[str] = []
     body_order_report: dict[str, Any] | None = None
     if teacher is not None:
@@ -527,6 +551,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             setattr(success_args, key, scene.get(key, default))
 
     dagger = None
+    trace = None
     renderer = (
         mujoco.Renderer(model, height=int(D435I_CONFIG.height), width=int(D435I_CONFIG.width))
         if student is not None else None
@@ -537,11 +562,24 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     camera_option.flags[mujoco.mjtVisFlag.mjVIS_TEXTURE] = bool(D435I_CONFIG.use_textures)
 
     current_action = first["last_action"].copy()
+    initial_qpos = data.qpos.copy()
+    physics_identity = {
+        "robot_xml": str(robot_xml_path), "robot_xml_sha256": _sha256(robot_xml_path),
+        "initial_qpos_sha256": hashlib.sha256(initial_qpos.tobytes()).hexdigest(),
+        "initial_qvel_sha256": hashlib.sha256(data.qvel.tobytes()).hexdigest(),
+        "control_dt": CONTROL_DT, "sim_dt": SIM_DT,
+        "kp": kp.tolist(), "kd": kd.tolist(), "effort": effort.tolist(),
+        "target_scale": target_scale.tolist(), "joint_names": names,
+        "joint_limits": limits.tolist(), "action_clip": action_clip,
+        "normalize_action_to": float(training.normalize_action_to),
+        "nq": model.nq, "nv": model.nv, "ngeom": model.ngeom,
+    }
     substeps = round(CONTROL_DT / SIM_DT)
     steps = int(args.steps if args.steps is not None else record["length"])
     hidden = None
     last_metrics: dict[str, Any] = {}
     initial_observation_errors: dict[str, float] = {}
+    initial_policy_errors: dict[str, float] = {}
     steps_executed = 0
     termination_reason = "max_steps" if args.steps is not None else "source_horizon"
     ever_fallen = False
@@ -551,26 +589,59 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     action_delta_sq_sum = 0.0
     action_delta_value_count = 0
     previous_action = current_action.copy()
+    kick_guard = (
+        KickActionGuard(names, environment=provider.metadata["controller_environment"])
+        if args.task == "kick_box" and args.z_provider == "teacher_oracle_dynamic"
+        and getattr(args, "kick_guard", "match_task") != "off" else None
+    )
+    guard_modified_steps = 0
+    guard_action_delta_sq = 0.0
+    previous_z = None
+    previous_mode = None
+    z_change_steps, mode_change_steps = [], []
+    z_probe_rows = []
+    probe_latents = []
+    if student is not None and getattr(args, "z_probes", False):
+        with h5py.File(episode_path, "r") as h5:
+            recorded_z = np.asarray(h5["actions/z"], dtype=np.float32)
+        # Valid recorded latents spanning this task's stream; never feed their
+        # phase labels or object state to Student, and never advance its memory.
+        for index in np.linspace(0, len(recorded_z) - 1, 8, dtype=int):
+            value = torch.as_tensor(recorded_z[index], device=device).reshape(1, Z_DIM)
+            if all(float(torch.linalg.vector_norm(value - old)) > 0.1 for old in probe_latents):
+                probe_latents.append(value)
     rollout_started = time.perf_counter()
     try:
         if args.mode == "dagger":
             dagger = DaggerSidecar(
                 args.dataset_root.expanduser().resolve(), args.task, episode_path,
-                {"role": "T1-fixed-reward-z-student_dagger_v1", "task": args.task,
+                {"role": "T1-dynamic-provider-z-student_dagger_v1", "task": args.task,
                  "seed": args.seed, "command": command_np.tolist(), "command_source": command_source,
                  "source_episode": str(episode_path), "latent_file": str(latent_path),
+                 "z_provider_type": args.z_provider,
+                 "provider_source": provider.metadata["provider_source"],
+                 "z_provider_metadata": provider.metadata,
                  "latent_sha256": latent_sha256, "code_sha256": code_sha256,
                  "checkpoint_sha256": checkpoint_hashes,
                  "teacher_body_order": body_order_report,
                  "teacher_fb_model_file": str(FB_MODEL_FILE),
                  "teacher_fb_model_sha256": FB_MODEL_SHA256},
             )
+        if args.output is not None:
+            trace_root = args.output.expanduser().resolve().parent / (args.output.stem + "_trace")
+            trace = DaggerSidecar(trace_root, args.task, episode_path, {
+                "role": "dynamic_z_closed_loop_trace", "task": args.task,
+                "z_provider_type": args.z_provider, "z_provider_metadata": provider.metadata,
+                "checkpoint_sha256": checkpoint_hashes, "seed": args.seed,
+                "source_episode": str(episode_path),
+            })
+            trace.file.attrs["dataset_schema"] = "student_closed_loop_v1"
         for step in range(steps):
             dof_pos, dof_vel = data.qpos[qpos].copy(), data.qvel[qvel].copy()
             base_lin, base_ang = _world_body_velocity(model, data, base_body_id)
             object_lin, object_ang = _world_body_velocity(model, data, box_body_id)
             physical = _physical_hand_contacts(model, data, box_geom_id=box_geom_id, hand_body_ids=hand_ids)
-            approximate, _ = hysteresis.update(data)
+            approximate, surface_distance = hysteresis.update(data)
             contact = physical if contact_source == "physical" else approximate
             depth, depth_mm = None, None
             if renderer is not None:
@@ -594,7 +665,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 hand_body_quat_wxyz=np.asarray([data.xquat[i] for i in hand_ids]),
                 hand_contact=contact, current_action=current_action,
             )
-            teacher_obs = dict(raw_obs)
+            teacher_obs = {key: value.clone() for key, value in raw_obs.items()}
             if teacher is not None:
                 teacher_obs["privileged_state"] = privileged(raw_obs["state"][:, STATE_DIM:])
             if step == 0:
@@ -612,43 +683,101 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                     for key, value in reconstructed.items()
                 }
             student_obs = {
-                "state": raw_obs["state"][:, :STATE_DIM].unsqueeze(1),
-                "last_action": raw_obs["last_action"].unsqueeze(1),
-                "history_actor": raw_obs["history_actor"].unsqueeze(1),
+                "state": raw_obs["state"][:, :STATE_DIM].clone().unsqueeze(1),
+                "last_action": raw_obs["last_action"].clone().unsqueeze(1),
+                "history_actor": raw_obs["history_actor"].clone().unsqueeze(1),
                 "depth": depth,
             }
 
+            pre_metrics = metrics_now(contact)
+            policy_obs, z, mode = provider.select(
+                step, observation=teacher_obs, metrics=pre_metrics,
+                base_rotation=data.xmat[base_body_id].reshape(3, 3),
+                box_direction=data.qpos[box_qpos:box_qpos + 2] - data.xpos[base_body_id, :2],
+                goal_direction=goal[:2] - data.qpos[box_qpos:box_qpos + 2],
+                legal_observation=student_obs, command=command,
+            )
+            z = z.to(device=device, dtype=torch.float32).reshape(1, Z_DIM)
+            active_phase = str(getattr(getattr(provider, "controller", None), "phase", mode))
+            intervention_start = getattr(args, "z_intervention_start", -1)
+            if intervention_start <= step < intervention_start + getattr(args, "z_intervention_steps", 0):
+                if not probe_latents:
+                    raise ValueError("A z intervention requires --z-probes and valid recorded latents")
+                z = probe_latents[args.z_intervention_index % len(probe_latents)]
+            z_delta = float(torch.linalg.vector_norm(z - previous_z)) if previous_z is not None else 0.0
+            z_changed = previous_z is not None and z_delta > 1e-4
+            mode_changed = previous_mode is not None and mode != previous_mode
+            if z_changed:
+                z_change_steps.append(step)
+            if mode_changed:
+                mode_change_steps.append(step)
+            previous_z, previous_mode = z.clone(), mode
+
+            if probe_latents and (step == 0 or mode_changed or step % 250 == 0):
+                original_hidden = hidden.clone() if hidden is not None else None
+                probe_actions = []
+                for probe_z in [z, *probe_latents]:
+                    response, _ = _student_step(student, student_obs, probe_z, command, original_hidden)
+                    probe_actions.append(response[0].cpu().numpy())
+                z_probe_rows.append({
+                    "step": step, "time_seconds": float(data.time), "mode": mode,
+                    "phase": active_phase,
+                    "hidden_reset": hidden is None,
+                    "actions": [a.tolist() for a in probe_actions],
+                    "z": [v[0].cpu().tolist() for v in [z, *probe_latents]],
+                    "rmse_from_runtime_z": [float(np.sqrt(np.mean((a - probe_actions[0]) ** 2)))
+                                             for a in probe_actions[1:]],
+                })
+
             prompt = None
             student_raw = None
+            hidden_before = hidden.clone() if hidden is not None else None
             if args.mode == "teacher":
-                raw_action = teacher.query(teacher_obs, z)
+                raw_action = teacher.query(policy_obs, z)
                 action_to_execute = raw_action
             elif args.mode == "student":
                 raw_action, hidden = _student_step(student, student_obs, z, command, hidden)
                 action_to_execute = raw_action
             else:
                 student_raw, hidden = _student_step(student, student_obs, z, command, hidden)
-                teacher_result = teacher.query_with_prompt(teacher_obs, z)
+                teacher_result = teacher.query_with_prompt(policy_obs, z)
                 raw_action, prompt = teacher_result["action"], teacher_result["prompt"]
                 raw_action = raw_action.reshape(1, ACTION_DIM)
                 action_to_execute = student_raw
 
+            if step == 0:
+                initial_policy_errors = {
+                    "z": float(np.max(np.abs(z[0].cpu().numpy() - first["z"]))),
+                    "raw_action": float(np.max(np.abs(action_to_execute[0].cpu().numpy() - first["raw_action"]))),
+                }
+
             action = action_to_execute.reshape(1, ACTION_DIM)[0].detach().cpu().numpy()
             current_action = np.clip(action * float(training.normalize_action_to), -action_clip, action_clip)
+            unguarded_action = current_action.copy()
+            guard_diagnostics = {}
+            if kick_guard is not None:
+                def quiet_action():
+                    stand_z = provider.z_bank["get_up_stand"]
+                    if args.mode == "teacher":
+                        quiet_raw = teacher.query(helpers._masked_object_observation(teacher_obs), stand_z)
+                    else:
+                        quiet_raw, _ = _student_step(student, student_obs, stand_z, command, hidden_before)
+                    return np.clip(quiet_raw[0].cpu().numpy() * float(training.normalize_action_to), -action_clip, action_clip)
+
+                current_action, guard_diagnostics = kick_guard.apply(
+                    current_action, mode=mode, metrics=pre_metrics,
+                    surface_distance=surface_distance, quiet_action_callable=quiet_action,
+                )
+            guard_delta = current_action - unguarded_action
+            guard_modified_steps += int(np.max(np.abs(guard_delta)) > 1e-7)
+            guard_action_delta_sq += float(np.square(guard_delta).sum())
             action_delta = current_action - previous_action
             action_delta_sq_sum += float(np.square(action_delta).sum())
             action_delta_value_count += int(action_delta.size)
             previous_action = current_action.copy()
             q_target = np.clip(defaults + current_action * target_scale, limits[:, 0], limits[:, 1])
-            # Same official normalization, target scaling, joint limits and PD;
-            # no controller latent selection, guard or phase-conditioned repair.
-            pre_metrics = helpers._controller_metrics(
-                model, data, base_body_id=base_body_id, box_body_id=box_body_id,
-                box_qpos_address=box_qpos, contact=contact, goal=goal,
-                ground_height=float(box_cfg.get("ground_center_height", 0.185)),
-                lift_height=float(box_cfg.get("lift_height", 0.35)),
-                push_standoff_distance=float(scene.get("push_standoff_distance", 0.55)),
-            )
+            # Canonical z, raw network output and final PD command remain
+            # separate. No history reset occurs merely because z changes.
             pre_fallen = (
                 float(pre_metrics["root_height"]) < success_args.fall_root_height
                 or (float(pre_metrics["pelvis_up_z"]) < success_args.fall_upright_threshold
@@ -658,6 +787,30 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 ever_fallen, first_fall_time = True, float(data.time)
 
             dagger_row = None
+            trace_row = {
+                "timestamp": np.asarray(data.time, dtype=np.float64),
+                "step": np.asarray(step, dtype=np.int64),
+                "actions/z": z[0].cpu().numpy(),
+                "actions/raw_action": action_to_execute[0].cpu().numpy(),
+                "actions/current_action": current_action.astype(np.float32),
+                "actions/unguarded_current_action": unguarded_action.astype(np.float32),
+                "actions/q_target": q_target.astype(np.float32),
+                "z_delta_l2": np.asarray(z_delta, dtype=np.float32),
+                "z_changed": np.asarray(z_changed, dtype=np.uint8),
+                "phase": np.asarray(active_phase.encode(), dtype="S128"),
+                "mode": np.asarray(str(mode).encode(), dtype="S192"),
+                "world/object_position": data.qpos[box_qpos:box_qpos + 3].astype(np.float32),
+                "world/object_quaternion": data.qpos[box_qpos + 3:box_qpos + 7].astype(np.float32),
+                "world/robot_position": data.xpos[base_body_id].astype(np.float32),
+                "world/object_linear_velocity": object_lin.astype(np.float32),
+                "world/goal_position": goal.astype(np.float32),
+                "last_action": raw_obs["last_action"][0].cpu().numpy(),
+                "history_actor": student_obs["history_actor"][0, 0].cpu().numpy(),
+                "hidden_reset": np.asarray(step == 0, dtype=np.uint8),
+                "state": student_obs["state"][0, 0].cpu().numpy(),
+                "evaluation/pre_goal_distance": np.asarray(pre_metrics["goal_distance"], dtype=np.float32),
+            }
+            trace_row.update({"guard/" + key: np.asarray(value) for key, value in guard_diagnostics.items()})
             if dagger is not None:
                 if prompt is None:
                     raise RuntimeError("TeacherQuery.query_with_prompt returned no DAgger prompt")
@@ -717,20 +870,19 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 if dagger_row is not None:
                     dagger_row["truncated"] = np.asarray(1, dtype=np.uint8)
                     dagger.append(dagger_row)
+                if trace is not None:
+                    trace_row["evaluation/success_window"] = np.asarray(0, dtype=np.uint8)
+                    trace_row["evaluation/fallen"] = np.asarray(ever_fallen, dtype=np.uint8)
+                    trace.append(trace_row)
                 break
 
             post_physical = _physical_hand_contacts(model, data, box_geom_id=box_geom_id, hand_body_ids=hand_ids)
             post_hysteresis, _ = hysteresis.update(data)
             post_contact = post_physical if contact_source == "physical" else post_hysteresis
-            last_metrics = helpers._controller_metrics(
-                model, data, base_body_id=base_body_id, box_body_id=box_body_id,
-                box_qpos_address=box_qpos, contact=post_contact, goal=goal,
-                ground_height=float(box_cfg.get("ground_center_height", 0.185)),
-                lift_height=float(box_cfg.get("lift_height", 0.35)),
-                push_standoff_distance=float(scene.get("push_standoff_distance", 0.55)),
-            )
+            last_metrics = metrics_now(post_contact)
+            provider.update(last_metrics, goal_height=ground_height)
             ObjectStateRecorder.update_success(
-                success, last_metrics, success_controller,
+                success, last_metrics, getattr(provider, "controller", None) or success_controller,
                 goal_height=float(box_cfg.get("ground_center_height", 0.185)),
             )
             post_fallen = (
@@ -746,10 +898,24 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                     first_success_time = float(data.time)
             if dagger_row is not None:
                 dagger.append(dagger_row)
+            if trace is not None:
+                trace_row.update({
+                    "evaluation/success_window": np.asarray(success.success, dtype=np.uint8),
+                    "evaluation/success_hold_steps": np.asarray(success._success_steps, dtype=np.int32),
+                    "evaluation/fallen": np.asarray(post_fallen, dtype=np.uint8),
+                    "evaluation/post_goal_distance": np.asarray(last_metrics["goal_distance"], dtype=np.float32),
+                    "evaluation/post_object_speed": np.asarray(last_metrics["object_speed"], dtype=np.float32),
+                    "evaluation/post_object_position": data.qpos[box_qpos:box_qpos + 3].astype(np.float32),
+                    "evaluation/post_robot_position": data.xpos[base_body_id].astype(np.float32),
+                    "evaluation/root_height": np.asarray(last_metrics["root_height"], dtype=np.float32),
+                })
+                trace.append(trace_row)
 
     except Exception:
         if dagger is not None:
             dagger.close(bool(success.success), "exception", finalized=False)
+        if trace is not None:
+            trace.close(bool(success.success), "exception", finalized=False)
         raise
     finally:
         if renderer is not None:
@@ -757,7 +923,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     rollout_elapsed = time.perf_counter() - rollout_started
 
     if dagger is not None:
-        dagger.close(bool(success.success), termination_reason, finalized=True)
+        dagger.close(bool(success.success), termination_reason, finalized=termination_reason != "physics_reset")
+    if trace is not None:
+        trace.close(bool(success.success), termination_reason, finalized=termination_reason != "physics_reset")
     elapsed = time.perf_counter() - run_started
     if args.task == "carry_box":
         success_definition = "ObjectStateRecorder.update_success strict height-banded 3D Carry terminal window"
@@ -787,7 +955,23 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     final_object_speed = float(last_metrics.get("object_speed", float("nan")))
     result = {
         "mode": args.mode,
-        "label": "T1_fixed_reward_z_teacher" if args.mode == "teacher" else args.mode,
+        "label": ("T0_original_controller_teacher" if args.z_provider == "teacher_oracle_dynamic" else "T1_fixed_reward_z_teacher") if args.mode == "teacher" else args.mode,
+        "z_provider": provider.metadata,
+        "kick_guard": {
+            "enabled": kick_guard is not None,
+            "quiet_policy": args.mode if kick_guard is not None else None,
+            "modified_steps": guard_modified_steps,
+            "normalized_action_delta_rms": float(np.sqrt(guard_action_delta_sq / max(1, steps_executed * ACTION_DIM))),
+            "student_quiet_queries_advance_hidden": False,
+        },
+        "z_change_threshold_l2": 1e-4,
+        "z_change_count": len(z_change_steps),
+        "z_change_steps": z_change_steps,
+        "mode_change_steps": mode_change_steps,
+        "z_probes": z_probe_rows,
+        "z_intervention": {"start": getattr(args, "z_intervention_start", -1),
+                           "steps": getattr(args, "z_intervention_steps", 0),
+                           "latent_index": getattr(args, "z_intervention_index", 0)},
         "task": args.task,
         "episode_file": str(episode_path),
         "steps": steps_executed,
@@ -814,13 +998,16 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "command_source": command_source,
         "depth_capture": student is not None,
         "sidecar": None if dagger is None else str(dagger.path),
+        "trace": None if trace is None else str(trace.path),
         "scene_parameters": scene,
+        "physics_identity": physics_identity,
         "code_sha256": code_sha256,
         "latent_file": str(latent_path),
         "latent_sha256": latent_sha256,
         "checkpoint_sha256": checkpoint_hashes,
         "teacher_body_order": body_order_report,
         "initial_observation_max_abs_errors": initial_observation_errors,
+        "initial_policy_max_abs_errors": initial_policy_errors,
         "teacher_fb_model_file": str(FB_MODEL_FILE),
         "teacher_fb_model_sha256": FB_MODEL_SHA256,
     }
@@ -844,7 +1031,13 @@ def main() -> None:
     parser.add_argument("--mode", choices=("teacher", "student", "dagger"), required=True)
     parser.add_argument("--task", choices=TASKS, required=True)
     parser.add_argument("--episode-file", type=Path, required=True)
-    parser.add_argument("--latent-file", type=Path, required=True)
+    parser.add_argument("--latent-file", type=Path)
+    parser.add_argument("--z-provider", choices=("teacher_oracle_dynamic", "recorded_dynamic", "fixed_reward_z", "nonprivileged_dynamic"), default="fixed_reward_z")
+    parser.add_argument("--kick-guard", choices=("match_task", "off"), default="match_task")
+    parser.add_argument("--z-probes", action="store_true", help="Evaluate valid recorded z at identical current observation and hidden state")
+    parser.add_argument("--z-intervention-start", type=int, default=-1)
+    parser.add_argument("--z-intervention-steps", type=int, default=0)
+    parser.add_argument("--z-intervention-index", type=int, default=0)
     parser.add_argument("--teacher-checkpoint", type=Path)
     parser.add_argument("--student-checkpoint", type=Path)
     parser.add_argument("--dataset-root", type=Path)
@@ -858,7 +1051,7 @@ def main() -> None:
     parser.add_argument("--goal-marker-radius", type=float, default=0.20)
     parser.add_argument("--render-size", type=int, default=720)
     args = parser.parse_args()
-    if args.mode in ("teacher", "dagger") and args.teacher_checkpoint is None:
+    if (args.mode in ("teacher", "dagger") or args.z_provider == "teacher_oracle_dynamic") and args.teacher_checkpoint is None:
         parser.error("--teacher-checkpoint is required for teacher and dagger modes")
     if args.mode in ("student", "dagger") and args.student_checkpoint is None:
         parser.error("--student-checkpoint is required for student and dagger modes")
