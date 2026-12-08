@@ -686,6 +686,12 @@ def make_z_provider(
         policy = getattr(args, "teacher_policy", None)
     if fixed_z is None:
         fixed_z = getattr(args, "fixed_z", None)
+    if mode == "nonprivileged_dynamic":
+        # This provider must not even inspect simulation scene/reset metadata.
+        selector = selector or getattr(args, "nonprivileged_z_selector", None)
+        return ZProvider(mode, task, device=device, selector=selector,
+                         metadata={"provider_source": "legal_observation_selector",
+                                   "privileged_inputs": False})
     runtime_env = load_task_runtime_environment(task, scene, initial)
     metadata: dict[str, Any] = {
         "provider_source": mode,
@@ -717,12 +723,6 @@ def make_z_provider(
         })
         return ZProvider(mode, task, device=device, recorded_z=recorded_z,
                          source_path=source_path, metadata=metadata)
-
-    if mode == "nonprivileged_dynamic":
-        selector = selector or getattr(args, "nonprivileged_z_selector", None)
-        return ZProvider(mode, task, device=device, selector=selector,
-                         metadata={"provider_source": "legal_observation_selector",
-                                   "privileged_inputs": False})
 
     with _temporary_environment(runtime_env):
         runtime, controller_class, launcher_path = _load_task_controller_runtime(task)

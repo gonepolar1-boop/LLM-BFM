@@ -574,7 +574,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     trace = None
     renderer = (
         mujoco.Renderer(model, height=int(D435I_CONFIG.height), width=int(D435I_CONFIG.width))
-        if student is not None else None
+        if student is not None or args.z_provider == "nonprivileged_dynamic" else None
     )
     camera_option = mujoco.MjvOption()
     camera_option.geomgroup[:] = 0
@@ -712,13 +712,19 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             }
 
             pre_metrics = metrics_now(contact)
+            nonprivileged_provider = args.z_provider == "nonprivileged_dynamic"
             policy_obs, z, mode = provider.select(
-                step, observation=teacher_obs, metrics=pre_metrics,
-                base_rotation=data.xmat[base_body_id].reshape(3, 3),
-                box_direction=data.qpos[box_qpos:box_qpos + 2] - data.xpos[base_body_id, :2],
-                goal_direction=goal[:2] - data.qpos[box_qpos:box_qpos + 2],
+                step, observation=student_obs if nonprivileged_provider else teacher_obs,
+                metrics=None if nonprivileged_provider else pre_metrics,
+                base_rotation=None if nonprivileged_provider else data.xmat[base_body_id].reshape(3, 3),
+                box_direction=None if nonprivileged_provider else data.qpos[box_qpos:box_qpos + 2] - data.xpos[base_body_id, :2],
+                goal_direction=None if nonprivileged_provider else goal[:2] - data.qpos[box_qpos:box_qpos + 2],
                 legal_observation=student_obs, command=command,
             )
+            if nonprivileged_provider:
+                # Privileged Teacher labeling remains outside the legal skill
+                # selector, using that selector's unchanged canonical z.
+                policy_obs = teacher_obs
             z = z.to(device=device, dtype=torch.float32).reshape(1, Z_DIM)
             active_phase = str(getattr(getattr(provider, "controller", None), "phase", mode))
             intervention_start = getattr(args, "z_intervention_start", -1)
@@ -902,7 +908,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             post_hysteresis, _ = hysteresis.update(data)
             post_contact = post_physical if contact_source == "physical" else post_hysteresis
             last_metrics = metrics_now(post_contact)
-            provider.update(last_metrics, goal_height=ground_height)
+            provider.update({} if nonprivileged_provider else last_metrics,
+                            goal_height=0.0 if nonprivileged_provider else ground_height)
             ObjectStateRecorder.update_success(
                 success, last_metrics, getattr(provider, "controller", None) or success_controller,
                 goal_height=float(box_cfg.get("ground_center_height", 0.185)),
@@ -1019,7 +1026,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "steps_per_second": steps_executed / rollout_elapsed if rollout_elapsed > 0 else 0.0,
         "command": command_np.tolist(),
         "command_source": command_source,
-        "depth_capture": student is not None,
+        "depth_capture": renderer is not None,
         "sidecar": None if dagger is None else str(dagger.path),
         "trace": None if trace is None else str(trace.path),
         "scene_parameters": scene,
