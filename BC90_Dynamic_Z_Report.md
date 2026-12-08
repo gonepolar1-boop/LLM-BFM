@@ -93,7 +93,7 @@ Kick 两组均保留原 guard。Student 的 quiet/stand 动作来自 Student，T
 
 服务端全部产物根目录：
 
-`/home/nuaa/zbz/LLM-BFM-behavior-z-20261207/ibfm/runs/bc90_dynamic_20261208`
+`/home/nuaa/zbz/I-BFM-Code/ibfm/runs/bc90_dynamic_20261208`
 
 - `training/best.pt`：epoch160，SHA256 `dc60f5ed0c3e0300f939d048c297e6487e54ba3f62cab2868ba1404b6019f095`。
 - `training/latest.pt`：epoch200；`training/metrics.jsonl`、`completion.json`、`run.json`、`resumes.jsonl`：实际训练和恢复记录。
@@ -109,3 +109,5 @@ Teacher原始权重SHA256：`25b0d98c83f059289e97a3634cd04dd211dafb674c341e783fd
 场景manifest SHA256：`d7bc5cd1f4eef4ad8bf41a69e261051d91e120d46d54e765ca72b01afd92842f`。
 
 本轮在此停止。未启动下一轮 DAgger/PPO；每任务10个测试场景只能给出初步成功率，不能据此宣称广泛泛化。
+
+归档迁移（2026-12-08）：独立实验仓库的代码及完整历史已纳入原项目的 `archive/behavior-z-bc90-20261208` 分支，当前工作分支为 `teacher-student-distillation`。正式产物已移动至以上原项目路径；历史HDF5/checkpoint/日志内原始绝对路径未重写。详细非Git文件清单、旧新路径与恢复说明见 `BC90_Archive_Files.md`。
