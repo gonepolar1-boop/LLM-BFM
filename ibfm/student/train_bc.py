@@ -61,8 +61,8 @@ def closed_loop_selection_score(metrics):
 
 def closed_loop_score_key(score):
     return (
-        score["task_macro_final_success"],
-        -score["task_macro_fall_rate"],
+        round(score["task_macro_final_success"], 12),
+        -round(score["task_macro_fall_rate"], 12),
         -score["task_macro_normalized_goal_distance"],
     )
 
