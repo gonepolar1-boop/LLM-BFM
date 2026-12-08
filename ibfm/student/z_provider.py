@@ -536,7 +536,8 @@ class ZProvider:
         if self.mode == "teacher_oracle_dynamic":
             if self.controller is None:
                 raise RuntimeError("teacher_oracle_dynamic has no task controller")
-            self.controller.reset()
+            with _temporary_environment(self.metadata["controller_environment"]):
+                self.controller.reset()
         elif self.mode == "nonprivileged_dynamic" and self.selector is not None:
             reset = getattr(self.selector, "reset", None)
             if callable(reset):

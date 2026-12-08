@@ -15,6 +15,7 @@ import inspect
 import json
 import os
 import random
+import subprocess
 import sys
 import tempfile
 import time
@@ -355,7 +356,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         )
     if args.mode in ("student", "dagger"):
         student = StudentActor.from_checkpoint(args.student_checkpoint, device=device).eval()
-    runtime_initial = {**initial, "initial_box_position": first["object_pos"].tolist()}
+    runtime_initial = {**initial, "initial_box_position": initial.get("initial_box_position", first["object_pos"].tolist())}
     provider = make_z_provider(args, scene, runtime_initial, device, policy=teacher.model if teacher else None)
     provider.reset()
     checkpoint_hashes = {}
@@ -421,6 +422,18 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     goal_geom_id = model.geom(GOAL_GEOM_NAME).id
     ground_height = float(box_cfg.get("ground_center_height", 0.185))
     lift_height = float(box_cfg.get("lift_height", 0.35))
+    helpers = getattr(provider, "module", None) or _load_scene_helpers()
+    motion, motion_path, motion_key = None, None, None
+    initialization_mode = getattr(args, "initialization", None) or (
+        "official_reset" if args.z_provider == "teacher_oracle_dynamic" else "recorded_pose"
+    )
+    if teacher is not None or initialization_mode == "official_reset":
+        recorded_motion = Path(scene["motion_cache"])
+        if not recorded_motion.is_absolute():
+            recorded_project = next(parent for parent in Path(scene["robot_xml"]).parents if parent.name == "ibfm")
+            recorded_motion = recorded_project / recorded_motion
+        motion_path = _relocate_recorded_path(recorded_motion, "motion_cache")
+        motion_key, motion = _load_motion(motion_path, int(scene.get("motion_id", 0)))
 
     # The recorded state stores qpos-default, in RobotSpec control-joint order.
     # Initialize qpos from frame zero only; do not replay the recorded motion.
@@ -435,6 +448,25 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     data.qvel[qvel] = first["state"][ACTION_DIM:2 * ACTION_DIM]
     data.ctrl[:] = 0.0
     mujoco.mj_forward(model, data)
+    if initialization_mode == "official_reset":
+        # HDF observation fields are float32 and cannot recover the exact
+        # original joint/root state. Reuse the official initializer and its
+        # original motion, plus full-precision reset metadata for box height.
+        initial_dof_pos = helpers._initialise_state(
+            model, data, motion, initial_frame=int(scene.get("initial_frame", 0)),
+            initial_distance=float(scene["initial_distance"]), joint_names=names,
+            qpos_addresses=qpos,
+            preserve_root_object_relative_pose=scene.get("controller_mode") == "place-direct",
+        )
+        helpers._set_initial_box_center_height(
+            model, data, qpos_address=box_qpos,
+            qvel_address=int(model.jnt_dofadr[box_joint_id]),
+            center_height=float(runtime_initial["initial_box_position"][2]),
+        )
+        helpers._apply_initial_lie_down(
+            model, data, side=scene.get("start_fallen_side"),
+            root_height=float(scene.get("start_fallen_root_height", 0.30)),
+        )
     goal = np.asarray(initial.get("goal_position", first["goal"]), dtype=np.float64)
     model.geom_pos[goal_geom_id] = (float(goal[0]), float(goal[1]), 0.006)
     try:
@@ -451,7 +483,6 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             data.mocap_pos[support_mocap_id, 2] = box_bottom - float(model.geom_size[support_geom_id, 2])
     mujoco.mj_forward(model, data)
 
-    helpers = getattr(provider, "module", None) or _load_scene_helpers()
     observer = ActorObservation(
         device=device, default_dof_pos=defaults, target_object_pos=goal,
         hand_contact_offsets=np.asarray(box_cfg["hand_contact_offsets"]),
@@ -478,18 +509,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     privileged_body_names: list[str] = []
     body_order_report: dict[str, Any] | None = None
     if teacher is not None:
-        motion_cache = scene.get("motion_cache")
-        if motion_cache is None:
-            raise ValueError("Teacher/DAgger requires schema-3 scene_parameters_json.motion_cache")
-        recorded_motion = Path(motion_cache)
-        if not recorded_motion.is_absolute():
-            # Relative metadata belongs to the recorded project, not this checkout's LFS pointers.
-            recorded_project = next(parent for parent in Path(scene["robot_xml"]).parents if parent.name == "ibfm")
-            recorded_motion = recorded_project / recorded_motion
-        motion_path = _relocate_recorded_path(recorded_motion, "motion_cache")
-        motion_key, motion = _load_motion(motion_path, int(scene.get("motion_id", 0)))
         privileged_body_names = [str(name) for name in motion["body_names"]]
-        del motion
         robot_body_names = list(training.robot.body_names)
         motion_set = set(privileged_body_names)
         robot_order_subset = [name for name in robot_body_names if name in motion_set]
@@ -562,6 +582,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     camera_option.flags[mujoco.mjtVisFlag.mjVIS_TEXTURE] = bool(D435I_CONFIG.use_textures)
 
     current_action = first["last_action"].copy()
+    if initialization_mode == "official_reset":
+        current_action = np.clip((initial_dof_pos - defaults) / target_scale, -action_clip, action_clip)
     initial_qpos = data.qpos.copy()
     physics_identity = {
         "robot_xml": str(robot_xml_path), "robot_xml_sha256": _sha256(robot_xml_path),
@@ -955,6 +977,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     final_object_speed = float(last_metrics.get("object_speed", float("nan")))
     result = {
         "mode": args.mode,
+        "initialization": initialization_mode,
         "label": ("T0_original_controller_teacher" if args.z_provider == "teacher_oracle_dynamic" else "T1_fixed_reward_z_teacher") if args.mode == "teacher" else args.mode,
         "z_provider": provider.metadata,
         "kick_guard": {
@@ -1002,6 +1025,11 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "scene_parameters": scene,
         "physics_identity": physics_identity,
         "code_sha256": code_sha256,
+        "git_sha": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip(),
+        "runtime_source_sha256": {
+            name: _sha256(Path(__file__).parent / name)
+            for name in ("model.py", "dataset.py", "rollout.py", "z_provider.py", "kick_guard.py", "teacher_query.py")
+        },
         "latent_file": str(latent_path),
         "latent_sha256": latent_sha256,
         "checkpoint_sha256": checkpoint_hashes,
@@ -1031,6 +1059,8 @@ def main() -> None:
     parser.add_argument("--mode", choices=("teacher", "student", "dagger"), required=True)
     parser.add_argument("--task", choices=TASKS, required=True)
     parser.add_argument("--episode-file", type=Path, required=True)
+    parser.add_argument("--initialization", choices=("recorded_pose", "official_reset"),
+                        help="Oracle controller defaults to the exact official reset; legacy controls keep recorded-pose reconstruction")
     parser.add_argument("--latent-file", type=Path)
     parser.add_argument("--z-provider", choices=("teacher_oracle_dynamic", "recorded_dynamic", "fixed_reward_z", "nonprivileged_dynamic"), default="fixed_reward_z")
     parser.add_argument("--kick-guard", choices=("match_task", "off"), default="match_task")
