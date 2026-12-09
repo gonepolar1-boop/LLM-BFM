@@ -2,6 +2,7 @@ import os
 import copy
 import torch
 from torch import nn
+import torch.nn.functional as F
 import numpy as np
 import random
 
@@ -15,6 +16,27 @@ D435I_CONFIG = OmegaConf.load(
     os.path.join(os.path.dirname(__file__), "..", "config", "sensors", "d435i.yaml")
 )
 OmegaConf.set_readonly(D435I_CONFIG, True)
+
+
+def preprocess_depth(depth: torch.Tensor) -> torch.Tensor:
+    """Process meter-valued [N,1,H,W] depth with the shared D435i configuration."""
+    depth = torch.where(
+        torch.isfinite(depth) & (depth > D435I_CONFIG.depth_clip_min_m),
+        depth,
+        D435I_CONFIG.depth_clip_max_m,
+    )
+    depth = F.interpolate(
+        depth,
+        size=tuple(D435I_CONFIG.depth_output_size),
+        mode="bilinear",
+        align_corners=False,
+    )
+    depth = depth.clamp(
+        D435I_CONFIG.depth_clip_min_m,
+        D435I_CONFIG.depth_clip_max_m,
+    ) / D435I_CONFIG.depth_normalization_max_m
+    return depth.contiguous()
+
 
 def class_to_dict(obj) -> dict:
     if not  hasattr(obj,"__dict__"):

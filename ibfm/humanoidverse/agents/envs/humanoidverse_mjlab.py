@@ -24,7 +24,6 @@ from gymnasium import Env
 from gymnasium.vector import VectorEnv
 from omegaconf import OmegaConf
 from torch.utils._pytree import tree_map
-import torch.nn.functional as F
 
 import humanoidverse
 from humanoidverse.agents.base import BaseConfig
@@ -38,7 +37,7 @@ from humanoidverse.envs.carry_observations import (
 )
 from humanoidverse.envs.env_utils.history_handler import HistoryHandler as HVHistoryHandler
 from humanoidverse.envs.motion_observations import compute_humanoid_observations_max
-from humanoidverse.utils.helpers import D435I_CONFIG, pre_process_config
+from humanoidverse.utils.helpers import D435I_CONFIG, pre_process_config, preprocess_depth
 from humanoidverse.utils.motion_lib.motion_lib_robot import MotionLibRobot
 from humanoidverse.utils.torch_utils import (
     my_quat_rotate,
@@ -1925,24 +1924,8 @@ class HumanoidVerseMjlabCore:
         )
 
     def _get_depth_observation(self) -> torch.Tensor:
-        depth = self.depth_camera.data.depth
-        depth = depth.permute(0, 3, 1, 2)
-        depth = torch.where(
-            torch.isfinite(depth) & (depth > D435I_CONFIG.depth_clip_min_m),
-            depth,
-            D435I_CONFIG.depth_clip_max_m,
-        )
-        depth = F.interpolate(
-            depth,
-            size=tuple(D435I_CONFIG.depth_output_size),
-            mode="bilinear",
-            align_corners=False,
-        )
-        depth = depth.clamp(
-            D435I_CONFIG.depth_clip_min_m,
-            D435I_CONFIG.depth_clip_max_m,
-        ) / D435I_CONFIG.depth_normalization_max_m
-        return depth.contiguous()
+        depth = self.depth_camera.data.depth.permute(0, 3, 1, 2)
+        return preprocess_depth(depth)
 
     def set_is_evaluating(self, global_rank: int = 0):
         self.is_evaluating = True

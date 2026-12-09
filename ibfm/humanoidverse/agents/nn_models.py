@@ -526,10 +526,7 @@ class ResidualActor(nn.Module):
         seq = [ResidualBlock(cfg.hidden_dim) for _ in range(cfg.hidden_layers)] + [Block(cfg.hidden_dim, action_dim, False)]
         self.policy = nn.Sequential(*seq)
 
-    def init_perception(self):
-        hidden_dim = self.cfg.hidden_dim
-        attn_dim = 128
-
+    def init_depth_encoder(self):
         self.depth_encoder = nn.Sequential(
             nn.Conv2d(1, 16, 3, stride=2, padding=1),
             nn.ELU(),
@@ -538,6 +535,11 @@ class ResidualActor(nn.Module):
             nn.Conv2d(32, 64, 3, stride=2, padding=1),
             nn.ELU(),
         )
+
+    def init_perception(self):
+        hidden_dim = self.cfg.hidden_dim
+        attn_dim = 128
+        self.init_depth_encoder()
 
         self.depth_proj = nn.Linear(64, attn_dim)
 
@@ -586,6 +588,9 @@ class ResidualActor(nn.Module):
 
             embedding = (embedding + torch.tanh(self.alpha) * delta)
 
+        return self._action_distribution(embedding, std)
+
+    def _action_distribution(self, embedding, std):
         mu = torch.tanh(self.policy(embedding))
         std = torch.ones_like(mu) * std
         dist = TruncatedNormal(mu, std)
