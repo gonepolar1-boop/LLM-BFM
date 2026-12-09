@@ -16,4 +16,5 @@
 /ibfm/ufo_humanoid.egg-info
 /checkpoints
 *.mp4
-/ibfm/data
+/ibfm/data/*
+!/ibfm/data/README.md

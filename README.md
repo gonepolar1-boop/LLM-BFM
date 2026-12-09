@@ -131,16 +131,16 @@ The [166.560M-step replay buffer](https://huggingface.co/datasets/HanSj77/I-BFM-
 
 ```bash
 uvx --from huggingface_hub hf download HanSj77/I-BFM-166560M-replay-buffer --repo-type dataset \
-  --local-dir runs/ibfm_166560m_replay
+  --local-dir data/ibfm_replay_buffer1
 ```
 
-Each `runs/ibfm_166560m_replay/checkpoint/buffers/train_rank_0/` through `train_rank_7/` directory contains `buffer.hdf5` and `config.json`. The existing `TrajectoryDictBufferMultiDim.load()` reader in `humanoidverse/agents/buffers/trajectory.py` loads one shard:
+Each `data/ibfm_replay_buffer1/checkpoint/buffers/train_rank_0/` through `train_rank_7/` directory contains `buffer.hdf5` and `config.json`. The existing `TrajectoryDictBufferMultiDim.load()` reader in `humanoidverse/agents/buffers/trajectory.py` loads one shard:
 
 ```bash
 ./.venv/bin/python - <<'PY'
 from humanoidverse.agents.buffers.trajectory import TrajectoryDictBufferMultiDim
 
-path = "runs/ibfm_166560m_replay/checkpoint/buffers/train_rank_0"
+path = "data/ibfm_replay_buffer1/checkpoint/buffers/train_rank_0"
 buffer = TrajectoryDictBufferMultiDim.load(path, device="cpu")
 print(buffer.size())
 PY

@@ -131,16 +131,16 @@ CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 BUFFER_DEVICE=cpu \
 
 ```bash
 uvx --from huggingface_hub hf download HanSj77/I-BFM-166560M-replay-buffer --repo-type dataset \
-  --local-dir runs/ibfm_166560m_replay
+  --local-dir data/ibfm_replay_buffer1
 ```
 
-下载后，`runs/ibfm_166560m_replay/checkpoint/buffers/train_rank_0/` 至 `train_rank_7/` 每个目录都包含 `buffer.hdf5` 和 `config.json`。现有的 `humanoidverse/agents/buffers/trajectory.py` 中的 `TrajectoryDictBufferMultiDim.load()` 可以读取单个 rank：
+下载后，`data/ibfm_replay_buffer1/checkpoint/buffers/train_rank_0/` 至 `train_rank_7/` 每个目录都包含 `buffer.hdf5` 和 `config.json`。现有的 `humanoidverse/agents/buffers/trajectory.py` 中的 `TrajectoryDictBufferMultiDim.load()` 可以读取单个 rank：
 
 ```bash
 ./.venv/bin/python - <<'PY'
 from humanoidverse.agents.buffers.trajectory import TrajectoryDictBufferMultiDim
 
-path = "runs/ibfm_166560m_replay/checkpoint/buffers/train_rank_0"
+path = "data/ibfm_replay_buffer1/checkpoint/buffers/train_rank_0"
 buffer = TrajectoryDictBufferMultiDim.load(path, device="cpu")
 print(buffer.size())
 PY
