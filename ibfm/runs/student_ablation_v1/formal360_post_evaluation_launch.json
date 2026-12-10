@@ -1,0 +1,127 @@
+{
+  "created_unix": 1796898475.471851,
+  "scope": "continue existing formal evaluation and delivery without retraining or duplicate cases",
+  "source": "hourly automation e9d69050-7947-4c16-8fb5-b6f858ae7b8a",
+  "jobs": [
+    {
+      "session": "student_ablation_final360_z_response",
+      "dependencies": [
+        "student_ablation_formal360_eval_2",
+        "student_ablation_formal360_eval_3"
+      ],
+      "args": [
+        "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/.venv/bin/python",
+        "-u",
+        "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluate_latent_response_v1.py",
+        "--selection",
+        "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/selection_name.json",
+        "--teacher-model-dir",
+        "/data/zhuobuzhen/I-BFM-Code-student-ablation/checkpoints/ibfm-166m",
+        "--evaluation-latents-dir",
+        "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation_latents",
+        "--reference-root",
+        "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/data/ibfm_goal_reference_3_v1",
+        "--output-dir",
+        "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/z_diagnostic",
+        "--device",
+        "cuda:0"
+      ],
+      "gpu": 4,
+      "required_free_mib": 6144,
+      "log": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/logs/final360_z_response.log",
+      "shell": "bash -c 'while tmux has-session -t student_ablation_formal360_eval_2 2>/dev/null || tmux has-session -t student_ablation_formal360_eval_3 2>/dev/null; do sleep 30; done; cd /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm && while [ x = x ]; do free=$(nvidia-smi -i 4 --query-gpu=memory.free --format=csv,noheader,nounits); if [ \"$free\" -ge 6144 ]; then break; fi; sleep 30; done; cd /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/selection_name.json && env PYTHONPATH=/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 CUDA_VISIBLE_DEVICES=4 /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/.venv/bin/python -u /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluate_latent_response_v1.py --selection /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/selection_name.json --teacher-model-dir /data/zhuobuzhen/I-BFM-Code-student-ablation/checkpoints/ibfm-166m --evaluation-latents-dir /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation_latents --reference-root /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/data/ibfm_goal_reference_3_v1 --output-dir /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/z_diagnostic --device cuda:0' > /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/logs/final360_z_response.log 2>&1"
+    },
+    {
+      "session": "student_ablation_final360_behavior_locomotion",
+      "dependencies": [],
+      "args": [
+        "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/.venv/bin/python",
+        "-u",
+        "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/run_behavior_eval_b.py",
+        "--families",
+        "locomotion",
+        "--gpu",
+        "0",
+        "--render-gpu",
+        "0"
+      ],
+      "gpu": null,
+      "required_free_mib": 0,
+      "log": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/logs/final360_behavior_locomotion.log",
+      "shell": "bash -c 'cd /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/selection_name.json && env PYTHONPATH=/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/.venv/bin/python -u /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/run_behavior_eval_b.py --families locomotion --gpu 0 --render-gpu 0' > /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/logs/final360_behavior_locomotion.log 2>&1",
+      "early_start_unix": 1796905574.8268747,
+      "actual_policy_gpu": 0,
+      "reason": "Selection is final and independent families; use measured spare VRAM rather than wait unrelated Task shards."
+    },
+    {
+      "session": "student_ablation_final360_behavior_recovery",
+      "dependencies": [
+        "student_ablation_formal360_eval_2",
+        "student_ablation_formal360_eval_3",
+        "student_ablation_final360_z_response"
+      ],
+      "args": [
+        "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/.venv/bin/python",
+        "-u",
+        "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/run_behavior_eval_b.py",
+        "--families",
+        "recovery",
+        "--gpu",
+        "4",
+        "--render-gpu",
+        "4"
+      ],
+      "gpu": null,
+      "required_free_mib": 0,
+      "log": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/logs/final360_behavior_recovery.log",
+      "shell": "bash -c 'while tmux has-session -t student_ablation_formal360_eval_2 2>/dev/null || tmux has-session -t student_ablation_formal360_eval_3 2>/dev/null || tmux has-session -t student_ablation_final360_z_response 2>/dev/null; do sleep 30; done; cd /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/selection_name.json && env PYTHONPATH=/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/.venv/bin/python -u /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/run_behavior_eval_b.py --families recovery --gpu 4 --render-gpu 4' > /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/logs/final360_behavior_recovery.log 2>&1"
+    },
+    {
+      "session": "student_ablation_final360_behavior_switching",
+      "dependencies": [],
+      "args": [
+        "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/.venv/bin/python",
+        "-u",
+        "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/run_behavior_eval_b.py",
+        "--families",
+        "switching",
+        "--gpu",
+        "4",
+        "--render-gpu",
+        "4"
+      ],
+      "gpu": null,
+      "required_free_mib": 0,
+      "log": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/logs/final360_behavior_switching.log",
+      "shell": "bash -c 'cd /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/selection_name.json && env PYTHONPATH=/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/.venv/bin/python -u /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/run_behavior_eval_b.py --families switching --gpu 4 --render-gpu 4' > /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/logs/final360_behavior_switching.log 2>&1",
+      "early_start_unix": 1796905574.8416162,
+      "actual_policy_gpu": 4,
+      "reason": "Selection is final and independent families; use measured spare VRAM rather than wait unrelated Task shards."
+    },
+    {
+      "session": "student_ablation_final360_delivery",
+      "dependencies": [
+        "student_ablation_formal360_eval_0",
+        "student_ablation_formal360_eval_1",
+        "student_ablation_formal360_eval_2",
+        "student_ablation_formal360_eval_3",
+        "student_ablation_formal360_eval_4",
+        "student_ablation_formal360_eval_5",
+        "student_ablation_final360_z_response",
+        "student_ablation_final360_behavior_locomotion",
+        "student_ablation_final360_behavior_recovery",
+        "student_ablation_final360_behavior_switching"
+      ],
+      "args": [
+        "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/.venv/bin/python",
+        "-u",
+        "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/prepare_delivery_v1.py"
+      ],
+      "gpu": null,
+      "required_free_mib": 0,
+      "log": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/logs/final360_delivery.log",
+      "shell": "bash -c 'while tmux has-session -t student_ablation_formal360_eval_0 2>/dev/null || tmux has-session -t student_ablation_formal360_eval_1 2>/dev/null || tmux has-session -t student_ablation_formal360_eval_2 2>/dev/null || tmux has-session -t student_ablation_formal360_eval_3 2>/dev/null || tmux has-session -t student_ablation_formal360_eval_4 2>/dev/null || tmux has-session -t student_ablation_formal360_eval_5 2>/dev/null || tmux has-session -t student_ablation_final360_z_response 2>/dev/null || tmux has-session -t student_ablation_final360_behavior_locomotion 2>/dev/null || tmux has-session -t student_ablation_final360_behavior_recovery 2>/dev/null || tmux has-session -t student_ablation_final360_behavior_switching 2>/dev/null; do sleep 30; done; cd /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/paired_behavior_results_locomotion.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/paired_behavior_results_recovery.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/paired_behavior_results_switching.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/z_diagnostic/evaluate_latent_response_v1.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/z_diagnostic/evaluate_latent_response_v1.csv && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/fitting/baseline270_epoch0360_tasks270.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/validation/baseline270/epoch0360/push_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/validation/baseline270/epoch0360/carry_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/validation/baseline270/epoch0360/kick_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/baseline270/epoch0360/push_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/baseline270/epoch0360/carry_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/baseline270/epoch0360/kick_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test_sensor_noise/baseline270/epoch0360/push_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test_sensor_noise/baseline270/epoch0360/carry_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test_sensor_noise/baseline270/epoch0360/kick_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/fitting/depth_aug270_epoch0360_tasks270.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/validation/depth_aug270/epoch0360/push_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/validation/depth_aug270/epoch0360/carry_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/validation/depth_aug270/epoch0360/kick_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/depth_aug270/epoch0360/push_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/depth_aug270/epoch0360/carry_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/depth_aug270/epoch0360/kick_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test_sensor_noise/depth_aug270/epoch0360/push_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test_sensor_noise/depth_aug270/epoch0360/carry_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test_sensor_noise/depth_aug270/epoch0360/kick_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/fitting/counterfactual270_epoch0360_tasks270.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/validation/counterfactual270/epoch0360/push_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/validation/counterfactual270/epoch0360/carry_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/validation/counterfactual270/epoch0360/kick_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual270/epoch0360/push_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual270/epoch0360/carry_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual270/epoch0360/kick_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test_sensor_noise/counterfactual270/epoch0360/push_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test_sensor_noise/counterfactual270/epoch0360/carry_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test_sensor_noise/counterfactual270/epoch0360/kick_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/fitting/feature270_epoch0360_tasks270.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/validation/feature270/epoch0360/push_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/validation/feature270/epoch0360/carry_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/validation/feature270/epoch0360/kick_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/feature270/epoch0360/push_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/feature270/epoch0360/carry_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/feature270/epoch0360/kick_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test_sensor_noise/feature270/epoch0360/push_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test_sensor_noise/feature270/epoch0360/carry_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test_sensor_noise/feature270/epoch0360/kick_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/fitting/fb_value270_epoch0360_tasks270.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/validation/fb_value270/epoch0360/push_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/validation/fb_value270/epoch0360/carry_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/validation/fb_value270/epoch0360/kick_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/fb_value270/epoch0360/push_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/fb_value270/epoch0360/carry_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/fb_value270/epoch0360/kick_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test_sensor_noise/fb_value270/epoch0360/push_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test_sensor_noise/fb_value270/epoch0360/carry_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test_sensor_noise/fb_value270/epoch0360/kick_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/fitting/counterfactual360_epoch0360_tasks270.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/validation/counterfactual360/epoch0360/push_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/validation/counterfactual360/epoch0360/carry_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/validation/counterfactual360/epoch0360/kick_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual360/epoch0360/push_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual360/epoch0360/carry_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual360/epoch0360/kick_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test_sensor_noise/counterfactual360/epoch0360/push_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test_sensor_noise/counterfactual360/epoch0360/carry_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test_sensor_noise/counterfactual360/epoch0360/kick_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/fitting/counterfactual_fb360_epoch0360_tasks270.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/validation/counterfactual_fb360/epoch0360/push_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/validation/counterfactual_fb360/epoch0360/carry_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/validation/counterfactual_fb360/epoch0360/kick_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual_fb360/epoch0360/push_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual_fb360/epoch0360/carry_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual_fb360/epoch0360/kick_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test_sensor_noise/counterfactual_fb360/epoch0360/push_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test_sensor_noise/counterfactual_fb360/epoch0360/carry_box/metrics.json && test -f /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test_sensor_noise/counterfactual_fb360/epoch0360/kick_box/metrics.json && env PYTHONPATH=/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/.venv/bin/python -u /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/prepare_delivery_v1.py' > /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/logs/final360_delivery.log 2>&1"
+    }
+  ],
+  "last_resource_rebalance_unix": 1796905574.8542564
+}

@@ -1,0 +1,23 @@
+{
+  "base_commit": "3f9a0470969f9480db1dd23daecbd7970c0bfe29",
+  "branch": "experiment/student-s4-ablation",
+  "source_sha256": {
+    "ibfm/humanoidverse/agents/buffers/object_state.py": "c18c0f83dabb15c48363da7f461d887fe6cdbb17dbb530c257be2282bd0d2368",
+    "ibfm/humanoidverse/agents/buffers/student_dataset.py": "eafac6c132353894d15154448e4a0adee78b790ec7c9e3b33b7e5db09761ba8e",
+    "ibfm/humanoidverse/agents/student.py": "67e3ee4c7215106e2a26f1c2bfc3b4d67dfa23f8b0107fa443610a725d14185e",
+    "ibfm/humanoidverse/agents/student_distillation.py": "24f14aa7f94329c0db7db92a8ab985c4f10fbdfa735da640755826c41dbd18cc",
+    "ibfm/humanoidverse/student_rollout.py": "315299ca6603c3f6798c43a5b7621c21586c3a30fa377f0152854b0fcc1ffa1a",
+    "ibfm/humanoidverse/train_student_bc.py": "13712f11d4675fa0b61bda008d30d13695567e08942a5d04b28b1fc22ca9035d",
+    "ibfm/humanoidverse/utils/helpers.py": "256d82449781b71ae761335ef17cc0941f0564d7fdd0445e6455af7486c5635e",
+    "ibfm/scripts/prepare_student_distillation.py": "ec93ceaff39f7a6d745f57f2b4892d66cb199ede4ccddb0bf78bb951cc82e9fb",
+    "ibfm/tasks/carry_box/run_interactive.sh": "f37853e95216fb8f3a79ee060a4c6e5551929a06113d86485f495064c0c48d5d",
+    "ibfm/tasks/common/controller_snapshot/carry_base/controller_snapshot/carry_phased_sim2sim.py": "783ccfc5ac45c964767901256db82e92bcc05437d3cb9acaf3602976842c4921",
+    "ibfm/tasks/kick_box/controller_snapshot/carry_phased_sim2sim.py": "1b0e6a0afc95b9b2bc9248bf1cb445c9508952b01b68e620e08af264907c19e8",
+    "ibfm/tasks/kick_box/run_interactive.sh": "9b6bf7f44ef5073482ecbdb4ad7546a361ba9421f0d54fe87ec8c7deda133a67",
+    "ibfm/tasks/push_box/controller_snapshot/carry_phased_sim2sim.py": "20ba82240ed303e9ed6469cdb479eb8a15d3d13f3a6d2e9032d3ff077d48167c"
+  },
+  "no_commit_or_push": true,
+  "snapshot_stage": "pre_training_after_collection_interfaces",
+  "version": "v2",
+  "reason": "Separate raw replay batch size: batch512 max error 1.06096268e-5 on behavior100062, original batch1 exact error0. Keep tolerance1e-5 and CF query batch512."
+}

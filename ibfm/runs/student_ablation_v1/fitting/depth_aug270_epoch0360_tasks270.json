@@ -1,0 +1,36 @@
+{
+  "checkpoint": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/depth_aug270_epochs360/final.pt",
+  "action_target": "raw_action",
+  "training_episode_overlap": 270,
+  "evaluation_scope": "training-set fitting evaluation",
+  "metrics": {
+    "carry_box": {
+      "mse": 1.2819275831155231e-05,
+      "rmse": 0.003580401629867134,
+      "mae": 0.0023914460805112567,
+      "episodes": 90,
+      "frames": 86413
+    },
+    "kick_box": {
+      "mse": 1.2151750594566601e-05,
+      "rmse": 0.0034859361145274308,
+      "mae": 0.002341595651601487,
+      "episodes": 90,
+      "frames": 201167
+    },
+    "push_box": {
+      "mse": 1.472533041147268e-05,
+      "rmse": 0.0038373598230388405,
+      "mae": 0.0025186211653013173,
+      "episodes": 90,
+      "frames": 96679
+    },
+    "overall": {
+      "mse": 1.2949374024045147e-05,
+      "rmse": 0.00359852386737189,
+      "mae": 0.0023973454837521086,
+      "episodes": 270,
+      "frames": 384259
+    }
+  }
+}

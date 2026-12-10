@@ -1,0 +1,24 @@
+{
+  "created_unix": 1796875538.788407,
+  "event": "shared_gpu_contention_migration",
+  "source_checkpoint": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/counterfactual_fb360_epochs200/epoch_0190.pt",
+  "source_epoch": 190,
+  "old_pid": 2801007,
+  "from_gpu": 2,
+  "to_gpu": 0,
+  "num_workers": 2,
+  "work_dir": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/counterfactual_fb360_epochs200",
+  "new_log": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/logs/train_counterfactual_fb360_gpu0_e0190_to200.log",
+  "command": "cd /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm && env PYTHONPATH=/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/.venv/bin/python -u -c 'import runpy;ns=runpy.run_path('\"'\"'/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/execute_training_v1.py'\"'\"');ns['\"'\"'run'\"'\"'](['\"'\"'/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/.venv/bin/python'\"'\"', '\"'\"'-u'\"'\"', '\"'\"'-m'\"'\"', '\"'\"'humanoidverse.train_student_bc'\"'\"', '\"'\"'--resume'\"'\"', '\"'\"'/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/counterfactual_fb360_epochs200/epoch_0190.pt'\"'\"', '\"'\"'--dataset-roots'\"'\"', '\"'\"'/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/data/ibfm_teacher_tasks_270_v1'\"'\"', '\"'\"'/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/data/ibfm_teacher_behavior_90_v1'\"'\"', '\"'\"'--work-dir'\"'\"', '\"'\"'/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/counterfactual_fb360_epochs200'\"'\"', '\"'\"'--epochs'\"'\"', '\"'\"'200'\"'\"', '\"'\"'--num-workers'\"'\"', '\"'\"'2'\"'\"', '\"'\"'--device'\"'\"', '\"'\"'cuda:0'\"'\"'],'\"'\"'train_counterfactual_fb360_gpu0_e0190_to200'\"'\"',0,6144)' > /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/logs/pipeline_train_counterfactual_fb360_gpu0_e0190_to200.log 2>&1",
+  "future_ABE_gpus": {
+    "300": 0,
+    "350": 0,
+    "360": 0
+  },
+  "future_E_gpus": {
+    "350": 1,
+    "360": 1
+  },
+  "original_other_jobs_untouched": true,
+  "reason": "New external GPU2/3 compute100%, ownABE190epoch271.78s;GPU0light/GPU1light. No math/network/optimizer changes."
+}

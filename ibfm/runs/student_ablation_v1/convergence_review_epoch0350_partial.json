@@ -1,0 +1,24 @@
+{
+  "baseline270": {
+    "checkpoint": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/baseline270_epochs350/final.pt",
+    "completed_epoch": 350,
+    "history_length": 350,
+    "previous20_mean": 8.737129729819863e-06,
+    "recent20_mean": 8.304394753801474e-06,
+    "absolute_relative_change": 0.04952827637907935,
+    "recent20_cv": 0.029747702690261522,
+    "last_train_rmse": 0.002819131680088062,
+    "plateau_pass": true
+  },
+  "depth_aug270": {
+    "checkpoint": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/depth_aug270_epochs350/final.pt",
+    "completed_epoch": 350,
+    "history_length": 350,
+    "previous20_mean": 8.898821560022671e-06,
+    "recent20_mean": 8.452990884534053e-06,
+    "absolute_relative_change": 0.05009996801053761,
+    "recent20_cv": 0.03351685220182658,
+    "last_train_rmse": 0.0028354569500121537,
+    "plateau_pass": false
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "created_unix": 1796894869.060307,
+  "workers": [
+    {
+      "task": "push_box",
+      "methods": [
+        "baseline270",
+        "depth_aug270",
+        "feature270",
+        "fb_value270",
+        "counterfactual270"
+      ],
+      "gpu": 0,
+      "render_gpu": 4,
+      "session": "student_ablation_formal360_eval_0",
+      "command": "cd /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm && env PYTHONPATH=/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/.venv/bin/python -u /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/execute_evaluation_v1.py --task push_box --gpu 0 --render-gpu 4 --methods baseline270 depth_aug270 feature270 fb_value270 counterfactual270 > /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/logs/formal360_eval_shard_0.log 2>&1"
+    },
+    {
+      "task": "carry_box",
+      "methods": [
+        "baseline270",
+        "depth_aug270",
+        "feature270",
+        "fb_value270",
+        "counterfactual270"
+      ],
+      "gpu": 0,
+      "render_gpu": 4,
+      "session": "student_ablation_formal360_eval_1",
+      "command": "cd /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm && env PYTHONPATH=/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/.venv/bin/python -u /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/execute_evaluation_v1.py --task carry_box --gpu 0 --render-gpu 4 --methods baseline270 depth_aug270 feature270 fb_value270 counterfactual270 > /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/logs/formal360_eval_shard_1.log 2>&1"
+    },
+    {
+      "task": "push_box",
+      "methods": [
+        "counterfactual360",
+        "counterfactual_fb360"
+      ],
+      "gpu": 4,
+      "render_gpu": 4,
+      "session": "student_ablation_formal360_eval_2",
+      "command": "cd /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm && env PYTHONPATH=/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/.venv/bin/python -u /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/execute_evaluation_v1.py --task push_box --gpu 4 --render-gpu 4 --methods counterfactual360 counterfactual_fb360 > /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/logs/formal360_eval_shard_2.log 2>&1"
+    },
+    {
+      "task": "carry_box",
+      "methods": [
+        "counterfactual360",
+        "counterfactual_fb360"
+      ],
+      "gpu": 4,
+      "render_gpu": 4,
+      "session": "student_ablation_formal360_eval_3",
+      "command": "cd /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm && env PYTHONPATH=/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/.venv/bin/python -u /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/execute_evaluation_v1.py --task carry_box --gpu 4 --render-gpu 4 --methods counterfactual360 counterfactual_fb360 > /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/logs/formal360_eval_shard_3.log 2>&1"
+    },
+    {
+      "task": "kick_box",
+      "methods": [
+        "baseline270",
+        "depth_aug270",
+        "feature270",
+        "fb_value270",
+        "counterfactual270"
+      ],
+      "gpu": 1,
+      "render_gpu": 4,
+      "session": "student_ablation_formal360_eval_4",
+      "command": "cd /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm && env PYTHONPATH=/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/.venv/bin/python -u /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/execute_evaluation_v1.py --task kick_box --gpu 1 --render-gpu 4 --methods baseline270 depth_aug270 feature270 fb_value270 counterfactual270 > /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/logs/formal360_eval_shard_4.log 2>&1"
+    },
+    {
+      "task": "kick_box",
+      "methods": [
+        "counterfactual360",
+        "counterfactual_fb360"
+      ],
+      "gpu": 2,
+      "render_gpu": 4,
+      "session": "student_ablation_formal360_eval_5",
+      "command": "cd /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm && env PYTHONPATH=/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/.venv/bin/python -u /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/execute_evaluation_v1.py --task kick_box --gpu 2 --render-gpu 4 --methods counterfactual360 counterfactual_fb360 > /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/logs/formal360_eval_shard_5.log 2>&1"
+    }
+  ],
+  "complete_method_task_coverage": 21
+}

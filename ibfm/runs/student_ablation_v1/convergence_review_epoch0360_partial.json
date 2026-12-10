@@ -1,0 +1,18 @@
+{
+  "baseline270": {
+    "completed_epoch": 360,
+    "history_length": 360,
+    "relative_change": 0.042967333297357,
+    "cv": 0.03180118348133516,
+    "last_train_rmse": 0.0028162754061133695,
+    "plateau_pass": true
+  },
+  "depth_aug270": {
+    "completed_epoch": 360,
+    "history_length": 360,
+    "relative_change": 0.046450873200560065,
+    "cv": 0.03155773950522022,
+    "last_train_rmse": 0.002845789107137198,
+    "plateau_pass": true
+  }
+}

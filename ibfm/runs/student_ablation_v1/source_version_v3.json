@@ -1,0 +1,8 @@
+{
+  "base_commit": "3f9a0470969f9480db1dd23daecbd7970c0bfe29",
+  "created_unix": 1796861542.8836942,
+  "change": "Allow explicit common resume learning-rate override while keeping AdamW moments; record actual LR per epoch. No model/data/loss/control changes.",
+  "changed_file": "humanoidverse/train_student_bc.py",
+  "sha256": "c74712c77e374e643cd57f4ab32bbc0dcda1ec1ce6ad95636388abc6a7bf4e17",
+  "previous_snapshot": "source_version_v2.tar.gz"
+}

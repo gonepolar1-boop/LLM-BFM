@@ -1,0 +1,14 @@
+[
+  {
+    "parent_pid": 325371,
+    "track": "gpu0",
+    "active_training_children": "618556 Rl+  /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/.venv/bin/python -m humanoidverse.train_student_bc --teacher-model-dir /data/zhuobuzhen/I-BFM-Code-student-ablation/checkpoints/ibfm-166m/model --dataset-roots /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/data/ibfm_teacher_tasks_270_v1 --work-dir /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/baseline270 --distillation-method baseline --action-target raw_action --seed 4728 --epochs 100 --batch-size 8 --sequence-length 64 --learning-rate 1e-4 --weight-decay 1e-4 --max-grad-norm 1.0 --device cuda:0",
+    "reason": "Prevent duplicate later launches; current training child continues uninterrupted"
+  },
+  {
+    "parent_pid": 325382,
+    "track": "gpu4",
+    "active_training_children": "618352 Sl+  /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/.venv/bin/python -m humanoidverse.train_student_bc --teacher-model-dir /data/zhuobuzhen/I-BFM-Code-student-ablation/checkpoints/ibfm-166m/model --dataset-roots /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/data/ibfm_teacher_tasks_270_v1 --work-dir /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/depth_aug270 --distillation-method baseline --action-target raw_action --seed 4728 --epochs 100 --batch-size 8 --sequence-length 64 --learning-rate 1e-4 --weight-decay 1e-4 --max-grad-norm 1.0 --device cuda:0 --depth-augmentation",
+    "reason": "Prevent duplicate later launches; current training child continues uninterrupted"
+  }
+]

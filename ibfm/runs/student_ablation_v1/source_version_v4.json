@@ -1,0 +1,24 @@
+{
+  "created_unix": 1796866802.8447592,
+  "parent_snapshot": "source_version_v3.tar.gz",
+  "changed_sources": {
+    "humanoidverse/train_student_bc.py": "dbf02d76dac09fa3028044a0dd6ee71b53e7707494ccf1e04a245fc17d452090",
+    "humanoidverse/agents/buffers/student_dataset.py": "f2eba11c5b40206433c60210fd8553b0e16f490d281d47c465e90caf27bb971f"
+  },
+  "changes": {
+    "data_loader": {
+      "workers": 2,
+      "prefetch_factor": 1,
+      "start_method": "spawn",
+      "order": "unchanged per-epoch seeded map-style order",
+      "persistent_workers": false
+    },
+    "frozen_teacher_target_q": "one FP32 value per original frame, cached once per process in a single CPU tensor; student-Q gradients remain live",
+    "counterfactual_action_call": "K+1 queries share the same encoded memory in one vectorized call; separate original and CF loss reductions retained",
+    "precision": "FP32 unchanged; different GEMM batch shapes may cause rounding variation, no bitwise-equivalence claim",
+    "batch_optimizer_updates": "unchanged",
+    "raw_hdf5": "unchanged",
+    "reason": "Live CPU core98-101%; GPU2 idle7of10 one-second samples; 128CPUcores/134GiB RAMavailable. User requested acceleration."
+  },
+  "protocol": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/protocol_v1.json"
+}

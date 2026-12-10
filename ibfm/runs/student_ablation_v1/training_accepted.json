@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "common_completed_epoch": 360,
+  "methods": {
+    "baseline270": {
+      "candidates": [
+        {
+          "name": "epoch0360",
+          "checkpoint": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/baseline270_epochs360/final.pt",
+          "checkpoint_sha256": "0a581cab92d0c53c308f6a4aaa84e7c132647750b12b54a430037f0ef58fc0ab",
+          "action_target": "raw_action"
+        }
+      ]
+    },
+    "depth_aug270": {
+      "candidates": [
+        {
+          "name": "epoch0360",
+          "checkpoint": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/depth_aug270_epochs360/final.pt",
+          "checkpoint_sha256": "6e5c0bc5e46cdc58bd7e762060ba23473d92bdb7c55930e84ea5e219738544a0",
+          "action_target": "raw_action"
+        }
+      ]
+    },
+    "counterfactual270": {
+      "candidates": [
+        {
+          "name": "epoch0360",
+          "checkpoint": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/counterfactual270_epochs360/final.pt",
+          "checkpoint_sha256": "0ee15573d048e4c9262fcf9e2255a4c4e12cc7d937ad5e78ee8320b166e2f02a",
+          "action_target": "raw_action"
+        }
+      ]
+    },
+    "feature270": {
+      "candidates": [
+        {
+          "name": "epoch0360",
+          "checkpoint": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/feature270_epochs360/final.pt",
+          "checkpoint_sha256": "b8ccdb53b3a402c30658a4b06052d494b6dde39908236d144592557660310f2e",
+          "action_target": "raw_action"
+        }
+      ]
+    },
+    "fb_value270": {
+      "candidates": [
+        {
+          "name": "epoch0360",
+          "checkpoint": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/fb_value270_epochs360/final.pt",
+          "checkpoint_sha256": "07b98a089f4ee1711ba0457dd55340eaccf28e81bd89cec600608dbf634ffe6a",
+          "action_target": "raw_action"
+        }
+      ]
+    },
+    "counterfactual360": {
+      "candidates": [
+        {
+          "name": "epoch0360",
+          "checkpoint": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/counterfactual360_epochs360/final.pt",
+          "checkpoint_sha256": "e46dbf26e1757b69554c279adf4d179ac98dd690b4fc629818ada1dbe86b3431",
+          "action_target": "raw_action"
+        }
+      ]
+    },
+    "counterfactual_fb360": {
+      "candidates": [
+        {
+          "name": "epoch0360",
+          "checkpoint": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/counterfactual_fb360_epochs360/final.pt",
+          "checkpoint_sha256": "153398b7198029023fc4d7d15edc5511ea8727eff891b746c11bf8f31d3cf504",
+          "action_target": "raw_action"
+        }
+      ]
+    }
+  },
+  "unseen_z_by_task": {
+    "push_box": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation_latents/push_box.npy",
+    "carry_box": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation_latents/carry_box.npy",
+    "kick_box": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation_latents/kick_box.npy"
+  },
+  "train_z_bank": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/data/student_tasks270_behavior90_cf4_v1/z_bank.h5",
+  "convergence_review": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/convergence_review_epoch0360.json",
+  "checkpoint_selection": "one predetermined common-budget final per method; no epoch search or test tuning",
+  "student_architecture_sha256": "a7398ef9f774fd8e9648a9dab7989fcadcb8145e79cdff15b9815509e8428120"
+}

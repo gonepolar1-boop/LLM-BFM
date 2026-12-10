@@ -1,0 +1,14 @@
+{
+  "created_unix": 1796867775.381566,
+  "parent_snapshot": "source_version_v4.tar.gz",
+  "changed_sources": {
+    "humanoidverse/train_student_bc.py": "9bea2faf4b8884fd7d606c3aecd42d3e835b548cf20c0d75674a90fc1b1c713b"
+  },
+  "change": {
+    "scope": "training only",
+    "stage": "once per padded episode batch, after CPU depth delay; chunks selected onGPU",
+    "extra_vram_max_estimate_gib": 0.5,
+    "mathematical_effect": "FP32 copies and indices unchanged; no architecture/loss/optimizer/RNG change"
+  },
+  "applies_to": "newly launched trainers; existing v4 main modules continue unchanged"
+}

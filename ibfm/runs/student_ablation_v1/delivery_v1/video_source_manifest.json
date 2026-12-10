@@ -1,0 +1,1103 @@
+{
+  "behavior_frames": 750,
+  "frame_alignment": {
+    "csv_row_zero_based": "2*i+1",
+    "frame0_control_step": 2,
+    "phase_field": "phase_before (pre-control)",
+    "skipped_source_initial_control_step": 1,
+    "source_frame_zero_based": "i+1",
+    "view_time_s": "0.02+i/25"
+  },
+  "layout": {
+    "columns": 4,
+    "fps": 25,
+    "header_height": 48,
+    "output": [
+      1728,
+      624
+    ],
+    "panel_label_height": 48,
+    "panel_video": [
+      432,
+      240
+    ],
+    "rows": 2
+  },
+  "outputs": {
+    "behavior_comparison": {
+      "duration_s": 90.0,
+      "fps": 25.0,
+      "frame_count": 2250,
+      "height": 624,
+      "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/delivery_v1/behavior_comparison.mp4",
+      "segments": [
+        {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/delivery_v1/behavior_locomotion.mp4",
+          "sha256": "f90e2633d2b712c03cac9d0077f636eb1e130c3821a63d76aee17623d0e7ed4c"
+        },
+        {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/delivery_v1/behavior_recovery.mp4",
+          "sha256": "70c363ac6b7fd0422a37bc9e9030c1976aad9fac2a3844ceeb7814c226292be2"
+        },
+        {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/delivery_v1/behavior_switching.mp4",
+          "sha256": "12c4663ca0320ec4ba66f9bb5e9309e1f0bd34a4dd46e870b4ef45739593f07f"
+        }
+      ],
+      "sha256": "956848d8e01199ca9a916a5a6883d2658ae549d22d3dca04bdaedac84b6a3f85",
+      "width": 1728
+    },
+    "behavior_locomotion": {
+      "duration_s": 30.0,
+      "fps": 25.0,
+      "frame_count": 750,
+      "height": 624,
+      "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/delivery_v1/behavior_locomotion.mp4",
+      "sha256": "f90e2633d2b712c03cac9d0077f636eb1e130c3821a63d76aee17623d0e7ed4c",
+      "width": 1728
+    },
+    "behavior_recovery": {
+      "duration_s": 30.0,
+      "fps": 25.0,
+      "frame_count": 750,
+      "height": 624,
+      "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/delivery_v1/behavior_recovery.mp4",
+      "sha256": "70c363ac6b7fd0422a37bc9e9030c1976aad9fac2a3844ceeb7814c226292be2",
+      "width": 1728
+    },
+    "behavior_switching": {
+      "duration_s": 30.0,
+      "fps": 25.0,
+      "frame_count": 750,
+      "height": 624,
+      "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/delivery_v1/behavior_switching.mp4",
+      "sha256": "12c4663ca0320ec4ba66f9bb5e9309e1f0bd34a4dd46e870b4ef45739593f07f",
+      "width": 1728
+    },
+    "task_carry_box": {
+      "duration_s": 60.0,
+      "fps": 25.0,
+      "frame_count": 1500,
+      "height": 624,
+      "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/delivery_v1/task_carry_box.mp4",
+      "sha256": "eb9a40764bc2a884ac5ed1070058c683c41ab5ac9bb0befe7f123c6da4c74cca",
+      "width": 1728
+    },
+    "task_comparison": {
+      "duration_s": 180.0,
+      "fps": 25.0,
+      "frame_count": 4500,
+      "height": 624,
+      "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/delivery_v1/task_comparison.mp4",
+      "segments": [
+        {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/delivery_v1/task_push_box.mp4",
+          "sha256": "76270ed23c3b219d1764858eeb2e57c67a3d78785091126dd30b81826318bc56"
+        },
+        {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/delivery_v1/task_carry_box.mp4",
+          "sha256": "eb9a40764bc2a884ac5ed1070058c683c41ab5ac9bb0befe7f123c6da4c74cca"
+        },
+        {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/delivery_v1/task_kick_box.mp4",
+          "sha256": "15331ca8fb7e8fa687069fd6482c628855c559a794fb353b4ac9411c81413d03"
+        }
+      ],
+      "sha256": "e2239f93b38a262335ed03741ec2e49177ed92839659f29817416a64431c5de6",
+      "width": 1728
+    },
+    "task_kick_box": {
+      "duration_s": 60.0,
+      "fps": 25.0,
+      "frame_count": 1500,
+      "height": 624,
+      "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/delivery_v1/task_kick_box.mp4",
+      "sha256": "15331ca8fb7e8fa687069fd6482c628855c559a794fb353b4ac9411c81413d03",
+      "width": 1728
+    },
+    "task_push_box": {
+      "duration_s": 60.0,
+      "fps": 25.0,
+      "frame_count": 1500,
+      "height": 624,
+      "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/delivery_v1/task_push_box.mp4",
+      "sha256": "76270ed23c3b219d1764858eeb2e57c67a3d78785091126dd30b81826318bc56",
+      "width": 1728
+    }
+  },
+  "sources": {
+    "behavior_locomotion": [
+      {
+        "csv": {
+          "control_steps": 1500,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/locomotion/seed_7350000/teacher/rollout.csv",
+          "sha256": "e01549f5c0c1858af15c6192870dc41a51b97d04c3b5670d7eda40c9810c317f"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/locomotion/seed_7350000/teacher/summary.evaluation.json",
+          "sha256": "b75648b4b12c6221f44c336a5afc9b2c6086ac8801da1d6381d774cbddf88e94"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 751,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/locomotion/seed_7350000/teacher/push_box.mp4",
+          "sha256": "3af8f43dac3f605f6db274ffdb55de3d529be9cc14eaf4ddbb39bfe620203feb",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 1500,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/locomotion/seed_7350000/baseline270__epoch0360/rollout.csv",
+          "sha256": "1fddf5f11b2d805c863c6681b806b8fc1381621a34e3f943855e4318681e06a7"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/locomotion/seed_7350000/baseline270__epoch0360/summary.evaluation.json",
+          "sha256": "426d6e4dff530ffa88e0be6e945f043bc92a7e48069a1d3014199d3527284b39"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 751,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/locomotion/seed_7350000/baseline270__epoch0360/push_box.mp4",
+          "sha256": "2e1c1a32e0424021cc72d151bde1039c84d9d15f83bd6220b672c96bc62ab56f",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 1500,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/locomotion/seed_7350000/depth_aug270__epoch0360/rollout.csv",
+          "sha256": "a2891500979c850fcb20586c99b490da70f77f65df06d22a8fc48e5e941f0ac8"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/locomotion/seed_7350000/depth_aug270__epoch0360/summary.evaluation.json",
+          "sha256": "a29a2dc10da2f7b3603381ff1fdaa817602273c0ed7799ee2732cfce36cf4891"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 751,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/locomotion/seed_7350000/depth_aug270__epoch0360/push_box.mp4",
+          "sha256": "272b66879630a3de5fbbac4fd20f5fd983741615ec75b165c8e81526dbdac9cd",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 1500,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/locomotion/seed_7350000/counterfactual270__epoch0360/rollout.csv",
+          "sha256": "4ae8699a27ba159f32da3eb753cb7c983598eaf04f4618f77f63a316f6a13d23"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/locomotion/seed_7350000/counterfactual270__epoch0360/summary.evaluation.json",
+          "sha256": "7599aad5d331578f37881cd782408e89c185d0d979a363c2d42f0839d12eaaf0"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 751,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/locomotion/seed_7350000/counterfactual270__epoch0360/push_box.mp4",
+          "sha256": "2bb8ef209bf6d0577470051397748678591a6094164fd6677e130665c79ef6c5",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 1500,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/locomotion/seed_7350000/feature270__epoch0360/rollout.csv",
+          "sha256": "ff178ee178ffd3516217c761372f31b0be23da968f5b0c8da4654a499c7db9e7"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/locomotion/seed_7350000/feature270__epoch0360/summary.evaluation.json",
+          "sha256": "e3f9fbe76c1edd612259f21a2faeee460b075c21e77a5d624c5bcc4e802479a2"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 751,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/locomotion/seed_7350000/feature270__epoch0360/push_box.mp4",
+          "sha256": "1945ce9dba8d64f5f1bfea55c05df2e2451e405a9c6e16fb98fe1dbd8f2072f0",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 1500,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/locomotion/seed_7350000/fb_value270__epoch0360/rollout.csv",
+          "sha256": "642e2f3e15179f29d69f6cb0ef0ff7f6ee9b8a586065f75285f589d1d19d19ab"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/locomotion/seed_7350000/fb_value270__epoch0360/summary.evaluation.json",
+          "sha256": "3fbb057629983311966663b584b2a0b05bcfc06fc95dbc8b55ee6cce77450066"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 751,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/locomotion/seed_7350000/fb_value270__epoch0360/push_box.mp4",
+          "sha256": "a66707f64a08134cf3719da246fee3ed3e1e4349ea0381cd972e1db255c7e0c8",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 1500,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/locomotion/seed_7350000/counterfactual360__epoch0360/rollout.csv",
+          "sha256": "beb4199e6a0da855567b02b6f54149aaf1b98f16d8c825fab17b7e845b4f6a5d"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/locomotion/seed_7350000/counterfactual360__epoch0360/summary.evaluation.json",
+          "sha256": "c29f56d7881ad4335e044bded1bed7bfd29d538fb184fefa12d4eb5e2b3c6c6a"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 751,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/locomotion/seed_7350000/counterfactual360__epoch0360/push_box.mp4",
+          "sha256": "674a60b0a75d161dd3f7ea4751fafbb4bac24b90cdbf50b8abec4a06348b664b",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 1500,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/locomotion/seed_7350000/counterfactual_fb360__epoch0360/rollout.csv",
+          "sha256": "54bacfea8820c3014629a89c03b5ec1052548bf3cf187fcf95015718f91d6b59"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/locomotion/seed_7350000/counterfactual_fb360__epoch0360/summary.evaluation.json",
+          "sha256": "9cb71523e86db8bb49fbbfb18e6a038ff3bdee0a24ec103d93f86522487f3998"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 751,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/locomotion/seed_7350000/counterfactual_fb360__epoch0360/push_box.mp4",
+          "sha256": "a830dd92cdf31d75ab05baad5f19904728f8520a6875a87c4ef14f84bbec4b1b",
+          "width": 864
+        }
+      }
+    ],
+    "behavior_recovery": [
+      {
+        "csv": {
+          "control_steps": 1500,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/recovery/seed_7350100/teacher/rollout.csv",
+          "sha256": "82584f25cd89288ec06559280c05bc4907212fee3f271cb58841d7df39c36cfb"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/recovery/seed_7350100/teacher/summary.evaluation.json",
+          "sha256": "f4f2c2f7edcb32a9c2f543061626c66863f79e8a73deac6cb8aea1fdede457af"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 751,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/recovery/seed_7350100/teacher/push_box.mp4",
+          "sha256": "a01fe9319b71c7bffb0d5e47d03c3cd1422af6f9921db3f8142f3d9597c4c51f",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 1500,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/recovery/seed_7350100/baseline270__epoch0360/rollout.csv",
+          "sha256": "bf0a8b96628a59f23c05e7405d7f6fcacb4a30706a7fc7877ecb9091c61e0136"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/recovery/seed_7350100/baseline270__epoch0360/summary.evaluation.json",
+          "sha256": "707485a8130a02485c1ac8b46bfeab409cebf1e06bbdea0e1681567b4b0b3c3d"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 751,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/recovery/seed_7350100/baseline270__epoch0360/push_box.mp4",
+          "sha256": "c21241485830f0cacba248f1b3061e85879cf7f034f6635db8b36244732fa5de",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 1500,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/recovery/seed_7350100/depth_aug270__epoch0360/rollout.csv",
+          "sha256": "97c8b4ae8071ce25d9f06661cb6cc608cc000bf39f59b9ac7aabd3d250becbb7"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/recovery/seed_7350100/depth_aug270__epoch0360/summary.evaluation.json",
+          "sha256": "8df5f92ae689815666359e91547f91a34755ce2f52d61f08773ded6bca13ad48"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 751,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/recovery/seed_7350100/depth_aug270__epoch0360/push_box.mp4",
+          "sha256": "d2e823eca457ebac8883f1d79fb1976db37ab7595d823ae45fda65fc15c2590e",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 1500,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/recovery/seed_7350100/counterfactual270__epoch0360/rollout.csv",
+          "sha256": "2fe21a03147095b017f6e7d3adddd4414debad98cca9cd94c0ccefff1b96878b"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/recovery/seed_7350100/counterfactual270__epoch0360/summary.evaluation.json",
+          "sha256": "345f63c897eb50ee38299c3bb69d34870d74784d2526159ff9a574eecba264e5"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 751,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/recovery/seed_7350100/counterfactual270__epoch0360/push_box.mp4",
+          "sha256": "68f4c0d01911e56dc230acbb48ec5c7c78fe5fac2249526960d5029e94d579d5",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 1500,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/recovery/seed_7350100/feature270__epoch0360/rollout.csv",
+          "sha256": "3c3f7e9ca53e6877b4142767cf461bf5e9540f9af3a593bdfa9e89db6d1cd520"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/recovery/seed_7350100/feature270__epoch0360/summary.evaluation.json",
+          "sha256": "6b79a5af312ec7e1f8b9fb9f342a01b45be2501c997c654b0193867653642b47"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 751,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/recovery/seed_7350100/feature270__epoch0360/push_box.mp4",
+          "sha256": "5177ee0ed8240748de0042ff3754e5ca7bbca3704ac11808dbab98fce6be9b27",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 1500,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/recovery/seed_7350100/fb_value270__epoch0360/rollout.csv",
+          "sha256": "673e24416e494dd3a1895a63aecad23d4700f70701a36ddd01f00e81320589ba"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/recovery/seed_7350100/fb_value270__epoch0360/summary.evaluation.json",
+          "sha256": "828921805b7bc546da6f21f9ea5e306a5bc7167a93ea46a4f4e0a952ded1b42b"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 751,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/recovery/seed_7350100/fb_value270__epoch0360/push_box.mp4",
+          "sha256": "67bdb486f11e1d7c6db24f99ec0c07c59483ae2f426d88f7cd8dd52d1d143703",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 1500,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/recovery/seed_7350100/counterfactual360__epoch0360/rollout.csv",
+          "sha256": "0d04298a0dc15eb8c219250e2df5c21c8554a6ef9d036fe69434eefa3eda1523"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/recovery/seed_7350100/counterfactual360__epoch0360/summary.evaluation.json",
+          "sha256": "2ef30bfaf0e1ab218322a2b372e20147abf32e5ed3cd86dc28b3ff2a3c6049e7"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 751,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/recovery/seed_7350100/counterfactual360__epoch0360/push_box.mp4",
+          "sha256": "cff897dfadc5070bc09352f2ea1d706844db0b89bb587c5bdce2dcbf0c2275af",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 1500,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/recovery/seed_7350100/counterfactual_fb360__epoch0360/rollout.csv",
+          "sha256": "759d4dd4cd7dfd01f88c5131f0685103609ef8303b1ccbf6f03ad78fa00ccea2"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/recovery/seed_7350100/counterfactual_fb360__epoch0360/summary.evaluation.json",
+          "sha256": "bdeb0b029b92094449cefe9ae4df63c62468917744d45c998f34d865bf57ee96"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 751,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/recovery/seed_7350100/counterfactual_fb360__epoch0360/push_box.mp4",
+          "sha256": "d29a322599e26fefee5e1ddce68cfa31c556adcdbf535dbc91e187ad18de199e",
+          "width": 864
+        }
+      }
+    ],
+    "behavior_switching": [
+      {
+        "csv": {
+          "control_steps": 1500,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/switching/seed_7350200/teacher/rollout.csv",
+          "sha256": "0cbcd5a5d72216f32ea6425bd485f9899aa62f72c383c2330c6add825e8ef63c"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/switching/seed_7350200/teacher/summary.evaluation.json",
+          "sha256": "9c01b1179b0ab451b70924242672c3e5e2ff068193f853e11e1324aa08794895"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 751,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/switching/seed_7350200/teacher/push_box.mp4",
+          "sha256": "d881a34bd1def94bc1b214161fe4522f399251f2cbdfdfbfc299599b157b0264",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 1500,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/switching/seed_7350200/baseline270__epoch0360/rollout.csv",
+          "sha256": "0a587d156cf00d7c85601fd9837c45b26fac628569e2e2c527fc406a3231d325"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/switching/seed_7350200/baseline270__epoch0360/summary.evaluation.json",
+          "sha256": "a95478a7dfda8782f777bfa75cf0d89bae3a6bfa2663feba74104774a08238ad"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 751,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/switching/seed_7350200/baseline270__epoch0360/push_box.mp4",
+          "sha256": "94498c40f2462042b396fbf6027b855d92402fb472330f928d7d8a52d248ec0b",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 1500,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/switching/seed_7350200/depth_aug270__epoch0360/rollout.csv",
+          "sha256": "0b75738debd1696a8b47420fdf5cf528882a924daf4640bac1d0224853483c19"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/switching/seed_7350200/depth_aug270__epoch0360/summary.evaluation.json",
+          "sha256": "f462f6a226f26a5fb8002109588cc84eb5c0837cdccbc2d44f6dcc1704e6c6a9"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 751,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/switching/seed_7350200/depth_aug270__epoch0360/push_box.mp4",
+          "sha256": "be0c13d1807483ebd44713cab937d82503fe815edc69579d65786e342b40e28b",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 1500,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/switching/seed_7350200/counterfactual270__epoch0360/rollout.csv",
+          "sha256": "69133dd0916fe11b29340cc7559be7d9e98ba25e8d5545636b383b22b2fcbf1f"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/switching/seed_7350200/counterfactual270__epoch0360/summary.evaluation.json",
+          "sha256": "f5f95c1163dca2516ba2c387d5922e1a1dc7edfd0bda3712d02f3237742319c5"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 751,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/switching/seed_7350200/counterfactual270__epoch0360/push_box.mp4",
+          "sha256": "2d58262be922903f57c77407e4a4c84d1397bf067fbd5e79e6edf876b05f56d6",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 1500,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/switching/seed_7350200/feature270__epoch0360/rollout.csv",
+          "sha256": "703b963b8dd847987b37e08558031a80daffe0a2de9a6ad135927ed7a51e31b2"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/switching/seed_7350200/feature270__epoch0360/summary.evaluation.json",
+          "sha256": "2f9910c5f67581f5fde19174e4d695f358949f8ba0fe82dc79dfcf8df5cd7300"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 751,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/switching/seed_7350200/feature270__epoch0360/push_box.mp4",
+          "sha256": "193e6801a34c3d555cb004f229eca40ed1cee979c6768f4e745e3c976abbff51",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 1500,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/switching/seed_7350200/fb_value270__epoch0360/rollout.csv",
+          "sha256": "9e93396349a32841392e9a0e1cce73839f5fae7d8de1537302f3670f0e5d3533"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/switching/seed_7350200/fb_value270__epoch0360/summary.evaluation.json",
+          "sha256": "016891f0fc4bbee76ee2cd120da32dabfb2d73503de86233eef25b4ee2202ead"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 751,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/switching/seed_7350200/fb_value270__epoch0360/push_box.mp4",
+          "sha256": "24c68f05bc33995e1e66c935336b4a1317eb92ed3545fea2157ba8db251c68ff",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 1500,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/switching/seed_7350200/counterfactual360__epoch0360/rollout.csv",
+          "sha256": "428745d150be56f08a2d940140d7becff693d1b22d86f488f0701eae8044b87a"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/switching/seed_7350200/counterfactual360__epoch0360/summary.evaluation.json",
+          "sha256": "f894c7ed4dcc264dbd04603b322e2b43997047bc7c2532fc5834252f03ba251a"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 751,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/switching/seed_7350200/counterfactual360__epoch0360/push_box.mp4",
+          "sha256": "15e211ff14b9695b95ba78744eb90c5335c3e61420aaa2632e46ee7ba0d4297b",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 1500,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/switching/seed_7350200/counterfactual_fb360__epoch0360/rollout.csv",
+          "sha256": "b3021eb8d84ea434692325a204b18b5342460ffda7b9cdd0eebb454882e0a951"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/switching/seed_7350200/counterfactual_fb360__epoch0360/summary.evaluation.json",
+          "sha256": "fdfadcec4db7544bcf06304a46c25b0af4cde0b80a29867c2214de167f7771f7"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 751,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/behavior_eval_b_v1/results/switching/seed_7350200/counterfactual_fb360__epoch0360/push_box.mp4",
+          "sha256": "71d61721b01d872cefa025a212f5d3b7b04b24ba82603a85f5a35c7fdf6760cc",
+          "width": 864
+        }
+      }
+    ],
+    "task_carry_box": [
+      {
+        "csv": {
+          "control_steps": 3000,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/teacher/carry_box/random_height_seed_4729100/session.csv",
+          "sha256": "ff07fd434349c658c96fe03f999bc3818c521cd3f4e989a1e91c9a2ce7ee9839"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/teacher/carry_box/random_height_seed_4729100/summary.evaluation.json",
+          "sha256": "6f6d37e89b7c5dc088996cea1972c33307976628d157879282fb20c21b35f093"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 1501,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/teacher/carry_box/random_height_seed_4729100/session.mp4",
+          "sha256": "4cba25ec23e1eece42647339630b69a9c9ea792336e5fb7213708370a9764803",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 3000,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/baseline270/epoch0360/carry_box/random_height_seed_4729100/session.csv",
+          "sha256": "e0b66f7969f028eac50f92ac68d940865e9b0dc1f609ba60c22781720ca79e92"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/baseline270/epoch0360/carry_box/random_height_seed_4729100/summary.evaluation.json",
+          "sha256": "8307da7087a0af7847aab2b4caaf2bd17817dc57afd384fc38925ebb83d6db2e"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 1501,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/baseline270/epoch0360/carry_box/random_height_seed_4729100/session.mp4",
+          "sha256": "cace577a3e9b2cb1738eecdb1fcefb858c2c58e707800bbbb3784f39025781b3",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 3000,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/depth_aug270/epoch0360/carry_box/random_height_seed_4729100/session.csv",
+          "sha256": "cd88e8b60c2ff507b26ea0ed8088c10f7d26b2785157b40919b878570c922cec"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/depth_aug270/epoch0360/carry_box/random_height_seed_4729100/summary.evaluation.json",
+          "sha256": "f9dc21298ffba3ba438a5fe5b57508db5256f946718d9842b8cf6946020d739a"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 1501,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/depth_aug270/epoch0360/carry_box/random_height_seed_4729100/session.mp4",
+          "sha256": "fe07e17f72d4a15d5205ec475be9de56e8b37baf77f876000b576072f0400f7b",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 3000,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual270/epoch0360/carry_box/random_height_seed_4729100/session.csv",
+          "sha256": "d1d345d0c082987981e2662a2b3024c54170a7219ebf2b80b79e70a58fad3430"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual270/epoch0360/carry_box/random_height_seed_4729100/summary.evaluation.json",
+          "sha256": "55d3425193a03b55e53fb97b005a5c8e139aecf95d6c81332080135edf15b89a"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 1501,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual270/epoch0360/carry_box/random_height_seed_4729100/session.mp4",
+          "sha256": "2d3c5f0df5174c1e5e297fb4014af95f735559efb3cd7bbb52bbaf90ef84f2d3",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 3000,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/feature270/epoch0360/carry_box/random_height_seed_4729100/session.csv",
+          "sha256": "40e0f4208418c3688509a346426f9d2e0755e89d420f6f2aef7ed00aa6548f15"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/feature270/epoch0360/carry_box/random_height_seed_4729100/summary.evaluation.json",
+          "sha256": "353f3fa0d8a780352be5cb1d9d6465bb3b876f444a679d4734271468f9513288"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 1501,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/feature270/epoch0360/carry_box/random_height_seed_4729100/session.mp4",
+          "sha256": "f5e64aa0b6c8a7e72baeffa2be40d8cacc2e3452eac9ed6cf43cb0f08d633a2b",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 3000,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/fb_value270/epoch0360/carry_box/random_height_seed_4729100/session.csv",
+          "sha256": "607cd0f594ab776adddd32fcda95c365f51679dd9758fd6f6cef974a9cb98dc1"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/fb_value270/epoch0360/carry_box/random_height_seed_4729100/summary.evaluation.json",
+          "sha256": "fc24698ab2edcf0dbf60181f6a663b4c69a337c45339e120f8c0e60f1491b97c"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 1501,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/fb_value270/epoch0360/carry_box/random_height_seed_4729100/session.mp4",
+          "sha256": "60f13195a1086cfc42f0d88d6fa4e633d8869fb5b32d85b942d4acd0106a625c",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 3000,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual360/epoch0360/carry_box/random_height_seed_4729100/session.csv",
+          "sha256": "3a1c19e80b7ca146e87165e588667faae1b1a6b2c42bbc8b4b7e47eeabf22f9b"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual360/epoch0360/carry_box/random_height_seed_4729100/summary.evaluation.json",
+          "sha256": "fd49e66f45071e982f5dd71f0af57b07951b0b9891917d7f30632900cdebaae7"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 1501,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual360/epoch0360/carry_box/random_height_seed_4729100/session.mp4",
+          "sha256": "5974fda68169b38b481f20644d779d28f8d93de4335c123e3434c5740121a938",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 3000,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual_fb360/epoch0360/carry_box/random_height_seed_4729100/session.csv",
+          "sha256": "55b958e550dbe394d455a8fd09dd8b6be4ed87c3e499719caf8ce6cdeb0b90ce"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual_fb360/epoch0360/carry_box/random_height_seed_4729100/summary.evaluation.json",
+          "sha256": "34565bb3dc395f60b3d1a8fe2ebfa26a55248a08e96efedcbe38ee2203add307"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 1501,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual_fb360/epoch0360/carry_box/random_height_seed_4729100/session.mp4",
+          "sha256": "59544ccf7cc32f1eeb25683b17fe589bbf569cf283dd34779043aedcc1049880",
+          "width": 864
+        }
+      }
+    ],
+    "task_kick_box": [
+      {
+        "csv": {
+          "control_steps": 3000,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/teacher/kick_box/seed_4729200/rollout.csv",
+          "sha256": "bab5a4392551d89afcba7e46b9910fee7689aba4a00607b8397d82f2f8f177d4"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/teacher/kick_box/seed_4729200/summary.evaluation.json",
+          "sha256": "e0d7f61f658dcd4bd2f60c75ca9bbf1855eb8eafcacdd3261ff81b5105c3420f"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 1501,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/teacher/kick_box/seed_4729200/kick_box.mp4",
+          "sha256": "ff7bbd0c672b998bd4f5936f9043a22c815e57743aca16ed213513009c2151b0",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 3000,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/baseline270/epoch0360/kick_box/seed_4729200/rollout.csv",
+          "sha256": "b030a84af91b7205d8c3c6534786e353a9cfbe9af8077b1af2f6c34b98bfb7b5"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/baseline270/epoch0360/kick_box/seed_4729200/summary.evaluation.json",
+          "sha256": "09805d3917c26524a80ab84af0463917a4e177338a8333e60d95f396547dbe28"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 1501,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/baseline270/epoch0360/kick_box/seed_4729200/kick_box.mp4",
+          "sha256": "af99d41585c03084b6e2ba2af23f06a846c0264036022aecb0fa137f6e83f571",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 3000,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/depth_aug270/epoch0360/kick_box/seed_4729200/rollout.csv",
+          "sha256": "44fdddd339e96c6d55b26b0c714fb6fa3bfeda02ec51b319bdffd00d86152ee8"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/depth_aug270/epoch0360/kick_box/seed_4729200/summary.evaluation.json",
+          "sha256": "93d3d494c8cbb4d2a337fa2a08f398a5d6a0ccb07e66e954a827e8f270d480cf"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 1501,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/depth_aug270/epoch0360/kick_box/seed_4729200/kick_box.mp4",
+          "sha256": "9c3a0c7893d8249ef19f896757ca836a457a90e0942db32ff2459ec381b7b82c",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 3000,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual270/epoch0360/kick_box/seed_4729200/rollout.csv",
+          "sha256": "f0839ded6829d88afa12ab08e3d49b49ae047a52520ff6139f537636018d0e70"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual270/epoch0360/kick_box/seed_4729200/summary.evaluation.json",
+          "sha256": "6c7a29b3390f9979b89d58f5d007a86373021ed0e52e38ce61ebf691c73dfff9"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 1501,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual270/epoch0360/kick_box/seed_4729200/kick_box.mp4",
+          "sha256": "3df7608db2e6f16eef8149446f3bb696df02d1fbac9277aded0a99a5f97efc58",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 3000,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/feature270/epoch0360/kick_box/seed_4729200/rollout.csv",
+          "sha256": "6ac4420c4c19b6d81ba2ed76552ea95238639e034c928f68b42f74d7c80a564a"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/feature270/epoch0360/kick_box/seed_4729200/summary.evaluation.json",
+          "sha256": "a77eb6fdd7879514b3358b1ac30227b55223358ee8eda4fcc9fbe220a3b0d1c9"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 1501,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/feature270/epoch0360/kick_box/seed_4729200/kick_box.mp4",
+          "sha256": "6a7f651eb90860335419dd73ba5e99ad2b1f2c81f25af485af77dd61ca74b1a9",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 3000,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/fb_value270/epoch0360/kick_box/seed_4729200/rollout.csv",
+          "sha256": "19c5b343e42dd6b1263f51f1cc77bbbb593bdba59d9152df48f7630ad215d052"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/fb_value270/epoch0360/kick_box/seed_4729200/summary.evaluation.json",
+          "sha256": "0f0593129573c6a032f7bc929f2372fa7f7c491ee46352e8cf10c719e1c7d44d"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 1501,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/fb_value270/epoch0360/kick_box/seed_4729200/kick_box.mp4",
+          "sha256": "8d2a9ac6fb867df6c19a7cfeaed796795c8495b48b154b8a90f7080374d9725b",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 3000,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual360/epoch0360/kick_box/seed_4729200/rollout.csv",
+          "sha256": "c2a81db3c998490f518ec92cc41ac16185824e20abf49945a5d1f0a796486934"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual360/epoch0360/kick_box/seed_4729200/summary.evaluation.json",
+          "sha256": "c05582503ca4043a6fc9fb9d6c7e76d3306c940fcd93ca90942a8babd0fd3600"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 1501,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual360/epoch0360/kick_box/seed_4729200/kick_box.mp4",
+          "sha256": "5074af92a16d473a2e67bc1d364429898e019c4f6eeb4053820229136607f938",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 3000,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual_fb360/epoch0360/kick_box/seed_4729200/rollout.csv",
+          "sha256": "59f8ae0cc4fa7861ad4ca76e7ac521580a7983fa36bf3490395c0737769cfb76"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual_fb360/epoch0360/kick_box/seed_4729200/summary.evaluation.json",
+          "sha256": "62cb86175c280db6bef90639a62223f073799286aa2334212770a2e6e1f91c32"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 1501,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual_fb360/epoch0360/kick_box/seed_4729200/kick_box.mp4",
+          "sha256": "7ce13e18489ad3076535b4154b852bc0fe57bd23e8d80c4fe68c63ff9e6be0ce",
+          "width": 864
+        }
+      }
+    ],
+    "task_push_box": [
+      {
+        "csv": {
+          "control_steps": 3000,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/teacher/push_box/seed_4729000/rollout.csv",
+          "sha256": "875c1c4e102fa0bada66125bf4ca681d56bb5fe094365b33f34db5d85eb48acc"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/teacher/push_box/seed_4729000/summary.evaluation.json",
+          "sha256": "2734275e47e4b099e784f6761a0c7aeed22eb7152c0567d41b9f0e56f2c58cf5"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 1501,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/teacher/push_box/seed_4729000/push_box.mp4",
+          "sha256": "59bbb39c018a6de4e7db518b049dcf317884eea6721d3d22d952e0d633aa7ce9",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 3000,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/baseline270/epoch0360/push_box/seed_4729000/rollout.csv",
+          "sha256": "9e4904d2a30266128e8c6325b832c791cc6c24ea087b4c1e14f4953d495680cc"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/baseline270/epoch0360/push_box/seed_4729000/summary.evaluation.json",
+          "sha256": "188c04fc3b190aced85d3ec69ad31a40e6dc57408eec459ce6e698f5fb307f04"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 1501,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/baseline270/epoch0360/push_box/seed_4729000/push_box.mp4",
+          "sha256": "22cbc729c2254d6dde3161a247d854ea703ec46491647c91de4c7b2f52407ba3",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 3000,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/depth_aug270/epoch0360/push_box/seed_4729000/rollout.csv",
+          "sha256": "f40f4f085a06f3e57e9a0ae75d70c129ff810efc1f164004f445a8eac12e31a0"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/depth_aug270/epoch0360/push_box/seed_4729000/summary.evaluation.json",
+          "sha256": "d879e5c919f924006de0de322650be69b9bda3eddf77fe46e1d38ffef6847d49"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 1501,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/depth_aug270/epoch0360/push_box/seed_4729000/push_box.mp4",
+          "sha256": "cb8bedc64c0a4d1f881abb3937de975fe2591d9ffb478ebcdea0e80f912cdfcb",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 3000,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual270/epoch0360/push_box/seed_4729000/rollout.csv",
+          "sha256": "6a5dfcfacdfdc0b42171809ce9cbb2e5fe744ef34a0bb16a1ec212b77e5acb22"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual270/epoch0360/push_box/seed_4729000/summary.evaluation.json",
+          "sha256": "fec894743fc81ff3ab31f02519bd94b3d350462587cc4f1018e90ff7f275a692"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 1501,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual270/epoch0360/push_box/seed_4729000/push_box.mp4",
+          "sha256": "e7eea633e230bafd7d4aa0e765adb01886f71db6764bf3263f7f120e65249b7e",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 3000,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/feature270/epoch0360/push_box/seed_4729000/rollout.csv",
+          "sha256": "6cb768c70e854ef39c39aa48ff420a262f3abcf46bfb28953356a426dcfe35db"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/feature270/epoch0360/push_box/seed_4729000/summary.evaluation.json",
+          "sha256": "25534ac388c528448520507d9e429f7ff422d25cd7d5b0cd4382bac7e9cefe7d"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 1501,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/feature270/epoch0360/push_box/seed_4729000/push_box.mp4",
+          "sha256": "6a8fb60575050db3be9d0581732a580c951569a55c746ee0f41f7a83fca4c1a3",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 3000,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/fb_value270/epoch0360/push_box/seed_4729000/rollout.csv",
+          "sha256": "23f2420f81d8b2b15deb5382051db8d20bf1ae37c86c6ebe8649fb12f71701d0"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/fb_value270/epoch0360/push_box/seed_4729000/summary.evaluation.json",
+          "sha256": "167bed9102009884b39c65d492f9ac917e714862a8f822a327b16b2b3388bf7d"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 1501,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/fb_value270/epoch0360/push_box/seed_4729000/push_box.mp4",
+          "sha256": "4eac436413939c5a0d9c3294018347341f46d50e85b5154591f0d265cd018ca2",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 3000,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual360/epoch0360/push_box/seed_4729000/rollout.csv",
+          "sha256": "2692ef20bda89c23bae7aec1f0f2a737f4f8fd3cb803147c60bd0239be518aab"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual360/epoch0360/push_box/seed_4729000/summary.evaluation.json",
+          "sha256": "6f91953d5bccb92993a9051ee5afa52f9c9d366c0d4046716b6e9c3c606b3aa7"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 1501,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual360/epoch0360/push_box/seed_4729000/push_box.mp4",
+          "sha256": "4667821749e0b8053e32b124e1591cfc6aae8167eb3ce8ff8df8875f13867670",
+          "width": 864
+        }
+      },
+      {
+        "csv": {
+          "control_steps": 3000,
+          "frame_alignment": "source frame i+1 uses CSV row 2*i+1/control step 2*i+2",
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual_fb360/epoch0360/push_box/seed_4729000/rollout.csv",
+          "sha256": "062852548d6e87e3305dcc0d3c9058d6635fa95665413d716035b02851a9b6ba"
+        },
+        "summary": {
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual_fb360/epoch0360/push_box/seed_4729000/summary.evaluation.json",
+          "sha256": "27b5c99b128ce0d84cbeb707b4d53bbd641c0c8ecf84bbe8654c0cd6e4882677"
+        },
+        "video": {
+          "fps": 25.0,
+          "frame_count": 1501,
+          "height": 480,
+          "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/test/counterfactual_fb360/epoch0360/push_box/seed_4729000/push_box.mp4",
+          "sha256": "91a4ae66ff617922afde803e57685e42dcbbc9f0d916ae1bf7a5ae2364b5a79b",
+          "width": 864
+        }
+      }
+    ]
+  },
+  "task_frames": 1500
+}

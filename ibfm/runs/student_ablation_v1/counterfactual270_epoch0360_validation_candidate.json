@@ -1,0 +1,9 @@
+{
+  "method": "counterfactual270",
+  "candidate": "epoch0360",
+  "md": "counterfactual270",
+  "cd": "epoch0360",
+  "checkpoint": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/counterfactual270_epochs360/final.pt",
+  "checkpoint_sha256": "0ee15573d048e4c9262fcf9e2255a4c4e12cc7d937ad5e78ee8320b166e2f02a",
+  "action_target": "raw_action"
+}

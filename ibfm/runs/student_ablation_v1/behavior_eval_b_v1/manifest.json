@@ -1,0 +1,1316 @@
+{
+  "actions_raw_action_semantics": "executed_main_policy_output",
+  "condition_formula": "7350000 + family_index*100 + index; family_index locomotion=0, recovery=1, switching=2; index=0..9",
+  "conditions": [
+    {
+      "fall_at_seconds": null,
+      "fall_side": null,
+      "family": "locomotion",
+      "family_index": 0,
+      "goal_offset_x": 2.0,
+      "goal_offset_y": 0.04510568636657131,
+      "index": 0,
+      "initial_distance": 4.2068118907407275,
+      "max_steps": 1500,
+      "scene_seed": 7350000,
+      "schedule": "schedules/locomotion/seed_7350000.json",
+      "schedule_preserves_oracle_recovery": true,
+      "schedule_sha256": "769ead2d13e24db6d2c168120c1ec8d706dbee9e192f56206230282ee3fd343e",
+      "seed": 7350000,
+      "skill_order": [
+        "approach",
+        "stand",
+        "turn_left",
+        "turn_right"
+      ]
+    },
+    {
+      "fall_at_seconds": null,
+      "fall_side": null,
+      "family": "locomotion",
+      "family_index": 0,
+      "goal_offset_x": 2.0,
+      "goal_offset_y": 0.07857449556062512,
+      "index": 1,
+      "initial_distance": 4.377668439023078,
+      "max_steps": 1500,
+      "scene_seed": 7350001,
+      "schedule": "schedules/locomotion/seed_7350001.json",
+      "schedule_preserves_oracle_recovery": true,
+      "schedule_sha256": "b9eb03063285feadf7c260f369828f8e4cb5ca9d7095969acc242c059b9bc821",
+      "seed": 7350001,
+      "skill_order": [
+        "approach",
+        "stand",
+        "turn_right",
+        "turn_left"
+      ]
+    },
+    {
+      "fall_at_seconds": null,
+      "fall_side": null,
+      "family": "locomotion",
+      "family_index": 0,
+      "goal_offset_x": 2.0,
+      "goal_offset_y": 0.13961700003640887,
+      "index": 2,
+      "initial_distance": 4.0980515743366634,
+      "max_steps": 1500,
+      "scene_seed": 7350002,
+      "schedule": "schedules/locomotion/seed_7350002.json",
+      "schedule_preserves_oracle_recovery": true,
+      "schedule_sha256": "302292e30b65707c059df8f97d2aab1fb12f2b582aeb5c5616e240b6c301514c",
+      "seed": 7350002,
+      "skill_order": [
+        "approach",
+        "turn_left",
+        "stand",
+        "turn_right"
+      ]
+    },
+    {
+      "fall_at_seconds": null,
+      "fall_side": null,
+      "family": "locomotion",
+      "family_index": 0,
+      "goal_offset_x": 2.0,
+      "goal_offset_y": -0.3127601151123156,
+      "index": 3,
+      "initial_distance": 4.166422827896839,
+      "max_steps": 1500,
+      "scene_seed": 7350003,
+      "schedule": "schedules/locomotion/seed_7350003.json",
+      "schedule_preserves_oracle_recovery": true,
+      "schedule_sha256": "8d6d7495191b380ab768bf01bf86c2f0fbb2999bf4c705be2c8f0bd72d6c3293",
+      "seed": 7350003,
+      "skill_order": [
+        "approach",
+        "turn_left",
+        "turn_right",
+        "stand"
+      ]
+    },
+    {
+      "fall_at_seconds": null,
+      "fall_side": null,
+      "family": "locomotion",
+      "family_index": 0,
+      "goal_offset_x": 2.0,
+      "goal_offset_y": -0.2042812925096097,
+      "index": 4,
+      "initial_distance": 4.271370288946564,
+      "max_steps": 1500,
+      "scene_seed": 7350004,
+      "schedule": "schedules/locomotion/seed_7350004.json",
+      "schedule_preserves_oracle_recovery": true,
+      "schedule_sha256": "bba72d1d27e16abeeacf0acd3c8812114a7728d7ff66cb797c8d4112ce491eec",
+      "seed": 7350004,
+      "skill_order": [
+        "approach",
+        "turn_right",
+        "stand",
+        "turn_left"
+      ]
+    },
+    {
+      "fall_at_seconds": null,
+      "fall_side": null,
+      "family": "locomotion",
+      "family_index": 0,
+      "goal_offset_x": 2.0,
+      "goal_offset_y": 0.3144515885603637,
+      "index": 5,
+      "initial_distance": 4.392044186763169,
+      "max_steps": 1500,
+      "scene_seed": 7350005,
+      "schedule": "schedules/locomotion/seed_7350005.json",
+      "schedule_preserves_oracle_recovery": true,
+      "schedule_sha256": "9df9ca030dfb02c883d279d7e490ea05b9fdc237af1180b528d00672f5bbd548",
+      "seed": 7350005,
+      "skill_order": [
+        "approach",
+        "turn_right",
+        "turn_left",
+        "stand"
+      ]
+    },
+    {
+      "fall_at_seconds": null,
+      "fall_side": null,
+      "family": "locomotion",
+      "family_index": 0,
+      "goal_offset_x": 2.0,
+      "goal_offset_y": 0.4744443025631381,
+      "index": 6,
+      "initial_distance": 4.426730657017794,
+      "max_steps": 1500,
+      "scene_seed": 7350006,
+      "schedule": "schedules/locomotion/seed_7350006.json",
+      "schedule_preserves_oracle_recovery": true,
+      "schedule_sha256": "8a91f45f0b04a7331834cb0d315e68eac75e2e2be817b028d4108c35a631d6c1",
+      "seed": 7350006,
+      "skill_order": [
+        "approach",
+        "stand",
+        "turn_left",
+        "turn_right"
+      ]
+    },
+    {
+      "fall_at_seconds": null,
+      "fall_side": null,
+      "family": "locomotion",
+      "family_index": 0,
+      "goal_offset_x": 2.0,
+      "goal_offset_y": 0.20633733939279586,
+      "index": 7,
+      "initial_distance": 4.457156787287477,
+      "max_steps": 1500,
+      "scene_seed": 7350007,
+      "schedule": "schedules/locomotion/seed_7350007.json",
+      "schedule_preserves_oracle_recovery": true,
+      "schedule_sha256": "4bfdef888b508fd67129ad55d4cc64eeb6d3cb7203cb66d72199240b16e86ed4",
+      "seed": 7350007,
+      "skill_order": [
+        "approach",
+        "stand",
+        "turn_right",
+        "turn_left"
+      ]
+    },
+    {
+      "fall_at_seconds": null,
+      "fall_side": null,
+      "family": "locomotion",
+      "family_index": 0,
+      "goal_offset_x": 2.0,
+      "goal_offset_y": -0.44477855584511905,
+      "index": 8,
+      "initial_distance": 4.047312750713455,
+      "max_steps": 1500,
+      "scene_seed": 7350008,
+      "schedule": "schedules/locomotion/seed_7350008.json",
+      "schedule_preserves_oracle_recovery": true,
+      "schedule_sha256": "dc8ab856b35cb518ab969b4d3f994bd78e5d52806fcefd641412b9a10df93fc8",
+      "seed": 7350008,
+      "skill_order": [
+        "approach",
+        "turn_left",
+        "stand",
+        "turn_right"
+      ]
+    },
+    {
+      "fall_at_seconds": null,
+      "fall_side": null,
+      "family": "locomotion",
+      "family_index": 0,
+      "goal_offset_x": 2.0,
+      "goal_offset_y": 0.17846638565590744,
+      "index": 9,
+      "initial_distance": 4.302994809219597,
+      "max_steps": 1500,
+      "scene_seed": 7350009,
+      "schedule": "schedules/locomotion/seed_7350009.json",
+      "schedule_preserves_oracle_recovery": true,
+      "schedule_sha256": "d2f1950ed0bffcaea936b10ba552679b323a5df0027273288df75dadb406e012",
+      "seed": 7350009,
+      "skill_order": [
+        "approach",
+        "turn_left",
+        "turn_right",
+        "stand"
+      ]
+    },
+    {
+      "fall_at_seconds": 2.4,
+      "fall_side": "left",
+      "family": "recovery",
+      "family_index": 1,
+      "goal_offset_x": 2.0,
+      "goal_offset_y": 0.13751927284415244,
+      "index": 0,
+      "initial_distance": 4.460046345194124,
+      "max_steps": 1500,
+      "scene_seed": 7350100,
+      "schedule": "schedules/recovery/seed_7350100.json",
+      "schedule_preserves_oracle_recovery": true,
+      "schedule_sha256": "a03ec3362bca9302f985c2fd63eded298925983bf0b6bbe2b3096b32dc8db19b",
+      "seed": 7350100,
+      "skill_order": [
+        "stand",
+        "get_up_reward",
+        "stand",
+        "turn_left",
+        "turn_right",
+        "push_stop",
+        "push_transport",
+        "approach",
+        "push_contact"
+      ]
+    },
+    {
+      "fall_at_seconds": 2.6,
+      "fall_side": "right",
+      "family": "recovery",
+      "family_index": 1,
+      "goal_offset_x": 2.0,
+      "goal_offset_y": -0.07655169319056221,
+      "index": 1,
+      "initial_distance": 4.274824658660733,
+      "max_steps": 1500,
+      "scene_seed": 7350101,
+      "schedule": "schedules/recovery/seed_7350101.json",
+      "schedule_preserves_oracle_recovery": true,
+      "schedule_sha256": "d7ad93bc4972d2cf0e5ad6a2a2cd7306b43778a443ddc62602ffe1039fdeff6a",
+      "seed": 7350101,
+      "skill_order": [
+        "stand",
+        "get_up_reward",
+        "stand",
+        "approach",
+        "turn_right",
+        "push_stop",
+        "push_transport",
+        "push_contact",
+        "turn_left"
+      ]
+    },
+    {
+      "fall_at_seconds": 2.8,
+      "fall_side": "left",
+      "family": "recovery",
+      "family_index": 1,
+      "goal_offset_x": 2.0,
+      "goal_offset_y": -0.2314006217363055,
+      "index": 2,
+      "initial_distance": 4.121951383209346,
+      "max_steps": 1500,
+      "scene_seed": 7350102,
+      "schedule": "schedules/recovery/seed_7350102.json",
+      "schedule_preserves_oracle_recovery": true,
+      "schedule_sha256": "1eccb01273203a2fd62f384b3bef505d3cae1ab2c21cdb4e7972aaf23cef8bdb",
+      "seed": 7350102,
+      "skill_order": [
+        "stand",
+        "get_up_reward",
+        "stand",
+        "push_stop",
+        "turn_left",
+        "approach",
+        "turn_right",
+        "push_transport",
+        "push_contact"
+      ]
+    },
+    {
+      "fall_at_seconds": 3.0,
+      "fall_side": "right",
+      "family": "recovery",
+      "family_index": 1,
+      "goal_offset_x": 2.0,
+      "goal_offset_y": 0.2050576886571961,
+      "index": 3,
+      "initial_distance": 4.39957542135207,
+      "max_steps": 1500,
+      "scene_seed": 7350103,
+      "schedule": "schedules/recovery/seed_7350103.json",
+      "schedule_preserves_oracle_recovery": true,
+      "schedule_sha256": "435ee4d80fb42f61e61e7df66060a4a7cb9ee6ca11c1b5d6253b57c0b68d05ce",
+      "seed": 7350103,
+      "skill_order": [
+        "stand",
+        "get_up_reward",
+        "stand",
+        "approach",
+        "turn_right",
+        "turn_left",
+        "push_contact",
+        "push_stop",
+        "push_transport"
+      ]
+    },
+    {
+      "fall_at_seconds": 3.2,
+      "fall_side": "left",
+      "family": "recovery",
+      "family_index": 1,
+      "goal_offset_x": 2.0,
+      "goal_offset_y": 0.1829031601093266,
+      "index": 4,
+      "initial_distance": 4.314760047106807,
+      "max_steps": 1500,
+      "scene_seed": 7350104,
+      "schedule": "schedules/recovery/seed_7350104.json",
+      "schedule_preserves_oracle_recovery": true,
+      "schedule_sha256": "1d5d7826a7facd436d10781694e9239b7cc3e5d818b25bfe402b335f67225e1f",
+      "seed": 7350104,
+      "skill_order": [
+        "stand",
+        "get_up_reward",
+        "stand",
+        "push_transport",
+        "push_stop",
+        "push_contact",
+        "turn_left",
+        "approach",
+        "turn_right"
+      ]
+    },
+    {
+      "fall_at_seconds": 2.4,
+      "fall_side": "right",
+      "family": "recovery",
+      "family_index": 1,
+      "goal_offset_x": 2.0,
+      "goal_offset_y": -0.30220614202405305,
+      "index": 5,
+      "initial_distance": 4.115021146627336,
+      "max_steps": 1500,
+      "scene_seed": 7350105,
+      "schedule": "schedules/recovery/seed_7350105.json",
+      "schedule_preserves_oracle_recovery": true,
+      "schedule_sha256": "482c6068d78b72bb7d57b4a4735277d86bea74067b469ea3d51f00dafd58bdb7",
+      "seed": 7350105,
+      "skill_order": [
+        "stand",
+        "get_up_reward",
+        "stand",
+        "turn_right",
+        "push_transport",
+        "push_stop",
+        "push_contact",
+        "turn_left",
+        "approach"
+      ]
+    },
+    {
+      "fall_at_seconds": 2.6,
+      "fall_side": "left",
+      "family": "recovery",
+      "family_index": 1,
+      "goal_offset_x": 2.0,
+      "goal_offset_y": -0.3455234896169499,
+      "index": 6,
+      "initial_distance": 4.163125551643868,
+      "max_steps": 1500,
+      "scene_seed": 7350106,
+      "schedule": "schedules/recovery/seed_7350106.json",
+      "schedule_preserves_oracle_recovery": true,
+      "schedule_sha256": "10b69665660b6b9197764b97339ee9aa77868fd1fe07ed6dce2f6ffe71d02ba6",
+      "seed": 7350106,
+      "skill_order": [
+        "stand",
+        "get_up_reward",
+        "stand",
+        "push_transport",
+        "approach",
+        "push_contact",
+        "turn_left",
+        "turn_right",
+        "push_stop"
+      ]
+    },
+    {
+      "fall_at_seconds": 2.8,
+      "fall_side": "right",
+      "family": "recovery",
+      "family_index": 1,
+      "goal_offset_x": 2.0,
+      "goal_offset_y": -0.45923919634444943,
+      "index": 7,
+      "initial_distance": 4.354448444678819,
+      "max_steps": 1500,
+      "scene_seed": 7350107,
+      "schedule": "schedules/recovery/seed_7350107.json",
+      "schedule_preserves_oracle_recovery": true,
+      "schedule_sha256": "4211597c169a4ea5e1e050ef83be18ffed06f6bf770a82ddf10b67547e731602",
+      "seed": 7350107,
+      "skill_order": [
+        "stand",
+        "get_up_reward",
+        "stand",
+        "push_stop",
+        "turn_right",
+        "turn_left",
+        "approach",
+        "push_contact",
+        "push_transport"
+      ]
+    },
+    {
+      "fall_at_seconds": 3.0,
+      "fall_side": "left",
+      "family": "recovery",
+      "family_index": 1,
+      "goal_offset_x": 2.0,
+      "goal_offset_y": -0.2267326994036175,
+      "index": 8,
+      "initial_distance": 4.4849205100122855,
+      "max_steps": 1500,
+      "scene_seed": 7350108,
+      "schedule": "schedules/recovery/seed_7350108.json",
+      "schedule_preserves_oracle_recovery": true,
+      "schedule_sha256": "3e70db9f88f327111e3a174ca14f50d94d1485fbc2f22a53111b17b17f8c6bc3",
+      "seed": 7350108,
+      "skill_order": [
+        "stand",
+        "get_up_reward",
+        "stand",
+        "push_transport",
+        "turn_right",
+        "turn_left",
+        "push_stop",
+        "push_contact",
+        "approach"
+      ]
+    },
+    {
+      "fall_at_seconds": 3.2,
+      "fall_side": "right",
+      "family": "recovery",
+      "family_index": 1,
+      "goal_offset_x": 2.0,
+      "goal_offset_y": -0.2164690175753875,
+      "index": 9,
+      "initial_distance": 4.167356070592842,
+      "max_steps": 1500,
+      "scene_seed": 7350109,
+      "schedule": "schedules/recovery/seed_7350109.json",
+      "schedule_preserves_oracle_recovery": true,
+      "schedule_sha256": "6e8518de2c9f7b4872db9e91b8ebed044e45664b1911f3edf9676582ab6fff97",
+      "seed": 7350109,
+      "skill_order": [
+        "stand",
+        "get_up_reward",
+        "stand",
+        "push_stop",
+        "push_contact",
+        "turn_right",
+        "approach",
+        "push_transport",
+        "turn_left"
+      ]
+    },
+    {
+      "fall_at_seconds": null,
+      "fall_side": null,
+      "family": "switching",
+      "family_index": 2,
+      "goal_offset_x": 2.0,
+      "goal_offset_y": -0.026751394580489363,
+      "index": 0,
+      "initial_distance": 4.209120658566656,
+      "max_steps": 1500,
+      "scene_seed": 7350200,
+      "schedule": "schedules/switching/seed_7350200.json",
+      "schedule_preserves_oracle_recovery": true,
+      "schedule_sha256": "eecaa53314d5b42e5e2fa768e1cabd6c32b80ecda95bceb5c8b619751e6b0da8",
+      "seed": 7350200,
+      "skill_order": [
+        "approach",
+        "push_transport",
+        "push_contact",
+        "stand",
+        "turn_left",
+        "turn_right",
+        "push_stop",
+        "get_up_reward"
+      ]
+    },
+    {
+      "fall_at_seconds": null,
+      "fall_side": null,
+      "family": "switching",
+      "family_index": 2,
+      "goal_offset_x": 2.0,
+      "goal_offset_y": 0.30297325461805424,
+      "index": 1,
+      "initial_distance": 4.48330059894327,
+      "max_steps": 1500,
+      "scene_seed": 7350201,
+      "schedule": "schedules/switching/seed_7350201.json",
+      "schedule_preserves_oracle_recovery": true,
+      "schedule_sha256": "94ade33b00caee705ca655043bc02448161b77e19f77331db2bbef7da9d3ba95",
+      "seed": 7350201,
+      "skill_order": [
+        "approach",
+        "turn_left",
+        "get_up_reward",
+        "stand",
+        "push_transport",
+        "push_contact",
+        "turn_right",
+        "push_stop"
+      ]
+    },
+    {
+      "fall_at_seconds": null,
+      "fall_side": null,
+      "family": "switching",
+      "family_index": 2,
+      "goal_offset_x": 2.0,
+      "goal_offset_y": -0.30074589621538683,
+      "index": 2,
+      "initial_distance": 4.2034691688899635,
+      "max_steps": 1500,
+      "scene_seed": 7350202,
+      "schedule": "schedules/switching/seed_7350202.json",
+      "schedule_preserves_oracle_recovery": true,
+      "schedule_sha256": "51bfa9a94cf7d58039d807a0e1ee19a165989ebc1ccf317ee1d255f8edb873d3",
+      "seed": 7350202,
+      "skill_order": [
+        "approach",
+        "push_stop",
+        "turn_right",
+        "push_transport",
+        "turn_left",
+        "stand",
+        "push_contact",
+        "get_up_reward"
+      ]
+    },
+    {
+      "fall_at_seconds": null,
+      "fall_side": null,
+      "family": "switching",
+      "family_index": 2,
+      "goal_offset_x": 2.0,
+      "goal_offset_y": 0.1441556959644803,
+      "index": 3,
+      "initial_distance": 4.406971738696647,
+      "max_steps": 1500,
+      "scene_seed": 7350203,
+      "schedule": "schedules/switching/seed_7350203.json",
+      "schedule_preserves_oracle_recovery": true,
+      "schedule_sha256": "be48f6d0ae569733da5e83307ae49854642e3bb31045116bce5efccc313d189a",
+      "seed": 7350203,
+      "skill_order": [
+        "approach",
+        "turn_right",
+        "push_stop",
+        "push_contact",
+        "get_up_reward",
+        "push_transport",
+        "stand",
+        "turn_left"
+      ]
+    },
+    {
+      "fall_at_seconds": null,
+      "fall_side": null,
+      "family": "switching",
+      "family_index": 2,
+      "goal_offset_x": 2.0,
+      "goal_offset_y": -0.22377803989550593,
+      "index": 4,
+      "initial_distance": 4.382372085155331,
+      "max_steps": 1500,
+      "scene_seed": 7350204,
+      "schedule": "schedules/switching/seed_7350204.json",
+      "schedule_preserves_oracle_recovery": true,
+      "schedule_sha256": "98c3d679844d139ffa22aad447cfb731858a40e8c8d7f2ed0cd263e6d86b6c12",
+      "seed": 7350204,
+      "skill_order": [
+        "approach",
+        "push_contact",
+        "stand",
+        "turn_right",
+        "turn_left",
+        "get_up_reward",
+        "push_transport",
+        "push_stop"
+      ]
+    },
+    {
+      "fall_at_seconds": null,
+      "fall_side": null,
+      "family": "switching",
+      "family_index": 2,
+      "goal_offset_x": 2.0,
+      "goal_offset_y": -0.19326197608824724,
+      "index": 5,
+      "initial_distance": 4.021563786275584,
+      "max_steps": 1500,
+      "scene_seed": 7350205,
+      "schedule": "schedules/switching/seed_7350205.json",
+      "schedule_preserves_oracle_recovery": true,
+      "schedule_sha256": "2956d2b17ba10bbaed18eac5c76c26679b99b81f6ed5c2f259a95c58017c4659",
+      "seed": 7350205,
+      "skill_order": [
+        "approach",
+        "stand",
+        "push_transport",
+        "push_contact",
+        "push_stop",
+        "turn_right",
+        "turn_left",
+        "get_up_reward"
+      ]
+    },
+    {
+      "fall_at_seconds": null,
+      "fall_side": null,
+      "family": "switching",
+      "family_index": 2,
+      "goal_offset_x": 2.0,
+      "goal_offset_y": 0.04980406159378814,
+      "index": 6,
+      "initial_distance": 4.1282390131447855,
+      "max_steps": 1500,
+      "scene_seed": 7350206,
+      "schedule": "schedules/switching/seed_7350206.json",
+      "schedule_preserves_oracle_recovery": true,
+      "schedule_sha256": "6fb881fbfb06b67155878c8b862a2257130c9ec53139d6a792f6cce6fc5a22f1",
+      "seed": 7350206,
+      "skill_order": [
+        "approach",
+        "get_up_reward",
+        "turn_right",
+        "push_contact",
+        "push_transport",
+        "stand",
+        "push_stop",
+        "turn_left"
+      ]
+    },
+    {
+      "fall_at_seconds": null,
+      "fall_side": null,
+      "family": "switching",
+      "family_index": 2,
+      "goal_offset_x": 2.0,
+      "goal_offset_y": 0.16617400618743317,
+      "index": 7,
+      "initial_distance": 4.401018347397742,
+      "max_steps": 1500,
+      "scene_seed": 7350207,
+      "schedule": "schedules/switching/seed_7350207.json",
+      "schedule_preserves_oracle_recovery": true,
+      "schedule_sha256": "a859aeb0434db1a192ec9ae36076dbb97c2a0ff7651bc4e5726e6e7f4ed2bd52",
+      "seed": 7350207,
+      "skill_order": [
+        "approach",
+        "push_contact",
+        "turn_right",
+        "stand",
+        "push_stop",
+        "turn_left",
+        "push_transport",
+        "get_up_reward"
+      ]
+    },
+    {
+      "fall_at_seconds": null,
+      "fall_side": null,
+      "family": "switching",
+      "family_index": 2,
+      "goal_offset_x": 2.0,
+      "goal_offset_y": 0.425951005754599,
+      "index": 8,
+      "initial_distance": 4.10977004841485,
+      "max_steps": 1500,
+      "scene_seed": 7350208,
+      "schedule": "schedules/switching/seed_7350208.json",
+      "schedule_preserves_oracle_recovery": true,
+      "schedule_sha256": "b823c166520f14589abe0563a436254de382529775d0a7b8443618e2f270302e",
+      "seed": 7350208,
+      "skill_order": [
+        "approach",
+        "push_stop",
+        "get_up_reward",
+        "stand",
+        "push_contact",
+        "turn_right",
+        "push_transport",
+        "turn_left"
+      ]
+    },
+    {
+      "fall_at_seconds": null,
+      "fall_side": null,
+      "family": "switching",
+      "family_index": 2,
+      "goal_offset_x": 2.0,
+      "goal_offset_y": 0.20175817057151302,
+      "index": 9,
+      "initial_distance": 4.071690406986884,
+      "max_steps": 1500,
+      "scene_seed": 7350209,
+      "schedule": "schedules/switching/seed_7350209.json",
+      "schedule_preserves_oracle_recovery": true,
+      "schedule_sha256": "74479feb6450bd292b15d4345c5e8812e3955c996a3de3481a7810520b147297",
+      "seed": 7350209,
+      "skill_order": [
+        "approach",
+        "stand",
+        "push_contact",
+        "get_up_reward",
+        "push_stop",
+        "turn_right",
+        "turn_left",
+        "push_transport"
+      ]
+    }
+  ],
+  "conditions_fixed_before_model_selection": true,
+  "counterfactual_bank_inclusion": false,
+  "data_role": "evaluation",
+  "episode": {
+    "control_dt_s": 0.02,
+    "max_steps": 1500,
+    "post_success_steps": 3001,
+    "record_h5_actual_z": true
+  },
+  "evaluation_only": true,
+  "evaluation_switching_orders": [
+    [
+      "approach",
+      "push_transport",
+      "push_contact",
+      "stand",
+      "turn_left",
+      "turn_right",
+      "push_stop",
+      "get_up_reward"
+    ],
+    [
+      "approach",
+      "turn_left",
+      "get_up_reward",
+      "stand",
+      "push_transport",
+      "push_contact",
+      "turn_right",
+      "push_stop"
+    ],
+    [
+      "approach",
+      "push_stop",
+      "turn_right",
+      "push_transport",
+      "turn_left",
+      "stand",
+      "push_contact",
+      "get_up_reward"
+    ],
+    [
+      "approach",
+      "turn_right",
+      "push_stop",
+      "push_contact",
+      "get_up_reward",
+      "push_transport",
+      "stand",
+      "turn_left"
+    ],
+    [
+      "approach",
+      "push_contact",
+      "stand",
+      "turn_right",
+      "turn_left",
+      "get_up_reward",
+      "push_transport",
+      "push_stop"
+    ],
+    [
+      "approach",
+      "stand",
+      "push_transport",
+      "push_contact",
+      "push_stop",
+      "turn_right",
+      "turn_left",
+      "get_up_reward"
+    ],
+    [
+      "approach",
+      "get_up_reward",
+      "turn_right",
+      "push_contact",
+      "push_transport",
+      "stand",
+      "push_stop",
+      "turn_left"
+    ],
+    [
+      "approach",
+      "push_contact",
+      "turn_right",
+      "stand",
+      "push_stop",
+      "turn_left",
+      "push_transport",
+      "get_up_reward"
+    ],
+    [
+      "approach",
+      "push_stop",
+      "get_up_reward",
+      "stand",
+      "push_contact",
+      "turn_right",
+      "push_transport",
+      "turn_left"
+    ],
+    [
+      "approach",
+      "stand",
+      "push_contact",
+      "get_up_reward",
+      "push_stop",
+      "turn_right",
+      "turn_left",
+      "push_transport"
+    ]
+  ],
+  "evaluation_switching_orders_unseen": true,
+  "h5_root": "runs/student_ablation_v1/behavior_eval_b_v1/h5",
+  "metrics": "CSV final-50-frame upright fraction (root_height_m>0.6 and pelvis_up_z>0.85), robot/box displacement, per-segment heading and planar/object speed, and recovery after scheduled F to first continuous 50-frame upright window. Task success is not a primary metric and does not filter conditions.",
+  "paired_policy_contract": "Teacher plus each selected_by_method checkpoint uses the same scene seed, exact distance/goal and schedule; initial-state SHA and goal must match the Teacher summary.",
+  "purpose": "B controlled-skill closed-loop behavior evaluation",
+  "representative_videos": "For index 0 of each family, save each of Teacher plus seven selected methods as 24 composite videos: third-person, D435 RGB, D435 depth. No video for the other 27 conditions.",
+  "schedule_source_skills": {
+    "approach": {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/skills/approach.npy",
+      "sha256": "35d6c0fe00d876c6a8d85f4c9a42b2378c279c76697b1ced5a4865b0ffd04fc1"
+    },
+    "get_up_reward": {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/skills/get_up_reward.npy",
+      "sha256": "098f0097dc041519c67d5babbfe26441f7ad7e1dd1073c2fd0423b2d77889578"
+    },
+    "push_contact": {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/skills/push_contact.npy",
+      "sha256": "26d2674aa164c0f2668eb6e257c2807d6656c3e57c4300dce3d857cdfb80cbf5"
+    },
+    "push_stop": {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/skills/push_stop.npy",
+      "sha256": "8eccc544f8caee250b48fd80b13b5c4f35a4f1d723ade6c5f8f19ecb2b87fcaf"
+    },
+    "push_transport": {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/skills/push_transport.npy",
+      "sha256": "7514fb63455b73138fab2afb8e9d5525eaa0a60399157408887fde9362346080"
+    },
+    "stand": {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/skills/stand.npy",
+      "sha256": "8eccc544f8caee250b48fd80b13b5c4f35a4f1d723ade6c5f8f19ecb2b87fcaf"
+    },
+    "turn_left": {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/skills/turn_left.npy",
+      "sha256": "88338bb10e2f8c0765fb7057f5e5bad869e28a97b225301d5febaa8aa9724244"
+    },
+    "turn_right": {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/skills/turn_right.npy",
+      "sha256": "a340681a68d18c095c1d19c5862f36dd6835d595e0e6135c9ca8781d6fc31b05"
+    }
+  },
+  "schema_version": 1,
+  "shared_push_scene": {
+    "goal_offset_x_m": 2.0,
+    "goal_offset_y_m": [
+      -0.5,
+      0.5
+    ],
+    "initial_distance_m": [
+      4.0,
+      4.5
+    ],
+    "same_seed_parameters_for_all_policies": true
+  },
+  "training_inclusion": false,
+  "training_switching_profiles": [
+    {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/schedules/switching/seed_6170060.json",
+      "sequence": [
+        "approach",
+        "stand",
+        "push_transport",
+        "get_up_reward",
+        "push_stop",
+        "turn_right",
+        "turn_left",
+        "push_contact"
+      ]
+    },
+    {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/schedules/switching/seed_6170061.json",
+      "sequence": [
+        "approach",
+        "turn_right",
+        "get_up_reward",
+        "stand",
+        "turn_left",
+        "push_transport",
+        "push_contact",
+        "push_stop"
+      ]
+    },
+    {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/schedules/switching/seed_6170062.json",
+      "sequence": [
+        "approach",
+        "push_stop",
+        "turn_right",
+        "stand",
+        "push_transport",
+        "get_up_reward",
+        "turn_left",
+        "push_contact"
+      ]
+    },
+    {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/schedules/switching/seed_6170063.json",
+      "sequence": [
+        "approach",
+        "push_contact",
+        "push_stop",
+        "stand",
+        "get_up_reward",
+        "turn_left",
+        "turn_right",
+        "push_transport"
+      ]
+    },
+    {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/schedules/switching/seed_6170064.json",
+      "sequence": [
+        "approach",
+        "push_transport",
+        "push_stop",
+        "stand",
+        "turn_right",
+        "push_contact",
+        "get_up_reward",
+        "turn_left"
+      ]
+    },
+    {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/schedules/switching/seed_6170065.json",
+      "sequence": [
+        "approach",
+        "push_contact",
+        "turn_left",
+        "get_up_reward",
+        "turn_right",
+        "push_stop",
+        "push_transport",
+        "stand"
+      ]
+    },
+    {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/schedules/switching/seed_6170066.json",
+      "sequence": [
+        "approach",
+        "get_up_reward",
+        "turn_left",
+        "push_contact",
+        "push_transport",
+        "turn_right",
+        "push_stop",
+        "stand"
+      ]
+    },
+    {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/schedules/switching/seed_6170067.json",
+      "sequence": [
+        "approach",
+        "push_contact",
+        "turn_left",
+        "push_stop",
+        "get_up_reward",
+        "stand",
+        "turn_right",
+        "push_transport"
+      ]
+    },
+    {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/schedules/switching/seed_6170068.json",
+      "sequence": [
+        "approach",
+        "push_stop",
+        "push_contact",
+        "push_transport",
+        "turn_left",
+        "get_up_reward",
+        "turn_right",
+        "stand"
+      ]
+    },
+    {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/schedules/switching/seed_6170069.json",
+      "sequence": [
+        "approach",
+        "push_contact",
+        "turn_right",
+        "push_stop",
+        "get_up_reward",
+        "stand",
+        "push_transport",
+        "turn_left"
+      ]
+    },
+    {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/schedules/switching/seed_6170070.json",
+      "sequence": [
+        "approach",
+        "turn_left",
+        "push_stop",
+        "turn_right",
+        "push_contact",
+        "push_transport",
+        "get_up_reward",
+        "stand"
+      ]
+    },
+    {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/schedules/switching/seed_6170071.json",
+      "sequence": [
+        "approach",
+        "get_up_reward",
+        "push_stop",
+        "stand",
+        "turn_left",
+        "turn_right",
+        "push_transport",
+        "push_contact"
+      ]
+    },
+    {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/schedules/switching/seed_6170072.json",
+      "sequence": [
+        "approach",
+        "turn_left",
+        "push_transport",
+        "turn_right",
+        "get_up_reward",
+        "push_contact",
+        "stand",
+        "push_stop"
+      ]
+    },
+    {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/schedules/switching/seed_6170073.json",
+      "sequence": [
+        "approach",
+        "get_up_reward",
+        "push_contact",
+        "push_transport",
+        "push_stop",
+        "turn_right",
+        "turn_left",
+        "stand"
+      ]
+    },
+    {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/schedules/switching/seed_6170074.json",
+      "sequence": [
+        "approach",
+        "turn_left",
+        "get_up_reward",
+        "turn_right",
+        "push_stop",
+        "push_contact",
+        "stand",
+        "push_transport"
+      ]
+    },
+    {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/schedules/switching/seed_6170075.json",
+      "sequence": [
+        "approach",
+        "push_stop",
+        "push_contact",
+        "stand",
+        "turn_left",
+        "push_transport",
+        "turn_right",
+        "get_up_reward"
+      ]
+    },
+    {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/schedules/switching/seed_6170076.json",
+      "sequence": [
+        "approach",
+        "push_transport",
+        "get_up_reward",
+        "turn_right",
+        "push_stop",
+        "turn_left",
+        "push_contact",
+        "stand"
+      ]
+    },
+    {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/schedules/switching/seed_6170077.json",
+      "sequence": [
+        "approach",
+        "turn_right",
+        "push_transport",
+        "push_stop",
+        "get_up_reward",
+        "turn_left",
+        "push_contact",
+        "stand"
+      ]
+    },
+    {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/schedules/switching/seed_6170078.json",
+      "sequence": [
+        "approach",
+        "stand",
+        "turn_right",
+        "push_contact",
+        "push_transport",
+        "turn_left",
+        "push_stop",
+        "get_up_reward"
+      ]
+    },
+    {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/schedules/switching/seed_6170079.json",
+      "sequence": [
+        "approach",
+        "get_up_reward",
+        "stand",
+        "push_contact",
+        "turn_right",
+        "push_transport",
+        "turn_left",
+        "push_stop"
+      ]
+    },
+    {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/schedules/switching/seed_6170080.json",
+      "sequence": [
+        "approach",
+        "push_transport",
+        "stand",
+        "turn_right",
+        "push_stop",
+        "turn_left",
+        "push_contact",
+        "get_up_reward"
+      ]
+    },
+    {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/schedules/switching/seed_6170081.json",
+      "sequence": [
+        "approach",
+        "push_stop",
+        "stand",
+        "turn_right",
+        "push_contact",
+        "get_up_reward",
+        "turn_left",
+        "push_transport"
+      ]
+    },
+    {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/schedules/switching/seed_6170082.json",
+      "sequence": [
+        "approach",
+        "get_up_reward",
+        "stand",
+        "turn_left",
+        "push_stop",
+        "push_contact",
+        "turn_right",
+        "push_transport"
+      ]
+    },
+    {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/schedules/switching/seed_6170083.json",
+      "sequence": [
+        "approach",
+        "push_transport",
+        "turn_left",
+        "push_contact",
+        "turn_right",
+        "stand",
+        "get_up_reward",
+        "push_stop"
+      ]
+    },
+    {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/schedules/switching/seed_6170084.json",
+      "sequence": [
+        "approach",
+        "stand",
+        "push_transport",
+        "turn_left",
+        "get_up_reward",
+        "push_contact",
+        "push_stop",
+        "turn_right"
+      ]
+    },
+    {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/schedules/switching/seed_6170085.json",
+      "sequence": [
+        "approach",
+        "push_contact",
+        "stand",
+        "push_stop",
+        "push_transport",
+        "turn_right",
+        "get_up_reward",
+        "turn_left"
+      ]
+    },
+    {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/schedules/switching/seed_6170086.json",
+      "sequence": [
+        "approach",
+        "push_contact",
+        "push_transport",
+        "turn_left",
+        "stand",
+        "get_up_reward",
+        "turn_right",
+        "push_stop"
+      ]
+    },
+    {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/schedules/switching/seed_6170087.json",
+      "sequence": [
+        "approach",
+        "push_transport",
+        "push_contact",
+        "turn_left",
+        "get_up_reward",
+        "push_stop",
+        "stand",
+        "turn_right"
+      ]
+    },
+    {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/schedules/switching/seed_6170088.json",
+      "sequence": [
+        "approach",
+        "get_up_reward",
+        "push_transport",
+        "push_contact",
+        "push_stop",
+        "turn_left",
+        "stand",
+        "turn_right"
+      ]
+    },
+    {
+      "path": "data/ibfm_teacher_behavior_90_v1/push_box/schedules/switching/seed_6170089.json",
+      "sequence": [
+        "approach",
+        "stand",
+        "push_transport",
+        "get_up_reward",
+        "push_contact",
+        "turn_left",
+        "turn_right",
+        "push_stop"
+      ]
+    }
+  ],
+  "training_switching_unique_order_count": 30,
+  "upstream_scope": "Known Push Teacher skill latents under an explicit schedule; preserve_recovery keeps the original Teacher Oracle getup active. This does not claim full upstream BFM capability coverage."
+}

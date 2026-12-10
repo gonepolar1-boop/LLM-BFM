@@ -1,0 +1,9 @@
+{
+  "method": "depth_aug270",
+  "candidate": "epoch0360",
+  "md": "depth_aug270",
+  "cd": "epoch0360",
+  "checkpoint": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/depth_aug270_epochs360/final.pt",
+  "checkpoint_sha256": "6e5c0bc5e46cdc58bd7e762060ba23473d92bdb7c55930e84ea5e219738544a0",
+  "action_target": "raw_action"
+}

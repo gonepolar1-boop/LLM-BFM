@@ -1,0 +1,9 @@
+{
+  "method": "baseline270",
+  "candidate": "epoch0100",
+  "md": "baseline270",
+  "cd": "epoch0100",
+  "checkpoint": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/inference/baseline270_epoch0100.pt",
+  "checkpoint_sha256": "73db020e7d596e06b0b8f53f725e0c67e857790c81de5a31832d2ae2d0c52bde",
+  "action_target": "raw_action"
+}

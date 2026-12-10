@@ -1,0 +1,36 @@
+{
+  "checkpoint": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/counterfactual_fb360_epochs360/final.pt",
+  "action_target": "raw_action",
+  "training_episode_overlap": 270,
+  "evaluation_scope": "training-set fitting evaluation",
+  "metrics": {
+    "carry_box": {
+      "mse": 0.00011083550617386612,
+      "rmse": 0.0105278443270152,
+      "mae": 0.006802355286708528,
+      "episodes": 90,
+      "frames": 86413
+    },
+    "kick_box": {
+      "mse": 4.4970397430596386e-05,
+      "rmse": 0.006705997124260969,
+      "mae": 0.004492893294231401,
+      "episodes": 90,
+      "frames": 201167
+    },
+    "push_box": {
+      "mse": 3.933100342415524e-05,
+      "rmse": 0.006271443488077943,
+      "mae": 0.004235473113852514,
+      "episodes": 90,
+      "frames": 96679
+    },
+    "overall": {
+      "mse": 5.836342314680197e-05,
+      "rmse": 0.007639595744985592,
+      "mae": 0.00494748359279845,
+      "episodes": 270,
+      "frames": 384259
+    }
+  }
+}

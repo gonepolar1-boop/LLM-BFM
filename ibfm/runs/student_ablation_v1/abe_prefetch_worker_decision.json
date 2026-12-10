@@ -1,0 +1,16 @@
+{
+  "created_unix": 1796870128.2411983,
+  "measurement": "actual formal-training epochs; not isolated test/smoke",
+  "workers2_epoch_seconds": [
+    107.01,
+    101.63,
+    106.55
+  ],
+  "workers4_epoch_seconds": [
+    109.94,
+    109.06,
+    105.8
+  ],
+  "interpretation": "No observed additional throughput benefit in3epochs; no statistical speedup/slowdown claim",
+  "action": "Keep current4worker200trainer uninterrupted; future300 uses2 to avoid unnecessary CPU load; no more pipeline tuning"
+}

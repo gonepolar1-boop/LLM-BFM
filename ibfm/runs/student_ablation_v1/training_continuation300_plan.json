@@ -1,0 +1,52 @@
+{
+  "target_epoch": 300,
+  "source_epoch": 200,
+  "learning_rate": 3e-05,
+  "sources": {
+    "baseline270": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/baseline270_epochs200/final.pt",
+    "depth_aug270": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/depth_aug270_epochs200/final.pt",
+    "counterfactual270": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/counterfactual270_epochs200/final.pt",
+    "feature270": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/feature270_epochs200/final.pt",
+    "fb_value270": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/fb_value270_epochs200/final.pt",
+    "counterfactual360": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/counterfactual360_epochs200/final.pt",
+    "counterfactual_fb360": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/counterfactual_fb360_epochs200/final.pt"
+  },
+  "destinations": {
+    "baseline270": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/baseline270_epochs300/final.pt",
+    "depth_aug270": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/depth_aug270_epochs300/final.pt",
+    "counterfactual270": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/counterfactual270_epochs300/final.pt",
+    "feature270": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/feature270_epochs300/final.pt",
+    "fb_value270": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/fb_value270_epochs300/final.pt",
+    "counterfactual360": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/counterfactual360_epochs300/final.pt",
+    "counterfactual_fb360": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/counterfactual_fb360_epochs300/final.pt"
+  },
+  "gpus": {
+    "baseline270": 0,
+    "depth_aug270": 4,
+    "feature270": 5,
+    "counterfactual270": 5,
+    "fb_value270": 3,
+    "counterfactual360": 1,
+    "counterfactual_fb360": 0
+  },
+  "reason": "D200 adjacent20 total loss mean relative change7.411% and CV13.107% fail predeclared5%/10% criteria; all methods share one lower-LR convergence phase before Student tests. No hyperparameter search, architecture/data/loss unchanged; original100/200 checkpoints retained.",
+  "producer_sessions": {
+    "baseline270": "student_ablation_baseline270_epochs200",
+    "depth_aug270": "student_ablation_depth_aug270_epochs200",
+    "counterfactual270": "student_ablation_counterfactual270_epochs200",
+    "feature270": "student_ablation_feature270_epochs200",
+    "fb_value270": "student_ablation_fb_value270_epochs200",
+    "counterfactual360": "student_ablation_counterfactual360_epochs200",
+    "counterfactual_fb360": "student_ablation_counterfactual_fb360_epochs200"
+  },
+  "num_workers": 2,
+  "runtime_num_workers": {
+    "baseline270": 2,
+    "depth_aug270": 2,
+    "counterfactual270": 2,
+    "feature270": 2,
+    "fb_value270": 2,
+    "counterfactual360": 2,
+    "counterfactual_fb360": 2
+  }
+}

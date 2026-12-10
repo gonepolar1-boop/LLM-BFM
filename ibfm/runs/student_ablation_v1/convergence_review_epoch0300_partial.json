@@ -1,0 +1,15 @@
+{
+  "baseline270": {
+    "checkpoint": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/baseline270_epochs300/final.pt",
+    "epoch": 300,
+    "history_entries": 300,
+    "previous20_mean": 9.881277424886812e-06,
+    "recent20_mean": 9.359788195705743e-06,
+    "absolute_relative_change": 0.05277548709113819,
+    "recent20_cv": 0.025725884679696453,
+    "last_train_rmse": 0.003015926982741869,
+    "last_lr": 3e-05,
+    "last_num_workers": 2,
+    "plateau_pass": false
+  }
+}

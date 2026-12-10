@@ -1,0 +1,30 @@
+{
+  "event": "Resume same ABE360 after completed epoch30 on newly free GPU2",
+  "time": 1796847210.6208017,
+  "old_gpu": 4,
+  "new_gpu": 2,
+  "stopped_only_own_training_pid": 1469906,
+  "source_checkpoint": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/counterfactual_fb360/epoch_0030.pt",
+  "source_checkpoint_sha256": "0156de718f2f69464263231a4ee00b9e6783a6cf61f559e9148a72181ffc8125",
+  "completed_epochs_preserved": 30,
+  "target_epoch": 100,
+  "new_work_dir": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/counterfactual_fb360_resume_gpu2_e0030",
+  "configuration_changed": false,
+  "command": [
+    "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/.venv/bin/python",
+    "-u",
+    "-m",
+    "humanoidverse.train_student_bc",
+    "--resume",
+    "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/counterfactual_fb360/epoch_0030.pt",
+    "--dataset-roots",
+    "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/data/ibfm_teacher_tasks_270_v1",
+    "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/data/ibfm_teacher_behavior_90_v1",
+    "--work-dir",
+    "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/counterfactual_fb360_resume_gpu2_e0030",
+    "--epochs",
+    "100",
+    "--device",
+    "cuda:0"
+  ]
+}

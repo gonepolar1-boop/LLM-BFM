@@ -1,0 +1,1297 @@
+{
+  "configuration": {
+    "chunk_size": 128,
+    "device": "cuda:0",
+    "frame_stride": 50,
+    "teacher_delta_epsilon": 1e-06,
+    "teacher_raw_label_tolerance": 1e-05,
+    "training_reference_mixed_in": false
+  },
+  "csv_path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/z_diagnostic/evaluate_latent_response_v1.csv",
+  "csv_rows": 1260,
+  "diagnostic": "fixed_state_fixed_history_z_action_response",
+  "goal_latents": {
+    "carry_box": {
+      "dtype": "float32",
+      "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation_latents/carry_box.npy",
+      "sha256": "d1d2c4cb5b27a6effc0bedffb3a28c057ada88f2c0a0d3cf971259cbe6a03890",
+      "shape": [
+        256
+      ]
+    },
+    "kick_box": {
+      "dtype": "float32",
+      "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation_latents/kick_box.npy",
+      "sha256": "a84496ce7dcc04f9ee4752b8845a79cfd03cf87b9b0efca265342b233b408fb6",
+      "shape": [
+        256
+      ]
+    },
+    "push_box": {
+      "dtype": "float32",
+      "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation_latents/push_box.npy",
+      "sha256": "4925dd99ebbf3a30f89859392801932af6b91a1686e7d0343e7c0f7adda92aa6",
+      "shape": [
+        256
+      ]
+    }
+  },
+  "interpretation": "Both z values use the same recorded Teacher observation and Student history memory. This is a fixed-state diagnostic, not a physical counterfactual rollout, closed-loop evaluation, or generalization claim.",
+  "methods": {
+    "baseline270": {
+      "checkpoint_path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/baseline270_epochs360/final.pt",
+      "checkpoint_sha256": "0a581cab92d0c53c308f6a4aaa84e7c132647750b12b54a430037f0ef58fc0ab",
+      "completed_epoch": 360,
+      "loss_method": "baseline",
+      "overall": {
+        "delta_action_mse": {
+          "count": 180,
+          "mean": 0.006619476391157756,
+          "median": 0.005097070476040244,
+          "std": 0.006193517887810306
+        },
+        "delta_cosine": {
+          "count": 180,
+          "mean": 0.41115429208924376,
+          "median": 0.3855017125606537,
+          "std": 0.3060017370343615
+        },
+        "original_action_mse": {
+          "count": 180,
+          "mean": 0.0003238476911522841,
+          "median": 6.414775270968676e-06,
+          "std": 0.003980111082003002
+        },
+        "sampled_frames": 180,
+        "student_delta_l2": {
+          "count": 180,
+          "mean": 0.293061369491948,
+          "median": 0.3131754398345947,
+          "std": 0.1271990701391246
+        },
+        "teacher_delta_l2": {
+          "count": 180,
+          "mean": 0.4474381423658795,
+          "median": 0.42854586243629456,
+          "std": 0.2360282617282986
+        },
+        "teacher_delta_near_zero_excluded": 0,
+        "teacher_raw_label_max_abs": 0.0,
+        "unseen_goal_action_mse": {
+          "count": 180,
+          "mean": 0.006210350224864669,
+          "median": 0.005124340765178204,
+          "std": 0.003432096663818539
+        }
+      },
+      "tasks": {
+        "carry_box": {
+          "delta_action_mse": {
+            "count": 60,
+            "mean": 0.005640706612030044,
+            "median": 0.004893785808235407,
+            "std": 0.00916637804755763
+          },
+          "delta_cosine": {
+            "count": 60,
+            "mean": 0.2792594513545434,
+            "median": 0.22347388416528702,
+            "std": 0.15979966398006515
+          },
+          "original_action_mse": {
+            "count": 60,
+            "mean": 0.0009292865878630133,
+            "median": 1.4289565569924889e-05,
+            "std": 0.006853257924507215
+          },
+          "sampled_frames": 60,
+          "student_delta_l2": {
+            "count": 60,
+            "mean": 0.3219447027891874,
+            "median": 0.3360309451818466,
+            "std": 0.09220719607450746
+          },
+          "teacher_delta_l2": {
+            "count": 60,
+            "mean": 0.2594522662460804,
+            "median": 0.19073877483606339,
+            "std": 0.19092693495839705
+          },
+          "teacher_delta_near_zero_excluded": 0,
+          "teacher_raw_label_max_abs": 0.0,
+          "unseen_goal_action_mse": {
+            "count": 60,
+            "mean": 0.004552310509219145,
+            "median": 0.004900721134617925,
+            "std": 0.0015736441561429977
+          }
+        },
+        "kick_box": {
+          "delta_action_mse": {
+            "count": 60,
+            "mean": 0.006157328085585808,
+            "median": 0.005968615645542741,
+            "std": 0.003570757477230402
+          },
+          "delta_cosine": {
+            "count": 60,
+            "mean": 0.32501085232943294,
+            "median": 0.42319637537002563,
+            "std": 0.24633693586267683
+          },
+          "original_action_mse": {
+            "count": 60,
+            "mean": 2.3785343256577107e-05,
+            "median": 4.908261416858295e-06,
+            "std": 7.517186419371723e-05
+          },
+          "sampled_frames": 60,
+          "student_delta_l2": {
+            "count": 60,
+            "mean": 0.17583086689313251,
+            "median": 0.19765359908342361,
+            "std": 0.09545013086756143
+          },
+          "teacher_delta_l2": {
+            "count": 60,
+            "mean": 0.43096642444531125,
+            "median": 0.432267427444458,
+            "std": 0.16106259935980788
+          },
+          "teacher_delta_near_zero_excluded": 0,
+          "teacher_raw_label_max_abs": 0.0,
+          "unseen_goal_action_mse": {
+            "count": 60,
+            "mean": 0.006141113197857825,
+            "median": 0.0059597487561404705,
+            "std": 0.0035683059841362928
+          }
+        },
+        "push_box": {
+          "delta_action_mse": {
+            "count": 60,
+            "mean": 0.008060394475857416,
+            "median": 0.006635238882154226,
+            "std": 0.0038805128197500097
+          },
+          "delta_cosine": {
+            "count": 60,
+            "mean": 0.6291925725837548,
+            "median": 0.7092302739620209,
+            "std": 0.34976526076598574
+          },
+          "original_action_mse": {
+            "count": 60,
+            "mean": 1.847114233726188e-05,
+            "median": 2.2101979766375734e-06,
+            "std": 3.477325726532256e-05
+          },
+          "sampled_frames": 60,
+          "student_delta_l2": {
+            "count": 60,
+            "mean": 0.3814085387935241,
+            "median": 0.38562460243701935,
+            "std": 0.09243081648825184
+          },
+          "teacher_delta_l2": {
+            "count": 60,
+            "mean": 0.6518957364062469,
+            "median": 0.704921692609787,
+            "std": 0.16529020154183935
+          },
+          "teacher_delta_near_zero_excluded": 0,
+          "teacher_raw_label_max_abs": 0.0,
+          "unseen_goal_action_mse": {
+            "count": 60,
+            "mean": 0.007937626967517038,
+            "median": 0.0059850397519767284,
+            "std": 0.0037935899346822847
+          }
+        }
+      }
+    },
+    "counterfactual270": {
+      "checkpoint_path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/counterfactual270_epochs360/final.pt",
+      "checkpoint_sha256": "0ee15573d048e4c9262fcf9e2255a4c4e12cc7d937ad5e78ee8320b166e2f02a",
+      "completed_epoch": 360,
+      "loss_method": "counterfactual",
+      "overall": {
+        "delta_action_mse": {
+          "count": 180,
+          "mean": 0.006831040532172968,
+          "median": 0.004543184535577893,
+          "std": 0.0060804883285761535
+        },
+        "delta_cosine": {
+          "count": 180,
+          "mean": 0.43714957045805125,
+          "median": 0.3836492449045181,
+          "std": 0.30449886619047783
+        },
+        "original_action_mse": {
+          "count": 180,
+          "mean": 0.0002600044703740423,
+          "median": 1.7536073755763937e-05,
+          "std": 0.0028528164545207823
+        },
+        "sampled_frames": 180,
+        "student_delta_l2": {
+          "count": 180,
+          "mean": 0.24913793003393545,
+          "median": 0.22555561363697052,
+          "std": 0.12642474591016317
+        },
+        "teacher_delta_l2": {
+          "count": 180,
+          "mean": 0.4474381423658795,
+          "median": 0.42854586243629456,
+          "std": 0.2360282617282986
+        },
+        "teacher_delta_near_zero_excluded": 0,
+        "teacher_raw_label_max_abs": 0.0,
+        "unseen_goal_action_mse": {
+          "count": 180,
+          "mean": 0.0065687109321718,
+          "median": 0.004560498520731926,
+          "std": 0.00496144154786039
+        }
+      },
+      "tasks": {
+        "carry_box": {
+          "delta_action_mse": {
+            "count": 60,
+            "mean": 0.003732170550695931,
+            "median": 0.0021358672529459,
+            "std": 0.006963956506626052
+          },
+          "delta_cosine": {
+            "count": 60,
+            "mean": 0.30337567810590066,
+            "median": 0.26915688812732697,
+            "std": 0.19520511371394034
+          },
+          "original_action_mse": {
+            "count": 60,
+            "mean": 0.0007172039040824529,
+            "median": 4.42330892838072e-05,
+            "std": 0.004907832913255244
+          },
+          "sampled_frames": 60,
+          "student_delta_l2": {
+            "count": 60,
+            "mean": 0.26469528501232464,
+            "median": 0.22326084226369858,
+            "std": 0.1254803489248566
+          },
+          "teacher_delta_l2": {
+            "count": 60,
+            "mean": 0.2594522662460804,
+            "median": 0.19073877483606339,
+            "std": 0.19092693495839705
+          },
+          "teacher_delta_near_zero_excluded": 0,
+          "teacher_raw_label_max_abs": 0.0,
+          "unseen_goal_action_mse": {
+            "count": 60,
+            "mean": 0.002887438489900281,
+            "median": 0.0020057980436831713,
+            "std": 0.0022343077698624408
+          }
+        },
+        "kick_box": {
+          "delta_action_mse": {
+            "count": 60,
+            "mean": 0.005916200207623964,
+            "median": 0.004011916229501367,
+            "std": 0.004509211475481425
+          },
+          "delta_cosine": {
+            "count": 60,
+            "mean": 0.4228009113421043,
+            "median": 0.37532971799373627,
+            "std": 0.2469164059755954
+          },
+          "original_action_mse": {
+            "count": 60,
+            "mean": 4.48164058070688e-05,
+            "median": 1.726172376947943e-05,
+            "std": 0.00011652909939293844
+          },
+          "sampled_frames": 60,
+          "student_delta_l2": {
+            "count": 60,
+            "mean": 0.17791890141864616,
+            "median": 0.13327988982200623,
+            "std": 0.10879623251012512
+          },
+          "teacher_delta_l2": {
+            "count": 60,
+            "mean": 0.43096642444531125,
+            "median": 0.432267427444458,
+            "std": 0.16106259935980788
+          },
+          "teacher_delta_near_zero_excluded": 0,
+          "teacher_raw_label_max_abs": 0.0,
+          "unseen_goal_action_mse": {
+            "count": 60,
+            "mean": 0.005973227397771552,
+            "median": 0.004050929914228618,
+            "std": 0.0045608404025341
+          }
+        },
+        "push_box": {
+          "delta_action_mse": {
+            "count": 60,
+            "mean": 0.010844750838199009,
+            "median": 0.01210470451042056,
+            "std": 0.003941768408067588
+          },
+          "delta_cosine": {
+            "count": 60,
+            "mean": 0.5852721219261487,
+            "median": 0.7373032569885254,
+            "std": 0.37288644655845626
+          },
+          "original_action_mse": {
+            "count": 60,
+            "mean": 1.7993101232605112e-05,
+            "median": 4.8466874886798905e-06,
+            "std": 3.708781481441634e-05
+          },
+          "sampled_frames": 60,
+          "student_delta_l2": {
+            "count": 60,
+            "mean": 0.3047996036708355,
+            "median": 0.25245849043130875,
+            "std": 0.10934032978621024
+          },
+          "teacher_delta_l2": {
+            "count": 60,
+            "mean": 0.6518957364062469,
+            "median": 0.704921692609787,
+            "std": 0.16529020154183935
+          },
+          "teacher_delta_near_zero_excluded": 0,
+          "teacher_raw_label_max_abs": 0.0,
+          "unseen_goal_action_mse": {
+            "count": 60,
+            "mean": 0.010845466908843566,
+            "median": 0.012148302048444748,
+            "std": 0.003982122699350641
+          }
+        }
+      }
+    },
+    "counterfactual360": {
+      "checkpoint_path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/counterfactual360_epochs360/final.pt",
+      "checkpoint_sha256": "e46dbf26e1757b69554c279adf4d179ac98dd690b4fc629818ada1dbe86b3431",
+      "completed_epoch": 360,
+      "loss_method": "counterfactual",
+      "overall": {
+        "delta_action_mse": {
+          "count": 180,
+          "mean": 0.0067797286914558046,
+          "median": 0.00468434882350266,
+          "std": 0.006038287410094448
+        },
+        "delta_cosine": {
+          "count": 180,
+          "mean": 0.4955768915824592,
+          "median": 0.46473315358161926,
+          "std": 0.311682773226917
+        },
+        "original_action_mse": {
+          "count": 180,
+          "mean": 0.00036340569826557434,
+          "median": 1.4594188087357907e-05,
+          "std": 0.004247608390807502
+        },
+        "sampled_frames": 180,
+        "student_delta_l2": {
+          "count": 180,
+          "mean": 0.28686892464756963,
+          "median": 0.29925645887851715,
+          "std": 0.11868420865780525
+        },
+        "teacher_delta_l2": {
+          "count": 180,
+          "mean": 0.4474381423658795,
+          "median": 0.42854586243629456,
+          "std": 0.2360282617282986
+        },
+        "teacher_delta_near_zero_excluded": 0,
+        "teacher_raw_label_max_abs": 0.0,
+        "unseen_goal_action_mse": {
+          "count": 180,
+          "mean": 0.006484298174554069,
+          "median": 0.004951059818267822,
+          "std": 0.004378313026977406
+        }
+      },
+      "tasks": {
+        "carry_box": {
+          "delta_action_mse": {
+            "count": 60,
+            "mean": 0.004860358638688922,
+            "median": 0.003823045874014497,
+            "std": 0.00757756593960068
+          },
+          "delta_cosine": {
+            "count": 60,
+            "mean": 0.3729780621826649,
+            "median": 0.3681170791387558,
+            "std": 0.1997583271826843
+          },
+          "original_action_mse": {
+            "count": 60,
+            "mean": 0.0010252904736413862,
+            "median": 4.811928920389619e-05,
+            "std": 0.0073111385131902455
+          },
+          "sampled_frames": 60,
+          "student_delta_l2": {
+            "count": 60,
+            "mean": 0.3531782584885756,
+            "median": 0.3362652063369751,
+            "std": 0.08190365495405695
+          },
+          "teacher_delta_l2": {
+            "count": 60,
+            "mean": 0.2594522662460804,
+            "median": 0.19073877483606339,
+            "std": 0.19092693495839705
+          },
+          "teacher_delta_near_zero_excluded": 0,
+          "teacher_raw_label_max_abs": 0.0,
+          "unseen_goal_action_mse": {
+            "count": 60,
+            "mean": 0.0040656913324104,
+            "median": 0.003794806427322328,
+            "std": 0.0017085728430723099
+          }
+        },
+        "kick_box": {
+          "delta_action_mse": {
+            "count": 60,
+            "mean": 0.0052778699590514105,
+            "median": 0.003598524141125381,
+            "std": 0.003806043392108653
+          },
+          "delta_cosine": {
+            "count": 60,
+            "mean": 0.5077397028605143,
+            "median": 0.4676426500082016,
+            "std": 0.2273316813951726
+          },
+          "original_action_mse": {
+            "count": 60,
+            "mean": 4.409438723769199e-05,
+            "median": 1.2606873951881425e-05,
+            "std": 0.0001172035364731466
+          },
+          "sampled_frames": 60,
+          "student_delta_l2": {
+            "count": 60,
+            "mean": 0.1762496640284856,
+            "median": 0.14546073973178864,
+            "std": 0.08667212239117202
+          },
+          "teacher_delta_l2": {
+            "count": 60,
+            "mean": 0.43096642444531125,
+            "median": 0.432267427444458,
+            "std": 0.16106259935980788
+          },
+          "teacher_delta_near_zero_excluded": 0,
+          "teacher_raw_label_max_abs": 0.0,
+          "unseen_goal_action_mse": {
+            "count": 60,
+            "mean": 0.005314891979408761,
+            "median": 0.003508868860080838,
+            "std": 0.0038178477982198544
+          }
+        },
+        "push_box": {
+          "delta_action_mse": {
+            "count": 60,
+            "mean": 0.010200957476627082,
+            "median": 0.01004735054448247,
+            "std": 0.00445341500615683
+          },
+          "delta_cosine": {
+            "count": 60,
+            "mean": 0.6060129097041984,
+            "median": 0.729824423789978,
+            "std": 0.4153081382389637
+          },
+          "original_action_mse": {
+            "count": 60,
+            "mean": 2.0832233917644772e-05,
+            "median": 5.311371296556899e-06,
+            "std": 5.1384328928142286e-05
+          },
+          "sampled_frames": 60,
+          "student_delta_l2": {
+            "count": 60,
+            "mean": 0.33117885142564774,
+            "median": 0.318961963057518,
+            "std": 0.09716295834388419
+          },
+          "teacher_delta_l2": {
+            "count": 60,
+            "mean": 0.6518957364062469,
+            "median": 0.704921692609787,
+            "std": 0.16529020154183935
+          },
+          "teacher_delta_near_zero_excluded": 0,
+          "teacher_raw_label_max_abs": 0.0,
+          "unseen_goal_action_mse": {
+            "count": 60,
+            "mean": 0.010072311211843044,
+            "median": 0.009856381453573704,
+            "std": 0.0044634834439347655
+          }
+        }
+      }
+    },
+    "counterfactual_fb360": {
+      "checkpoint_path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/counterfactual_fb360_epochs360/final.pt",
+      "checkpoint_sha256": "153398b7198029023fc4d7d15edc5511ea8727eff891b746c11bf8f31d3cf504",
+      "completed_epoch": 360,
+      "loss_method": "counterfactual_fb_value",
+      "overall": {
+        "delta_action_mse": {
+          "count": 180,
+          "mean": 0.005852809966826397,
+          "median": 0.004069839604198933,
+          "std": 0.0056120831116614695
+        },
+        "delta_cosine": {
+          "count": 180,
+          "mean": 0.4074345206013984,
+          "median": 0.4445982277393341,
+          "std": 0.38397901390155403
+        },
+        "original_action_mse": {
+          "count": 180,
+          "mean": 0.0003560694041071757,
+          "median": 3.408561315154657e-05,
+          "std": 0.003972290743340785
+        },
+        "sampled_frames": 180,
+        "student_delta_l2": {
+          "count": 180,
+          "mean": 0.24881506346993976,
+          "median": 0.18857014179229736,
+          "std": 0.13122519596606097
+        },
+        "teacher_delta_l2": {
+          "count": 180,
+          "mean": 0.4474381423658795,
+          "median": 0.42854586243629456,
+          "std": 0.2360282617282986
+        },
+        "teacher_delta_near_zero_excluded": 0,
+        "teacher_raw_label_max_abs": 0.0,
+        "unseen_goal_action_mse": {
+          "count": 180,
+          "mean": 0.005514658800610858,
+          "median": 0.003934350912459195,
+          "std": 0.004177162172814305
+        }
+      },
+      "tasks": {
+        "carry_box": {
+          "delta_action_mse": {
+            "count": 60,
+            "mean": 0.0032432213561454167,
+            "median": 0.0019504431984387338,
+            "std": 0.0068352351846631175
+          },
+          "delta_cosine": {
+            "count": 60,
+            "mean": 0.19657134898006917,
+            "median": 0.13247109204530716,
+            "std": 0.26414128837434125
+          },
+          "original_action_mse": {
+            "count": 60,
+            "mean": 0.0009850684433179897,
+            "median": 6.0634323745034635e-05,
+            "std": 0.006836468678279211
+          },
+          "sampled_frames": 60,
+          "student_delta_l2": {
+            "count": 60,
+            "mean": 0.2093112625181675,
+            "median": 0.15887684375047684,
+            "std": 0.125713287054986
+          },
+          "teacher_delta_l2": {
+            "count": 60,
+            "mean": 0.2594522662460804,
+            "median": 0.19073877483606339,
+            "std": 0.19092693495839705
+          },
+          "teacher_delta_near_zero_excluded": 0,
+          "teacher_raw_label_max_abs": 0.0,
+          "unseen_goal_action_mse": {
+            "count": 60,
+            "mean": 0.00237765822870036,
+            "median": 0.0018736919155344367,
+            "std": 0.0014054886958870991
+          }
+        },
+        "kick_box": {
+          "delta_action_mse": {
+            "count": 60,
+            "mean": 0.005633107691149538,
+            "median": 0.003741290420293808,
+            "std": 0.004108764988523499
+          },
+          "delta_cosine": {
+            "count": 60,
+            "mean": 0.3904136479521791,
+            "median": 0.4445982277393341,
+            "std": 0.3102994013032478
+          },
+          "original_action_mse": {
+            "count": 60,
+            "mean": 5.1346638754997306e-05,
+            "median": 2.924858381447848e-05,
+            "std": 6.639937122601903e-05
+          },
+          "sampled_frames": 60,
+          "student_delta_l2": {
+            "count": 60,
+            "mean": 0.1751661330461502,
+            "median": 0.16288919001817703,
+            "std": 0.09560189948421242
+          },
+          "teacher_delta_l2": {
+            "count": 60,
+            "mean": 0.43096642444531125,
+            "median": 0.432267427444458,
+            "std": 0.16106259935980788
+          },
+          "teacher_delta_near_zero_excluded": 0,
+          "teacher_raw_label_max_abs": 0.0,
+          "unseen_goal_action_mse": {
+            "count": 60,
+            "mean": 0.00558678376643608,
+            "median": 0.003667839104309678,
+            "std": 0.003995542972020589
+          }
+        },
+        "push_box": {
+          "delta_action_mse": {
+            "count": 60,
+            "mean": 0.008682100853184238,
+            "median": 0.008271796628832817,
+            "std": 0.004002615653476297
+          },
+          "delta_cosine": {
+            "count": 60,
+            "mean": 0.6353185648719469,
+            "median": 0.8415527641773224,
+            "std": 0.42376784421681896
+          },
+          "original_action_mse": {
+            "count": 60,
+            "mean": 3.179313024854006e-05,
+            "median": 1.2585287549882196e-05,
+            "std": 4.3789570232309814e-05
+          },
+          "sampled_frames": 60,
+          "student_delta_l2": {
+            "count": 60,
+            "mean": 0.36196779484550157,
+            "median": 0.34507399797439575,
+            "std": 0.08323669011847515
+          },
+          "teacher_delta_l2": {
+            "count": 60,
+            "mean": 0.6518957364062469,
+            "median": 0.704921692609787,
+            "std": 0.16529020154183935
+          },
+          "teacher_delta_near_zero_excluded": 0,
+          "teacher_raw_label_max_abs": 0.0,
+          "unseen_goal_action_mse": {
+            "count": 60,
+            "mean": 0.008579534406696137,
+            "median": 0.00829521706327796,
+            "std": 0.003894464309607157
+          }
+        }
+      }
+    },
+    "depth_aug270": {
+      "checkpoint_path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/depth_aug270_epochs360/final.pt",
+      "checkpoint_sha256": "6e5c0bc5e46cdc58bd7e762060ba23473d92bdb7c55930e84ea5e219738544a0",
+      "completed_epoch": 360,
+      "loss_method": "baseline",
+      "overall": {
+        "delta_action_mse": {
+          "count": 180,
+          "mean": 0.006118154098900656,
+          "median": 0.0055084191262722015,
+          "std": 0.006306150609812857
+        },
+        "delta_cosine": {
+          "count": 180,
+          "mean": 0.44347094625441563,
+          "median": 0.35417094826698303,
+          "std": 0.3224521296410665
+        },
+        "original_action_mse": {
+          "count": 180,
+          "mean": 0.00023105734531725375,
+          "median": 7.332705308726872e-06,
+          "std": 0.002805089913451131
+        },
+        "sampled_frames": 180,
+        "student_delta_l2": {
+          "count": 180,
+          "mean": 0.2607521812741955,
+          "median": 0.25807683169841766,
+          "std": 0.1118622452280617
+        },
+        "teacher_delta_l2": {
+          "count": 180,
+          "mean": 0.4474381423658795,
+          "median": 0.42854586243629456,
+          "std": 0.2360282617282986
+        },
+        "teacher_delta_near_zero_excluded": 0,
+        "teacher_raw_label_max_abs": 0.0,
+        "unseen_goal_action_mse": {
+          "count": 180,
+          "mean": 0.0057670821144711224,
+          "median": 0.005472711520269513,
+          "std": 0.0038547228196093315
+        }
+      },
+      "tasks": {
+        "carry_box": {
+          "delta_action_mse": {
+            "count": 60,
+            "mean": 0.003962907140764097,
+            "median": 0.0022803741740062833,
+            "std": 0.009017017353052891
+          },
+          "delta_cosine": {
+            "count": 60,
+            "mean": 0.2668711449330052,
+            "median": 0.2299361377954483,
+            "std": 0.18825210990077076
+          },
+          "original_action_mse": {
+            "count": 60,
+            "mean": 0.0006607423896525689,
+            "median": 1.2566914847411681e-05,
+            "std": 0.004829579857310446
+          },
+          "sampled_frames": 60,
+          "student_delta_l2": {
+            "count": 60,
+            "mean": 0.2360177164276441,
+            "median": 0.21842898428440094,
+            "std": 0.10143834921077823
+          },
+          "teacher_delta_l2": {
+            "count": 60,
+            "mean": 0.2594522662460804,
+            "median": 0.19073877483606339,
+            "std": 0.19092693495839705
+          },
+          "teacher_delta_near_zero_excluded": 0,
+          "teacher_raw_label_max_abs": 0.0,
+          "unseen_goal_action_mse": {
+            "count": 60,
+            "mean": 0.0029917405957045656,
+            "median": 0.002343254629522562,
+            "std": 0.001737007952489892
+          }
+        },
+        "kick_box": {
+          "delta_action_mse": {
+            "count": 60,
+            "mean": 0.004985325736925006,
+            "median": 0.0056259536650031805,
+            "std": 0.0023051883003645532
+          },
+          "delta_cosine": {
+            "count": 60,
+            "mean": 0.4216907903552055,
+            "median": 0.41924478113651276,
+            "std": 0.2836084616093545
+          },
+          "original_action_mse": {
+            "count": 60,
+            "mean": 1.8480840600432204e-05,
+            "median": 4.796722578248591e-06,
+            "std": 5.5115034906763085e-05
+          },
+          "sampled_frames": 60,
+          "student_delta_l2": {
+            "count": 60,
+            "mean": 0.22739620376378297,
+            "median": 0.26670506596565247,
+            "std": 0.12279510343645675
+          },
+          "teacher_delta_l2": {
+            "count": 60,
+            "mean": 0.43096642444531125,
+            "median": 0.432267427444458,
+            "std": 0.16106259935980788
+          },
+          "teacher_delta_near_zero_excluded": 0,
+          "teacher_raw_label_max_abs": 0.0,
+          "unseen_goal_action_mse": {
+            "count": 60,
+            "mean": 0.004981714675280576,
+            "median": 0.005583447404205799,
+            "std": 0.002336511448074779
+          }
+        },
+        "push_box": {
+          "delta_action_mse": {
+            "count": 60,
+            "mean": 0.009406229419012865,
+            "median": 0.007572227623313665,
+            "std": 0.003992778811373142
+          },
+          "delta_cosine": {
+            "count": 60,
+            "mean": 0.6418509034750363,
+            "median": 0.7614200711250305,
+            "std": 0.35360576763827
+          },
+          "original_action_mse": {
+            "count": 60,
+            "mean": 1.3948805698760224e-05,
+            "median": 2.2911641508471803e-06,
+            "std": 2.747502076298496e-05
+          },
+          "sampled_frames": 60,
+          "student_delta_l2": {
+            "count": 60,
+            "mean": 0.31884262363115945,
+            "median": 0.3027864098548889,
+            "std": 0.08409634429428507
+          },
+          "teacher_delta_l2": {
+            "count": 60,
+            "mean": 0.6518957364062469,
+            "median": 0.704921692609787,
+            "std": 0.16529020154183935
+          },
+          "teacher_delta_near_zero_excluded": 0,
+          "teacher_raw_label_max_abs": 0.0,
+          "unseen_goal_action_mse": {
+            "count": 60,
+            "mean": 0.009327791072428227,
+            "median": 0.007545806467533112,
+            "std": 0.0038861563054574852
+          }
+        }
+      }
+    },
+    "fb_value270": {
+      "checkpoint_path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/fb_value270_epochs360/final.pt",
+      "checkpoint_sha256": "07b98a089f4ee1711ba0457dd55340eaccf28e81bd89cec600608dbf634ffe6a",
+      "completed_epoch": 360,
+      "loss_method": "fb_value",
+      "overall": {
+        "delta_action_mse": {
+          "count": 180,
+          "mean": 0.007622874706673125,
+          "median": 0.005821050610393286,
+          "std": 0.007117360468478563
+        },
+        "delta_cosine": {
+          "count": 180,
+          "mean": 0.31821379190207355,
+          "median": 0.2450261414051056,
+          "std": 0.2750385603034283
+        },
+        "original_action_mse": {
+          "count": 180,
+          "mean": 0.0003633139923901278,
+          "median": 6.199302515597083e-05,
+          "std": 0.0037022910342800796
+        },
+        "sampled_frames": 180,
+        "student_delta_l2": {
+          "count": 180,
+          "mean": 0.15231402886824474,
+          "median": 0.11098309978842735,
+          "std": 0.09090886035169908
+        },
+        "teacher_delta_l2": {
+          "count": 180,
+          "mean": 0.4474381423658795,
+          "median": 0.42854586243629456,
+          "std": 0.2360282617282986
+        },
+        "teacher_delta_near_zero_excluded": 0,
+        "teacher_raw_label_max_abs": 0.0,
+        "unseen_goal_action_mse": {
+          "count": 180,
+          "mean": 0.007263988284264795,
+          "median": 0.005948102101683617,
+          "std": 0.005670685263152322
+        }
+      },
+      "tasks": {
+        "carry_box": {
+          "delta_action_mse": {
+            "count": 60,
+            "mean": 0.00326106550055556,
+            "median": 0.0013424158096313477,
+            "std": 0.008349718363504356
+          },
+          "delta_cosine": {
+            "count": 60,
+            "mean": 0.24342976951350767,
+            "median": 0.22915396094322205,
+            "std": 0.1752370788924723
+          },
+          "original_action_mse": {
+            "count": 60,
+            "mean": 0.0009469292592257262,
+            "median": 8.34214806673117e-05,
+            "std": 0.006371437637770666
+          },
+          "sampled_frames": 60,
+          "student_delta_l2": {
+            "count": 60,
+            "mean": 0.13199406651159126,
+            "median": 0.10656001791357994,
+            "std": 0.08625584542098204
+          },
+          "teacher_delta_l2": {
+            "count": 60,
+            "mean": 0.2594522662460804,
+            "median": 0.19073877483606339,
+            "std": 0.19092693495839705
+          },
+          "teacher_delta_near_zero_excluded": 0,
+          "teacher_raw_label_max_abs": 0.0,
+          "unseen_goal_action_mse": {
+            "count": 60,
+            "mean": 0.0022727628781770664,
+            "median": 0.0012205750099383295,
+            "std": 0.002431820061095744
+          }
+        },
+        "kick_box": {
+          "delta_action_mse": {
+            "count": 60,
+            "mean": 0.00717094856275556,
+            "median": 0.006176365306600928,
+            "std": 0.004634667932408154
+          },
+          "delta_cosine": {
+            "count": 60,
+            "mean": 0.18097549925247827,
+            "median": 0.15608029812574387,
+            "std": 0.21240200205096987
+          },
+          "original_action_mse": {
+            "count": 60,
+            "mean": 7.976152895328899e-05,
+            "median": 4.4606855226447806e-05,
+            "std": 9.133337366461478e-05
+          },
+          "sampled_frames": 60,
+          "student_delta_l2": {
+            "count": 60,
+            "mean": 0.13257251760611932,
+            "median": 0.09550248831510544,
+            "std": 0.09783344274825484
+          },
+          "teacher_delta_l2": {
+            "count": 60,
+            "mean": 0.43096642444531125,
+            "median": 0.432267427444458,
+            "std": 0.16106259935980788
+          },
+          "teacher_delta_near_zero_excluded": 0,
+          "teacher_raw_label_max_abs": 0.0,
+          "unseen_goal_action_mse": {
+            "count": 60,
+            "mean": 0.007060647866455838,
+            "median": 0.006033433601260185,
+            "std": 0.004498116555481854
+          }
+        },
+        "push_box": {
+          "delta_action_mse": {
+            "count": 60,
+            "mean": 0.012436610056708257,
+            "median": 0.012315606232732534,
+            "std": 0.004286123156296824
+          },
+          "delta_cosine": {
+            "count": 60,
+            "mean": 0.5302361069402347,
+            "median": 0.6593026220798492,
+            "std": 0.2858942525116415
+          },
+          "original_action_mse": {
+            "count": 60,
+            "mean": 6.32511889913682e-05,
+            "median": 3.251183807151392e-05,
+            "std": 7.918892093066814e-05
+          },
+          "sampled_frames": 60,
+          "student_delta_l2": {
+            "count": 60,
+            "mean": 0.19237550248702368,
+            "median": 0.16921896487474442,
+            "std": 0.07330934099058053
+          },
+          "teacher_delta_l2": {
+            "count": 60,
+            "mean": 0.6518957364062469,
+            "median": 0.704921692609787,
+            "std": 0.16529020154183935
+          },
+          "teacher_delta_near_zero_excluded": 0,
+          "teacher_raw_label_max_abs": 0.0,
+          "unseen_goal_action_mse": {
+            "count": 60,
+            "mean": 0.01245855410816148,
+            "median": 0.012366078328341246,
+            "std": 0.004287892282493272
+          }
+        }
+      }
+    },
+    "feature270": {
+      "checkpoint_path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/feature270_epochs360/final.pt",
+      "checkpoint_sha256": "b8ccdb53b3a402c30658a4b06052d494b6dde39908236d144592557660310f2e",
+      "completed_epoch": 360,
+      "loss_method": "feature",
+      "overall": {
+        "delta_action_mse": {
+          "count": 180,
+          "mean": 0.009622203707436307,
+          "median": 0.006121636601164937,
+          "std": 0.009268916520580407
+        },
+        "delta_cosine": {
+          "count": 180,
+          "mean": 0.023356283807920084,
+          "median": -0.04875480756163597,
+          "std": 0.24879187933710034
+        },
+        "original_action_mse": {
+          "count": 180,
+          "mean": 0.00034250983671123926,
+          "median": 2.3812018298485782e-05,
+          "std": 0.0038806603398787534
+        },
+        "sampled_frames": 180,
+        "student_delta_l2": {
+          "count": 180,
+          "mean": 0.17113127667042943,
+          "median": 0.1388597935438156,
+          "std": 0.08976434780436035
+        },
+        "teacher_delta_l2": {
+          "count": 180,
+          "mean": 0.4474381423658795,
+          "median": 0.42854586243629456,
+          "std": 0.2360282617282986
+        },
+        "teacher_delta_near_zero_excluded": 0,
+        "teacher_raw_label_max_abs": 0.0,
+        "unseen_goal_action_mse": {
+          "count": 180,
+          "mean": 0.009300075675128028,
+          "median": 0.0062886811792850494,
+          "std": 0.007807022380183477
+        }
+      },
+      "tasks": {
+        "carry_box": {
+          "delta_action_mse": {
+            "count": 60,
+            "mean": 0.0038165121960143248,
+            "median": 0.0019353001844137907,
+            "std": 0.00975368853733702
+          },
+          "delta_cosine": {
+            "count": 60,
+            "mean": 0.05982783827930689,
+            "median": -0.006216790527105331,
+            "std": 0.22858863360965911
+          },
+          "original_action_mse": {
+            "count": 60,
+            "mean": 0.0009469592003976383,
+            "median": 6.0440332163125277e-05,
+            "std": 0.0066791937077360815
+          },
+          "sampled_frames": 60,
+          "student_delta_l2": {
+            "count": 60,
+            "mean": 0.15425150332351525,
+            "median": 0.13456321507692337,
+            "std": 0.08113536505716487
+          },
+          "teacher_delta_l2": {
+            "count": 60,
+            "mean": 0.2594522662460804,
+            "median": 0.19073877483606339,
+            "std": 0.19092693495839705
+          },
+          "teacher_delta_near_zero_excluded": 0,
+          "teacher_raw_label_max_abs": 0.0,
+          "unseen_goal_action_mse": {
+            "count": 60,
+            "mean": 0.0026316003563503425,
+            "median": 0.0018242435762658715,
+            "std": 0.0019120936757685823
+          }
+        },
+        "kick_box": {
+          "delta_action_mse": {
+            "count": 60,
+            "mean": 0.008122925169300289,
+            "median": 0.005910524865612388,
+            "std": 0.005388465875385158
+          },
+          "delta_cosine": {
+            "count": 60,
+            "mean": 0.02070304440955321,
+            "median": -0.07503417879343033,
+            "std": 0.29951522352069215
+          },
+          "original_action_mse": {
+            "count": 60,
+            "mean": 5.1137530355542064e-05,
+            "median": 2.196749392169295e-05,
+            "std": 0.00012780594106209152
+          },
+          "sampled_frames": 60,
+          "student_delta_l2": {
+            "count": 60,
+            "mean": 0.17165470831096172,
+            "median": 0.13138645887374878,
+            "std": 0.09944157217702282
+          },
+          "teacher_delta_l2": {
+            "count": 60,
+            "mean": 0.43096642444531125,
+            "median": 0.432267427444458,
+            "std": 0.16106259935980788
+          },
+          "teacher_delta_near_zero_excluded": 0,
+          "teacher_raw_label_max_abs": 0.0,
+          "unseen_goal_action_mse": {
+            "count": 60,
+            "mean": 0.008295984715611363,
+            "median": 0.006282783811911941,
+            "std": 0.00557390037256355
+          }
+        },
+        "push_box": {
+          "delta_action_mse": {
+            "count": 60,
+            "mean": 0.016927173756994308,
+            "median": 0.018692832440137863,
+            "std": 0.006652214543837517
+          },
+          "delta_cosine": {
+            "count": 60,
+            "mean": -0.010462031265099843,
+            "median": -0.09392964094877243,
+            "std": 0.20309892352456052
+          },
+          "original_action_mse": {
+            "count": 60,
+            "mean": 2.9432779380537493e-05,
+            "median": 9.86683198789251e-06,
+            "std": 4.834230541492718e-05
+          },
+          "sampled_frames": 60,
+          "student_delta_l2": {
+            "count": 60,
+            "mean": 0.18748761837681135,
+            "median": 0.15748664736747742,
+            "std": 0.08454945314599989
+          },
+          "teacher_delta_l2": {
+            "count": 60,
+            "mean": 0.6518957364062469,
+            "median": 0.704921692609787,
+            "std": 0.16529020154183935
+          },
+          "teacher_delta_near_zero_excluded": 0,
+          "teacher_raw_label_max_abs": 0.0,
+          "unseen_goal_action_mse": {
+            "count": 60,
+            "mean": 0.016972641953422376,
+            "median": 0.018623655661940575,
+            "std": 0.006616592228551562
+          }
+        }
+      }
+    }
+  },
+  "references": [
+    {
+      "episode_id": "carry_box_000000",
+      "num_steps": 3000,
+      "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/data/ibfm_goal_reference_3_v1/carry_box/episode_000000.h5",
+      "schema_version": 3,
+      "seed": 7340100,
+      "sha256": "a8e35033f45ed464df80b5b3a31dbe1c7228430608007532e3ae89b5de510950",
+      "task": "carry_box"
+    },
+    {
+      "episode_id": "kick_box_000000",
+      "num_steps": 3000,
+      "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/data/ibfm_goal_reference_3_v1/kick_box/episode_000000.h5",
+      "schema_version": 3,
+      "seed": 7340200,
+      "sha256": "69296f840cc4c8144404df58ddefa5c83bd81264b566396866e2f3c0e5a9fc1a",
+      "task": "kick_box"
+    },
+    {
+      "episode_id": "push_box_7340000",
+      "num_steps": 3000,
+      "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/data/ibfm_goal_reference_3_v1/push_box/episode_7340000.h5",
+      "schema_version": 3,
+      "seed": 7340000,
+      "sha256": "962d9994b2aabf9d4f640d367eee143611cd3bd55d010153b900e6c505395ce6",
+      "task": "push_box"
+    }
+  ],
+  "schema_version": 1,
+  "selection": {
+    "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/evaluation/selection_name.json",
+    "sha256": "dd23f6d7b222d9b8bf62de128a8d5615b2e93f0bddd3145ed8eefaa32d49c91a"
+  },
+  "source_sha256": {
+    "depth_preprocessing": "256d82449781b71ae761335ef17cc0941f0564d7fdd0445e6455af7486c5635e",
+    "diagnostic": "afd34cb9745cb55ae167477d531410733382232eac6354819494dc1721a26bba",
+    "frozen_teacher": "24f14aa7f94329c0db7db92a8ab985c4f10fbdfa735da640755826c41dbd18cc",
+    "student_actor": "67e3ee4c7215106e2a26f1c2bfc3b4d67dfa23f8b0107fa443610a725d14185e",
+    "student_dataset": "f2eba11c5b40206433c60210fd8553b0e16f490d281d47c465e90caf27bb971f",
+    "teacher_loader": "18e4ca34003d48505028e096b8bec4f551e24771a240b56ce1a2bc9368dd72ff"
+  },
+  "teacher_checkpoint": {
+    "path": "/data/zhuobuzhen/I-BFM-Code-student-ablation/checkpoints/ibfm-166m",
+    "sha256": "97f0191fbc1f31481400b29cef3936a43b1138d39dd655d68136bbad829079aa"
+  },
+  "teacher_raw_label_alignment": {
+    "max_absolute_error": 0.0,
+    "method_frame_checks": 1260,
+    "status": "passed"
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "version": "student_ablation_v1",
+  "base_commit": "3f9a0470969f9480db1dd23daecbd7970c0bfe29",
+  "branch": "experiment/student-s4-ablation",
+  "source_snapshot": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/source_version_v1.tar.gz",
+  "training_fresh_not_original_recovery": true,
+  "task_episodes": {
+    "push_box": 90,
+    "carry_box": 90,
+    "kick_box": 90
+  },
+  "behavior_episodes": {
+    "locomotion": 30,
+    "recovery": 30,
+    "switching": 30
+  },
+  "training_all_episodes_no_split": true,
+  "goal_reference_episodes_evaluation_only": 3,
+  "methods": {
+    "baseline270": {
+      "data": "tasks270",
+      "loss": "BC"
+    },
+    "depth_aug270": {
+      "data": "tasks270",
+      "loss": "BC",
+      "augmentation": true
+    },
+    "feature270": {
+      "data": "tasks270",
+      "loss": "BC + 0.1 * pre-policy feature MSE"
+    },
+    "fb_value270": {
+      "data": "tasks270",
+      "loss": "BC + 0.01 * relu(Q_teacher - Q_student)"
+    },
+    "counterfactual270": {
+      "data": "tasks270",
+      "loss": "BC + CF_MSE",
+      "k": 4
+    },
+    "counterfactual360": {
+      "data": "tasks270 + behavior90",
+      "loss": "BC + CF_MSE",
+      "k": 4
+    },
+    "counterfactual_fb360": {
+      "data": "tasks270 + behavior90",
+      "loss": "BC + CF_MSE + 0.01 * relu(Q_teacher - Q_student)",
+      "k": 4
+    }
+  },
+  "common_training": {
+    "initial_epochs": 100,
+    "batch_size": 8,
+    "chunk_length": 64,
+    "seed": 4728,
+    "learning_rate": 0.0001,
+    "weight_decay": 0.0001,
+    "max_grad_norm": 1.0,
+    "precision": "FP32",
+    "target": "raw_action",
+    "current_epoch_budget": 200
+  },
+  "convergence_review": {
+    "measure": "total_loss",
+    "window_epochs": 20,
+    "absolute_relative_mean_change_max": 0.05,
+    "last_window_coefficient_variation_max": 0.1,
+    "extend_common_budget_if_needed": true
+  },
+  "checkpoint_selection": "One predetermined final checkpoint per method at the common converged epoch budget; no epoch search. Evaluate validation 10/task and independent tests 10/task; never tune on tests.",
+  "validation_per_task": 10,
+  "test_per_task_clean": 10,
+  "test_per_task_sensor_noise": 10,
+  "test_used_for_tuning": false,
+  "upper_controller": "teacher_oracle_dynamic (privileged control)",
+  "architecture_modified_for_new_methods": false,
+  "dagger_or_ppo": false,
+  "counterfactual_source": "uniform unique canonical z from explicitly listed training episodes; not independent physical trajectories",
+  "unseen_condition": "evaluation-only canonical GoalInference from independent reference episode frame 500",
+  "git_commit_or_push": false,
+  "checkpoint_candidates_per_method": 1,
+  "training_extension_reason": "100-epoch BC and D recent20 loss means still improve >21% versus preceding20; preserve originals and resume common200 before Student tests."
+}

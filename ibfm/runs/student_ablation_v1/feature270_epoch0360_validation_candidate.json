@@ -1,0 +1,9 @@
+{
+  "method": "feature270",
+  "candidate": "epoch0360",
+  "md": "feature270",
+  "cd": "epoch0360",
+  "checkpoint": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/feature270_epochs360/final.pt",
+  "checkpoint_sha256": "b8ccdb53b3a402c30658a4b06052d494b6dde39908236d144592557660310f2e",
+  "action_target": "raw_action"
+}

@@ -1,0 +1,15 @@
+{
+  "created_unix": 1796868298.923363,
+  "method": "counterfactual_fb360",
+  "source_checkpoint": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/counterfactual_fb360_epochs200/epoch_0130.pt",
+  "source_epoch": 130,
+  "target_epoch": 200,
+  "work_dir": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/counterfactual_fb360_epochs200",
+  "old_pid": 2453380,
+  "gpu": 2,
+  "num_workers": 2,
+  "producer_session": "student_ablation_counterfactual_fb360_epochs200",
+  "new_log": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/logs/train_counterfactual_fb360_fast_v5_e0130_to200.log",
+  "command": "cd /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm && env PYTHONPATH=/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/.venv/bin/python -u -c 'import runpy;ns=runpy.run_path('\"'\"'/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/execute_training_v1.py'\"'\"');ns['\"'\"'run'\"'\"'](['\"'\"'/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/.venv/bin/python'\"'\"', '\"'\"'-u'\"'\"', '\"'\"'-m'\"'\"', '\"'\"'humanoidverse.train_student_bc'\"'\"', '\"'\"'--resume'\"'\"', '\"'\"'/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/counterfactual_fb360_epochs200/epoch_0130.pt'\"'\"', '\"'\"'--dataset-roots'\"'\"', '\"'\"'/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/data/ibfm_teacher_tasks_270_v1'\"'\"', '\"'\"'/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/data/ibfm_teacher_behavior_90_v1'\"'\"', '\"'\"'--work-dir'\"'\"', '\"'\"'/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/counterfactual_fb360_epochs200'\"'\"', '\"'\"'--epochs'\"'\"', '\"'\"'200'\"'\"', '\"'\"'--num-workers'\"'\"', '\"'\"'2'\"'\"', '\"'\"'--device'\"'\"', '\"'\"'cuda:0'\"'\"'],'\"'\"'train_counterfactual_fb360_fast_v5_e0130_to200'\"'\"',2,6144)' > /data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/logs/pipeline_train_counterfactual_fb360_fast_v5_e0130_to200.log 2>&1",
+  "reason": "v5 full batch GPU staging; same parameters/optimizer/source checkpoint preserved"
+}

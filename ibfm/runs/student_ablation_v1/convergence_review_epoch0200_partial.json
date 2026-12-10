@@ -1,0 +1,18 @@
+{
+  "baseline270": {
+    "completed_epoch": 200,
+    "previous20_mean": 3.8304605240437254e-05,
+    "recent20_mean": 3.494400478485216e-05,
+    "absolute_relative_mean_change": 0.08773358802396405,
+    "recent20_cv": 0.10588301302081327,
+    "last_train_rmse": 0.006028399537003347
+  },
+  "depth_aug270": {
+    "completed_epoch": 200,
+    "previous20_mean": 3.819119811387615e-05,
+    "recent20_mean": 3.536083059531755e-05,
+    "absolute_relative_mean_change": 0.07411046676564548,
+    "recent20_cv": 0.13107184990767007,
+    "last_train_rmse": 0.005978817307684304
+  }
+}

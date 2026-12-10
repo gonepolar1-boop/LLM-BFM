@@ -1,0 +1,260 @@
+{
+  "rankings_by_method": {
+    "baseline270": [
+      {
+        "candidate": "epoch0360",
+        "macro_fall_rate": 1.0,
+        "macro_final_distance_m": 1.7993663779619438,
+        "macro_task_success_rate": 0.0
+      }
+    ],
+    "counterfactual270": [
+      {
+        "candidate": "epoch0360",
+        "macro_fall_rate": 1.0,
+        "macro_final_distance_m": 1.9405252923777805,
+        "macro_task_success_rate": 0.0
+      }
+    ],
+    "counterfactual360": [
+      {
+        "candidate": "epoch0360",
+        "macro_fall_rate": 1.0,
+        "macro_final_distance_m": 1.8130812543886146,
+        "macro_task_success_rate": 0.0
+      }
+    ],
+    "counterfactual_fb360": [
+      {
+        "candidate": "epoch0360",
+        "macro_fall_rate": 1.0,
+        "macro_final_distance_m": 1.9256995302266482,
+        "macro_task_success_rate": 0.0
+      }
+    ],
+    "depth_aug270": [
+      {
+        "candidate": "epoch0360",
+        "macro_fall_rate": 1.0,
+        "macro_final_distance_m": 1.7947694722992873,
+        "macro_task_success_rate": 0.0
+      }
+    ],
+    "fb_value270": [
+      {
+        "candidate": "epoch0360",
+        "macro_fall_rate": 1.0,
+        "macro_final_distance_m": 1.8332887504570892,
+        "macro_task_success_rate": 0.0
+      }
+    ],
+    "feature270": [
+      {
+        "candidate": "epoch0360",
+        "macro_fall_rate": 1.0,
+        "macro_final_distance_m": 1.8673724953057718,
+        "macro_task_success_rate": 0.0
+      }
+    ]
+  },
+  "schema_version": 1,
+  "selected_by_method": {
+    "baseline270": {
+      "action_target": "raw_action",
+      "candidate": "epoch0360",
+      "checkpoint": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/baseline270_epochs360/final.pt",
+      "checkpoint_sha256": "0a581cab92d0c53c308f6a4aaa84e7c132647750b12b54a430037f0ef58fc0ab",
+      "macro_metrics": {
+        "fall_rate": 1.0,
+        "mean_final_goal_distance_m": 1.7993663779619438,
+        "task_success_rate": 0.0
+      },
+      "per_task": {
+        "carry_box": {
+          "fall_rate": 1.0,
+          "mean_final_goal_distance_m": 1.4218916285533645,
+          "task_success_rate": 0.0
+        },
+        "kick_box": {
+          "fall_rate": 1.0,
+          "mean_final_goal_distance_m": 1.9493939262823843,
+          "task_success_rate": 0.0
+        },
+        "push_box": {
+          "fall_rate": 1.0,
+          "mean_final_goal_distance_m": 2.0268135790500827,
+          "task_success_rate": 0.0
+        }
+      }
+    },
+    "counterfactual270": {
+      "action_target": "raw_action",
+      "candidate": "epoch0360",
+      "checkpoint": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/counterfactual270_epochs360/final.pt",
+      "checkpoint_sha256": "0ee15573d048e4c9262fcf9e2255a4c4e12cc7d937ad5e78ee8320b166e2f02a",
+      "macro_metrics": {
+        "fall_rate": 1.0,
+        "mean_final_goal_distance_m": 1.9405252923777805,
+        "task_success_rate": 0.0
+      },
+      "per_task": {
+        "carry_box": {
+          "fall_rate": 1.0,
+          "mean_final_goal_distance_m": 1.7624137889932179,
+          "task_success_rate": 0.0
+        },
+        "kick_box": {
+          "fall_rate": 1.0,
+          "mean_final_goal_distance_m": 2.029046410543782,
+          "task_success_rate": 0.0
+        },
+        "push_box": {
+          "fall_rate": 1.0,
+          "mean_final_goal_distance_m": 2.0301156775963407,
+          "task_success_rate": 0.0
+        }
+      }
+    },
+    "counterfactual360": {
+      "action_target": "raw_action",
+      "candidate": "epoch0360",
+      "checkpoint": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/counterfactual360_epochs360/final.pt",
+      "checkpoint_sha256": "e46dbf26e1757b69554c279adf4d179ac98dd690b4fc629818ada1dbe86b3431",
+      "macro_metrics": {
+        "fall_rate": 1.0,
+        "mean_final_goal_distance_m": 1.8130812543886146,
+        "task_success_rate": 0.0
+      },
+      "per_task": {
+        "carry_box": {
+          "fall_rate": 1.0,
+          "mean_final_goal_distance_m": 1.7645184004340084,
+          "task_success_rate": 0.0
+        },
+        "kick_box": {
+          "fall_rate": 1.0,
+          "mean_final_goal_distance_m": 1.7568459692247778,
+          "task_success_rate": 0.0
+        },
+        "push_box": {
+          "fall_rate": 1.0,
+          "mean_final_goal_distance_m": 1.9178793935070573,
+          "task_success_rate": 0.0
+        }
+      }
+    },
+    "counterfactual_fb360": {
+      "action_target": "raw_action",
+      "candidate": "epoch0360",
+      "checkpoint": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/counterfactual_fb360_epochs360/final.pt",
+      "checkpoint_sha256": "153398b7198029023fc4d7d15edc5511ea8727eff891b746c11bf8f31d3cf504",
+      "macro_metrics": {
+        "fall_rate": 1.0,
+        "mean_final_goal_distance_m": 1.9256995302266482,
+        "task_success_rate": 0.0
+      },
+      "per_task": {
+        "carry_box": {
+          "fall_rate": 1.0,
+          "mean_final_goal_distance_m": 1.691281903452812,
+          "task_success_rate": 0.0
+        },
+        "kick_box": {
+          "fall_rate": 1.0,
+          "mean_final_goal_distance_m": 1.9906727671584457,
+          "task_success_rate": 0.0
+        },
+        "push_box": {
+          "fall_rate": 1.0,
+          "mean_final_goal_distance_m": 2.0951439200686877,
+          "task_success_rate": 0.0
+        }
+      }
+    },
+    "depth_aug270": {
+      "action_target": "raw_action",
+      "candidate": "epoch0360",
+      "checkpoint": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/depth_aug270_epochs360/final.pt",
+      "checkpoint_sha256": "6e5c0bc5e46cdc58bd7e762060ba23473d92bdb7c55930e84ea5e219738544a0",
+      "macro_metrics": {
+        "fall_rate": 1.0,
+        "mean_final_goal_distance_m": 1.7947694722992873,
+        "task_success_rate": 0.0
+      },
+      "per_task": {
+        "carry_box": {
+          "fall_rate": 1.0,
+          "mean_final_goal_distance_m": 1.6095871377995976,
+          "task_success_rate": 0.0
+        },
+        "kick_box": {
+          "fall_rate": 1.0,
+          "mean_final_goal_distance_m": 1.8716125775491423,
+          "task_success_rate": 0.0
+        },
+        "push_box": {
+          "fall_rate": 1.0,
+          "mean_final_goal_distance_m": 1.9031087015491217,
+          "task_success_rate": 0.0
+        }
+      }
+    },
+    "fb_value270": {
+      "action_target": "raw_action",
+      "candidate": "epoch0360",
+      "checkpoint": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/fb_value270_epochs360/final.pt",
+      "checkpoint_sha256": "07b98a089f4ee1711ba0457dd55340eaccf28e81bd89cec600608dbf634ffe6a",
+      "macro_metrics": {
+        "fall_rate": 1.0,
+        "mean_final_goal_distance_m": 1.8332887504570892,
+        "task_success_rate": 0.0
+      },
+      "per_task": {
+        "carry_box": {
+          "fall_rate": 1.0,
+          "mean_final_goal_distance_m": 1.5045755521918043,
+          "task_success_rate": 0.0
+        },
+        "kick_box": {
+          "fall_rate": 1.0,
+          "mean_final_goal_distance_m": 1.9985599793450146,
+          "task_success_rate": 0.0
+        },
+        "push_box": {
+          "fall_rate": 1.0,
+          "mean_final_goal_distance_m": 1.9967307198344493,
+          "task_success_rate": 0.0
+        }
+      }
+    },
+    "feature270": {
+      "action_target": "raw_action",
+      "candidate": "epoch0360",
+      "checkpoint": "/data/zhuobuzhen/I-BFM-Code-student-ablation/ibfm/runs/student_ablation_v1/train/feature270_epochs360/final.pt",
+      "checkpoint_sha256": "b8ccdb53b3a402c30658a4b06052d494b6dde39908236d144592557660310f2e",
+      "macro_metrics": {
+        "fall_rate": 1.0,
+        "mean_final_goal_distance_m": 1.8673724953057718,
+        "task_success_rate": 0.0
+      },
+      "per_task": {
+        "carry_box": {
+          "fall_rate": 1.0,
+          "mean_final_goal_distance_m": 1.5192339681187372,
+          "task_success_rate": 0.0
+        },
+        "kick_box": {
+          "fall_rate": 1.0,
+          "mean_final_goal_distance_m": 2.0677887403546555,
+          "task_success_rate": 0.0
+        },
+        "push_box": {
+          "fall_rate": 1.0,
+          "mean_final_goal_distance_m": 2.0150947774439216,
+          "task_success_rate": 0.0
+        }
+      }
+    }
+  },
+  "selection_rule": "within each method: macro task_success desc, macro fall asc, macro distance asc, candidate name"
+}
