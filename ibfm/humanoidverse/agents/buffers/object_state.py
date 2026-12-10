@@ -43,6 +43,7 @@ class ObjectStateRecorder:
         actor: Any,
         chunk_size: int = 64,
         post_success_steps: int = 100,
+        episode_start_index: int = 0,
     ) -> None:
         self.task = task
         self.task_dir = Path(dataset_root) / task
@@ -51,6 +52,7 @@ class ObjectStateRecorder:
         self._actor = actor
         self.chunk_size = chunk_size
         self.post_success_steps = int(post_success_steps)
+        self.episode_start_index = int(episode_start_index)
         if self.post_success_steps < 0:
             raise ValueError("post_success_steps must be nonnegative")
         self._file: h5py.File | None = None
@@ -67,7 +69,7 @@ class ObjectStateRecorder:
             int(path.stem.removeprefix("episode_"))
             for path in self.task_dir.glob("episode_*.h5")
         ]
-        return max(indices, default=-1) + 1
+        return max([self.episode_start_index - 1, *indices]) + 1
 
     def _write_metadata(self) -> None:
         attrs = self._file.attrs

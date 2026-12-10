@@ -38,6 +38,25 @@ def preprocess_depth(depth: torch.Tensor) -> torch.Tensor:
     return depth.contiguous()
 
 
+
+def augment_depth(depth: torch.Tensor, *, generator=None) -> torch.Tensor:
+    """Training/sensor perturbations after shared preprocessing, in [0,1]."""
+    shape = depth.shape
+    value = depth.reshape(-1, *shape[-3:])
+    noise = torch.randn(value.shape, device=value.device, dtype=value.dtype, generator=generator)
+    value = (value + 0.01 * noise).clamp(0.0, 1.0)  # 2.5 cm at the 2.5 m range
+    dropout = torch.rand(value.shape, device=value.device, generator=generator) < 0.03
+    value = value.masked_fill(dropout, 1.0)  # invalid pixels use the sensor's far-plane encoding
+    frames, _, height, width = value.shape
+    top = torch.randint(height - height // 4 + 1, (frames, 1, 1, 1), device=value.device, generator=generator)
+    left = torch.randint(width - width // 4 + 1, (frames, 1, 1, 1), device=value.device, generator=generator)
+    y = torch.arange(height, device=value.device)[None, None, :, None]
+    x = torch.arange(width, device=value.device)[None, None, None, :]
+    active = torch.rand((frames, 1, 1, 1), device=value.device, generator=generator) < 0.25
+    occlusion = active & (y >= top) & (y < top + height // 4) & (x >= left) & (x < left + width // 4)
+    return value.masked_fill(occlusion, 1.0).reshape(shape)
+
+
 def class_to_dict(obj) -> dict:
     if not  hasattr(obj,"__dict__"):
         return obj

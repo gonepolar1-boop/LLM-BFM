@@ -5,7 +5,7 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd "${script_dir}/../.." && pwd)"
 scene_dir="${SCENE_DIR:-${script_dir}/random_height_scene}"
 record_tag="${RECORD_TAG:-$(date +%Y%m%d_%H%M%S)}"
-output_dir="${script_dir}/interactive/random_height_${record_tag}"
+output_dir="${OUTPUT_ROOT:-${script_dir}/interactive}/random_height_${record_tag}"
 mkdir -p "${output_dir}"
 if [[ "${HEADLESS:-0}" == "1" ]]; then
   max_steps="${MAX_STEPS:-100}"
@@ -15,7 +15,7 @@ fi
 viewer_args=(
   --max-steps "${max_steps}"
   --render-size "${RENDER_SIZE:-720}" --video-fps "${VIDEO_FPS:-30}"
-  --video-label "166.560M z-aware | R = score and randomize box height"
+  --video-label "${VIDEO_LABEL:-166.560M z-aware | R = score and randomize box height}"
   --output-path "${output_dir}/session.mp4"
 )
 if [[ "${HEADLESS:-0}" == "1" ]]; then
@@ -89,7 +89,7 @@ UFO_PIVOT_MAX_HEIGHT_DRIFT_M=0.08 UFO_PIVOT_MIN_BOX_UPRIGHT=0.85 \
   --box-config "${scene_dir}/box_config.yaml" \
   --box-size 0.30 0.30 0.30 --box-mass 0.70 \
   --box-condim 3 --hand-friction 1.0 0.005 0.0001 \
-  --contact-source physical --device cpu \
+  --contact-source physical --device "${UFO_CARRY_DEVICE:-cpu}" \
   --fall-detect-steps 10 --get-up-root-height 0.65 \
   --get-up-upright-threshold 0.85 --get-up-stable-steps 25 \
   --approach-switch-distance 0.75 --phase-hold-steps 10 \

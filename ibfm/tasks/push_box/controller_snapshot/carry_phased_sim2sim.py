@@ -278,6 +278,9 @@ def _annotate_video_frame(frame: np.ndarray, label: str | None) -> np.ndarray:
     return np.asarray(image)
 
 from humanoidverse.agents.load_utils import load_model_from_checkpoint_dir
+from humanoidverse.student_rollout import (
+    RolloutEvaluation, StudentPolicy, behavior_latent, load_behavior_schedule,
+)
 from humanoidverse.agents.buffers.object_state import ObjectStateRecorder
 from humanoidverse.utils.helpers import D435I_CONFIG
 from humanoidverse.carry_goal_sim2sim import (
@@ -2498,6 +2501,17 @@ class DirectPushController(PhaseController):
 
 @torch.no_grad()
 def run(args: argparse.Namespace) -> None:
+    policy_mode = os.environ.get("UFO_POLICY", "teacher").strip().lower()
+    if policy_mode not in ("teacher", "student"):
+        raise ValueError("UFO_POLICY must be 'teacher' or 'student'")
+    student_checkpoint = os.environ.get("UFO_STUDENT_CHECKPOINT")
+    teacher_compare = os.environ.get("UFO_TEACHER_COMPARE", "0") == "1"
+    evaluation_enabled = os.environ.get("UFO_EVALUATE", "0") == "1"
+    student_required = policy_mode == "student" or teacher_compare
+    if teacher_compare and policy_mode != "student":
+        raise ValueError("UFO_TEACHER_COMPARE=1 requires UFO_POLICY=student")
+    if student_required and not student_checkpoint:
+        raise ValueError("UFO_STUDENT_CHECKPOINT is required for Student policy or teacher comparison")
     robot_training = load_robot_training_spec(args.robot_config)
     joint_names = list(robot_training.robot.control_joint_names)
     box_cfg = _load_box_config(args.box_config)
@@ -2525,7 +2539,7 @@ def run(args: argparse.Namespace) -> None:
     if args.box_condim is not None:
         box_cfg = dict(box_cfg, sim2sim_box_condim=args.box_condim)
     collect_object_state = os.environ.get("UFO_COLLECT_OBJECT_STATE", "0") == "1"
-    capture_d435i = collect_object_state or os.environ.get("UFO_D435I_CAPTURE", "0") == "1"
+    capture_d435i = collect_object_state or student_required or os.environ.get("UFO_D435I_CAPTURE", "0") == "1"
     model = _build_model(
         Path(robot_training.robot.xml_path),
         box_cfg,
@@ -2560,9 +2574,36 @@ def run(args: argparse.Namespace) -> None:
     _motion_key, motion = _load_motion(args.motion_cache, args.motion_id)
 
     device = torch.device(args.device)
+    behavior_schedule, behavior_metadata = load_behavior_schedule(
+        os.environ.get("UFO_BEHAVIOR_SCHEDULE"), device,
+    )
+    if behavior_metadata is not None and "fall_at_seconds" in behavior_metadata:
+        args.fall_at_seconds = float(behavior_metadata["fall_at_seconds"])
+        args.fall_side = behavior_metadata["fall_side"]
     policy = load_model_from_checkpoint_dir(
-        args.model_folder / "checkpoint", device=device.type, strict=False
+        args.model_folder / "checkpoint", device="cpu", strict=False
     ).to(device).eval()
+    student_policy = (
+        StudentPolicy(Path(student_checkpoint), device=device)
+        if student_required else None
+    )
+    student_action_target = (
+        str(student_policy.action_target) if student_policy is not None else None
+    )
+    if student_action_target not in (None, "raw_action", "current_action"):
+        raise ValueError(
+            "StudentPolicy.action_target must be 'raw_action' or 'current_action'; "
+            f"got {student_action_target!r}"
+        )
+    if teacher_compare and student_action_target != "raw_action":
+        raise ValueError("UFO_TEACHER_COMPARE=1 requires a Student raw_action target")
+    student_current_action_target = (
+        policy_mode == "student" and student_action_target == "current_action"
+    )
+    rollout_evaluation = (
+        RolloutEvaluation("push_box", teacher_compare, student_policy=student_policy)
+        if evaluation_enabled or teacher_compare else None
+    )
     expected_state_dim = 2 * len(joint_names) + 40
     if int(policy.obs_space["state"].shape[0]) != expected_state_dim:
         raise ValueError(
@@ -2975,6 +3016,7 @@ def run(args: argparse.Namespace) -> None:
             actor=policy._actor,
             post_success_steps=int(os.environ.get("UFO_POST_SUCCESS_STEPS", "100")),
             task="push_box",
+            episode_start_index=int(os.environ.get("UFO_EPISODE_START", "0")),
             metadata={
                 "checkpoint_path": str(args.model_folder.resolve()),
                 "seed": seed,
@@ -2985,6 +3027,8 @@ def run(args: argparse.Namespace) -> None:
                 "box_size": 2.0 * np.asarray(box_cfg["half_size"], dtype=np.float32),
                 "box_mass": float(box_cfg.get("mass", 1.25)),
                 "scene_parameters": {
+                    "behavior_schedule": behavior_metadata,
+                    "behavior_family": os.environ.get("UFO_BEHAVIOR_FAMILY"),
                     **vars(args),
                     "robot_xml": str(robot_training.robot.xml_path),
                     "box_config": box_cfg,
@@ -3047,6 +3091,8 @@ def run(args: argparse.Namespace) -> None:
             f"({args.relocate_box_offset[0]:.2f}, {args.relocate_box_offset[1]:.2f})m",
             flush=True,
         )
+    if rollout_evaluation is not None:
+        rollout_evaluation.capture_initial(data, configured_goal)
     viewer_context = (
         mujoco.viewer.launch_passive(model, data, key_callback=key_callback)
         if args.viewer
@@ -3108,6 +3154,8 @@ def run(args: argparse.Namespace) -> None:
                 )
                 observer.reset_history()
                 controller.reset()
+                if student_policy is not None:
+                    student_policy.reset()
                 contact_hysteresis.reset()
                 data.xfrc_applied[:] = 0.0
                 scheduled_fall_injected = False
@@ -3221,25 +3269,57 @@ def run(args: argparse.Namespace) -> None:
                 goal_direction=goal[:2] - box_pos[:2],
                 z=z,
             )
+            if behavior_schedule is not None and not (
+                behavior_metadata["preserve_recovery"]
+                and controller.phase in ("get_up", "get_up_stand")
+            ):
+                latent, mode = behavior_latent(behavior_schedule, step)
             if object_state_recorder is not None:
                 policy_observation_snapshot = {
                     key: value.clone() for key, value in policy_observation.items()
                 }
-            raw_action = policy.act(policy_observation, latent, mean=True)[0].detach().cpu().numpy()
-            if object_state_recorder is not None:
-                actor_prompt_snapshot = object_state_recorder.actor_prompt
-            current_action = np.clip(raw_action * float(robot_training.normalize_action_to), -args.action_clip, args.action_clip)
-            q_target = np.clip(defaults + current_action * target_scale, limits[:, 0], limits[:, 1])
             d435i_rgb = d435i_depth = None
+            visibility = {}
             if d435i_renderer is not None:
                 d435i_rgb, d435i_depth, visibility = _render_d435i(
                     d435i_renderer,
                     data,
-                    render_rgb=not collect_object_state or args.save_mp4,
+                    render_rgb=bool(args.save_mp4),
                     box_geom_id=box_geom_id if object_state_recorder is not None else None,
                     goal_geom_id=goal_geom_id,
                     scene_option=d435i_scene_option,
                 )
+            if student_policy is not None:
+                student_policy.begin_step(d435i_depth)
+            student_raw = None
+            if student_policy is not None:
+                student_raw = (
+                    student_policy.act(
+                        policy_observation, latent, mean=True, advance=True
+                    )[0].detach().cpu().numpy()
+                )
+            teacher_raw = None
+            if policy_mode == "teacher" or teacher_compare:
+                teacher_raw = (
+                    policy.act(policy_observation, latent, mean=True)[0]
+                    .detach().cpu().numpy()
+                )
+            if policy_mode == "student":
+                raw_action = student_raw
+            else:
+                raw_action = teacher_raw
+            if teacher_compare:
+                rollout_evaluation.compare(
+                    student_raw, teacher_raw, observation=policy_observation,
+                    z=latent, teacher=policy,
+                )
+            if object_state_recorder is not None:
+                actor_prompt_snapshot = object_state_recorder.actor_prompt
+            current_action = np.clip(raw_action * float(robot_training.normalize_action_to), -args.action_clip, args.action_clip)
+            q_target = np.clip(defaults + current_action * target_scale, limits[:, 0], limits[:, 1])
+            if student_policy is not None:
+                student_policy.record_execution(current_action, q_target)
+            if d435i_renderer is not None:
                 if object_state_recorder is not None:
                     object_state_recorder.append(
                         {
@@ -3288,7 +3368,7 @@ def run(args: argparse.Namespace) -> None:
                         renderer.update_scene(data, camera=camera)
                         frame = np.asarray(renderer.render()).copy()
                         frame = _compose_d435i_video_frame(frame, d435i_rgb, d435i_depth)
-                        video_writer.add_image(_annotate_video_frame(frame, video_label))
+                        video_writer.add_image(_annotate_video_frame(frame, rollout_evaluation.video_label(video_label or "rollout", controller, step + 1) if rollout_evaluation is not None else video_label))
                         capture_accumulator -= 1.0
 
             if args.box_drop_force_n > 0.0 and drop_start_step is None:
@@ -3383,6 +3463,11 @@ def run(args: argparse.Namespace) -> None:
                 object_state_recorder.ever_completed |= controller.phase in ("complete", "push_direct_stop")
                 object_state_recorder.update_success(post_metrics, controller, goal_height=ground_height)
 
+            if rollout_evaluation is not None:
+                rollout_evaluation.update(
+                    post_metrics, controller, goal_height=ground_height,
+                    time_s=float(data.time), step=step + 1,
+                )
             if trace_writer is not None:
                 post_object_lin_vel, post_object_ang_vel = _world_body_velocity(model, data, box_body_id)
                 trace_writer.writerow(
@@ -3691,9 +3776,17 @@ def run(args: argparse.Namespace) -> None:
                             radius=args.reposition_marker_radius,
                         )
                     frame = np.asarray(renderer.render()).copy()
-                    video_writer.add_image(_annotate_video_frame(frame, video_label))
+                    video_writer.add_image(_annotate_video_frame(frame, rollout_evaluation.video_label(video_label or "rollout", controller, step + 1) if rollout_evaluation is not None else video_label))
                     capture_accumulator -= 1.0
 
+        if object_state_recorder is not None and object_state_recorder.post_success_complete:
+            termination_reason = "task_complete"
+        elif args.max_steps > 0 and step >= args.max_steps:
+            termination_reason = "max_steps"
+        elif args.viewer:
+            termination_reason = "viewer_closed"
+        else:
+            termination_reason = "normal_exit"
         if object_state_recorder is not None:
             if object_state_recorder.post_success_complete:
                 recording_termination_reason = "task_complete"
@@ -3719,6 +3812,18 @@ def run(args: argparse.Namespace) -> None:
         event_path = args.output_path.with_suffix(".events.json")
         event_path.write_text(json.dumps(event_log, indent=2), encoding="utf-8")
         print(f"[disturbance] event log saved to {event_path}", flush=True)
+    if rollout_evaluation is not None:
+        evaluation_base = args.summary_path if args.summary_path is not None else args.output_path
+        evaluation_path = os.environ.get("UFO_EVALUATION_SUMMARY")
+        if evaluation_path:
+            evaluation_path = Path(evaluation_path)
+        else:
+            evaluation_path = evaluation_base.with_suffix(".evaluation.json")
+        evaluation_path.parent.mkdir(parents=True, exist_ok=True)
+        rollout_evaluation.save(evaluation_path, termination_reason)
+        if student_policy is not None and evaluation_enabled:
+            student_trace_path = evaluation_base.with_suffix(".student.npz")
+            student_policy.save_trace(student_trace_path)
     if args.summary_path is not None:
         summary = _summarize_speed_rollout(rollout_history, final_phase=controller.phase)
         summary.update(
