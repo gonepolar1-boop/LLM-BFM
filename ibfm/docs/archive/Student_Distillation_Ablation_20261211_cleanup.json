@@ -30133,77 +30133,58 @@
   ],
   "finalized_unix": 1796921196.0396895,
   "retained_inventory": {
-    "original_teacher_tasks270": {
+    "teacher_tasks90": {
       "paths": [
-        "ibfm/data/ibfm_teacher_tasks_270_v1"
+        "ibfm/data/ibfm_teacher_90_episodes"
       ],
-      "allocated_bytes_hardlinks_counted_once": 5185077248
+      "allocated_bytes_hardlinks_counted_once": 1713659904
     },
-    "original_teacher_behavior90": {
+    "teacher_tasks180": {
       "paths": [
-        "ibfm/data/ibfm_teacher_behavior_90_v1"
+        "ibfm/data/ibfm_teacher_180_episodes"
       ],
-      "allocated_bytes_hardlinks_counted_once": 2088210432
+      "allocated_bytes_hardlinks_counted_once": 3471126528
+    },
+    "teacher_behavior90": {
+      "paths": [
+        "ibfm/data/ibfm_teacher_behavior_90_episodes"
+      ],
+      "allocated_bytes_hardlinks_counted_once": 2088116224
     },
     "goal_reference3": {
       "paths": [
-        "ibfm/data/ibfm_goal_reference_3_v1"
+        "ibfm/data/ibfm_goal_reference_3_episodes"
       ],
-      "allocated_bytes_hardlinks_counted_once": 138739712
+      "allocated_bytes_hardlinks_counted_once": 138731520
     },
-    "counterfactual_tasks270": {
+    "counterfactual270": {
       "paths": [
-        "ibfm/data/student_tasks270_cf4_v1"
+        "ibfm/data/ibfm_teacher_counterfactual_270_k4"
       ],
       "allocated_bytes_hardlinks_counted_once": 1835859968
     },
-    "counterfactual_tasks270_behavior90_with_hardlinked_shards": {
+    "counterfactual360": {
       "paths": [
-        "ibfm/data/student_tasks270_behavior90_cf4_v1",
-        "ibfm/data/student_tasks270_behavior90_cf4_v1_shards"
+        "ibfm/data/ibfm_teacher_counterfactual_360_k4"
       ],
-      "allocated_bytes_hardlinks_counted_once": 2836918272
+      "allocated_bytes_hardlinks_counted_once": 2454155264
     },
-    "all_training_and_reference_data_total": {
+    "experiment_records_and_collection_csv": {
       "paths": [
-        "ibfm/data"
+        "ibfm/runs/student_ablation_v1"
       ],
-      "allocated_bytes_hardlinks_counted_once": 12084813824
+      "allocated_bytes_hardlinks_counted_once": 555859968
     },
     "official_motion_resources": {
       "paths": [
         "ibfm/cache/motion_data"
       ],
       "allocated_bytes_hardlinks_counted_once": 371748864
-    },
-    "validation_metrics_summaries_scenes": {
-      "paths": [
-        "ibfm/runs/student_ablation_v1/evaluation/validation"
-      ],
-      "allocated_bytes_hardlinks_counted_once": 5783552
-    },
-    "clean_test_metrics_summaries_scenes": {
-      "paths": [
-        "ibfm/runs/student_ablation_v1/evaluation/test"
-      ],
-      "allocated_bytes_hardlinks_counted_once": 4788224
-    },
-    "noise_test_metrics_summaries_scenes": {
-      "paths": [
-        "ibfm/runs/student_ablation_v1/evaluation/test_sensor_noise"
-      ],
-      "allocated_bytes_hardlinks_counted_once": 4132864
-    },
-    "behavior_metrics_summaries_protocol": {
-      "paths": [
-        "ibfm/runs/student_ablation_v1/behavior_eval_b_v1"
-      ],
-      "allocated_bytes_hardlinks_counted_once": 8278016
     }
   },
   "retained_inventory_note": "Current inventory after evaluation trace cleanup; rows overlap, training/reference total includes original and CF rows. No evaluation HDF5/CSV/NPZ retained. Collection-side363 CSV retained.",
   "report_path": "ibfm/docs/archive/Student_Distillation_Ablation_20261211.md",
-  "report_sha256": "b6e37e3217c3d7d0bd7b53b1ef554031e9c66bb1cfabcb92be4d34fbc882e547",
+  "report_sha256": "4e33fc52901cc3c76d08ce03964821856b3134bdf0a269851994eb07e871e7df",
   "additional_cleanup_phases": [
     {
       "authorized_scope": "Evaluation HDF5 and per-control-cycle CSV/NPZ traces only. No reconstruction. Collection-side363 CSV and all ibfm/data retained.",
@@ -30294,6 +30275,87 @@
       "commit": "3d50758a3edd9eef8755f1ead99484646d938eea",
       "sha256": "5bc2848a4eff0192b46a8e6dba55e3ad0d689b0260f76b2adc101b3c42b3aed9",
       "scope": "Initial archive before evaluation-trace cleanup"
+    },
+    {
+      "commit": "6720a5b7a06426914a62b9e335ee192b1d390897",
+      "sha256": "b6e37e3217c3d7d0bd7b53b1ef554031e9c66bb1cfabcb92be4d34fbc882e547",
+      "scope": "Before consolidating into primary repository"
     }
-  ]
+  ],
+  "workspace_consolidation": {
+    "main_project": "/data/zhuobuzhen/I-BFM-Code",
+    "former_project": "/data/zhuobuzhen/I-BFM-Code-student-ablation",
+    "former_project_removed": true,
+    "manifest": "ibfm/runs/student_ablation_v1/workspace_migration_20261211.json",
+    "additional_main_snapshot_files_deleted": 12
+  },
+  "retained_inventory_before_workspace_consolidation": {
+    "original_teacher_tasks270": {
+      "paths": [
+        "ibfm/data/ibfm_teacher_tasks_270_v1"
+      ],
+      "allocated_bytes_hardlinks_counted_once": 5185077248
+    },
+    "original_teacher_behavior90": {
+      "paths": [
+        "ibfm/data/ibfm_teacher_behavior_90_v1"
+      ],
+      "allocated_bytes_hardlinks_counted_once": 2088210432
+    },
+    "goal_reference3": {
+      "paths": [
+        "ibfm/data/ibfm_goal_reference_3_v1"
+      ],
+      "allocated_bytes_hardlinks_counted_once": 138739712
+    },
+    "counterfactual_tasks270": {
+      "paths": [
+        "ibfm/data/student_tasks270_cf4_v1"
+      ],
+      "allocated_bytes_hardlinks_counted_once": 1835859968
+    },
+    "counterfactual_tasks270_behavior90_with_hardlinked_shards": {
+      "paths": [
+        "ibfm/data/student_tasks270_behavior90_cf4_v1",
+        "ibfm/data/student_tasks270_behavior90_cf4_v1_shards"
+      ],
+      "allocated_bytes_hardlinks_counted_once": 2836918272
+    },
+    "all_training_and_reference_data_total": {
+      "paths": [
+        "ibfm/data"
+      ],
+      "allocated_bytes_hardlinks_counted_once": 12084813824
+    },
+    "official_motion_resources": {
+      "paths": [
+        "ibfm/cache/motion_data"
+      ],
+      "allocated_bytes_hardlinks_counted_once": 371748864
+    },
+    "validation_metrics_summaries_scenes": {
+      "paths": [
+        "ibfm/runs/student_ablation_v1/evaluation/validation"
+      ],
+      "allocated_bytes_hardlinks_counted_once": 5783552
+    },
+    "clean_test_metrics_summaries_scenes": {
+      "paths": [
+        "ibfm/runs/student_ablation_v1/evaluation/test"
+      ],
+      "allocated_bytes_hardlinks_counted_once": 4788224
+    },
+    "noise_test_metrics_summaries_scenes": {
+      "paths": [
+        "ibfm/runs/student_ablation_v1/evaluation/test_sensor_noise"
+      ],
+      "allocated_bytes_hardlinks_counted_once": 4132864
+    },
+    "behavior_metrics_summaries_protocol": {
+      "paths": [
+        "ibfm/runs/student_ablation_v1/behavior_eval_b_v1"
+      ],
+      "allocated_bytes_hardlinks_counted_once": 8278016
+    }
+  }
 }

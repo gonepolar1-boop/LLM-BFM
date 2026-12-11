@@ -1,0 +1,2761 @@
+{
+  "dataset": "ibfm_teacher_tasks_270_v1",
+  "schema_version": 3,
+  "original_90_or_270_recovered": false,
+  "planned_episodes": 270,
+  "teacher_checkpoint": "../checkpoints/ibfm-166m",
+  "max_steps": 3000,
+  "post_success_steps": 100,
+  "training_only": true,
+  "collection_complete": true,
+  "episodes": [
+    {
+      "task": "push_box",
+      "index": 0,
+      "seed": 6160000,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1694581958212393,
+      "goal_offset_x": 2.093813975808134,
+      "goal_offset_y": 0.047371459224932744
+    },
+    {
+      "task": "push_box",
+      "index": 1,
+      "seed": 6160001,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1939573798531227,
+      "goal_offset_x": 1.9767228604116365,
+      "goal_offset_y": 0.06888544378580663
+    },
+    {
+      "task": "push_box",
+      "index": 2,
+      "seed": 6160002,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1635865277798323,
+      "goal_offset_x": 1.9338079981605074,
+      "goal_offset_y": 0.23531545665468295
+    },
+    {
+      "task": "push_box",
+      "index": 3,
+      "seed": 6160003,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9596016815332237,
+      "goal_offset_x": 1.9745414530509446,
+      "goal_offset_y": 0.21467361466573648
+    },
+    {
+      "task": "push_box",
+      "index": 4,
+      "seed": 6160004,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1556634493980638,
+      "goal_offset_x": 1.8065435451679137,
+      "goal_offset_y": -0.25863905679772314
+    },
+    {
+      "task": "push_box",
+      "index": 5,
+      "seed": 6160005,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0442693707001913,
+      "goal_offset_x": 1.9107813814902197,
+      "goal_offset_y": 0.09181404941071042
+    },
+    {
+      "task": "push_box",
+      "index": 6,
+      "seed": 6160006,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.004165983592914,
+      "goal_offset_x": 2.151461255473862,
+      "goal_offset_y": -0.08153697846009025
+    },
+    {
+      "task": "push_box",
+      "index": 7,
+      "seed": 6160007,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1421892549745536,
+      "goal_offset_x": 1.8612485765482603,
+      "goal_offset_y": 0.10797098940244626
+    },
+    {
+      "task": "push_box",
+      "index": 8,
+      "seed": 6160008,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.162960769709064,
+      "goal_offset_x": 2.0778721250234327,
+      "goal_offset_y": -0.05100798462352302
+    },
+    {
+      "task": "push_box",
+      "index": 9,
+      "seed": 6160009,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.125323470979942,
+      "goal_offset_x": 2.0952991639661267,
+      "goal_offset_y": -0.013089992376402071
+    },
+    {
+      "task": "push_box",
+      "index": 10,
+      "seed": 6160010,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1208898705085855,
+      "goal_offset_x": 1.934289409049786,
+      "goal_offset_y": 0.2840055200562455
+    },
+    {
+      "task": "push_box",
+      "index": 11,
+      "seed": 6160011,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9527077836332589,
+      "goal_offset_x": 2.181254657746429,
+      "goal_offset_y": -0.11547706223693052
+    },
+    {
+      "task": "push_box",
+      "index": 12,
+      "seed": 6160012,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0551023225788654,
+      "goal_offset_x": 1.9050610775477739,
+      "goal_offset_y": 0.14489867164981057
+    },
+    {
+      "task": "push_box",
+      "index": 13,
+      "seed": 6160013,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1282039925418792,
+      "goal_offset_x": 2.1888739030477464,
+      "goal_offset_y": -0.21704794691736704
+    },
+    {
+      "task": "push_box",
+      "index": 14,
+      "seed": 6160014,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0651975345310263,
+      "goal_offset_x": 1.9991602022503394,
+      "goal_offset_y": -0.28998682414456584
+    },
+    {
+      "task": "push_box",
+      "index": 15,
+      "seed": 6160015,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9340135163908927,
+      "goal_offset_x": 2.1080715699002823,
+      "goal_offset_y": 0.1302158670248963
+    },
+    {
+      "task": "push_box",
+      "index": 16,
+      "seed": 6160016,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.8480615352275336,
+      "goal_offset_x": 2.0086405368680222,
+      "goal_offset_y": -0.11684535123332232
+    },
+    {
+      "task": "push_box",
+      "index": 17,
+      "seed": 6160017,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0764939434868226,
+      "goal_offset_x": 2.0939845694480255,
+      "goal_offset_y": 0.16780683730571055
+    },
+    {
+      "task": "push_box",
+      "index": 18,
+      "seed": 6160018,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1590501602792531,
+      "goal_offset_x": 1.9002930043283501,
+      "goal_offset_y": 0.11950930704149393
+    },
+    {
+      "task": "push_box",
+      "index": 19,
+      "seed": 6160019,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0818904572840635,
+      "goal_offset_x": 1.990012610435637,
+      "goal_offset_y": 0.07756182665258371
+    },
+    {
+      "task": "push_box",
+      "index": 20,
+      "seed": 6160020,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0746048290004437,
+      "goal_offset_x": 2.172633779824341,
+      "goal_offset_y": -0.08364884781295948
+    },
+    {
+      "task": "push_box",
+      "index": 21,
+      "seed": 6160021,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0669201683689162,
+      "goal_offset_x": 1.9338394599688975,
+      "goal_offset_y": 0.18293418146214663
+    },
+    {
+      "task": "push_box",
+      "index": 22,
+      "seed": 6160022,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.05716996301899,
+      "goal_offset_x": 1.8598361671439552,
+      "goal_offset_y": -0.18543083853674047
+    },
+    {
+      "task": "push_box",
+      "index": 23,
+      "seed": 6160023,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.067423825948146,
+      "goal_offset_x": 1.8740521637448575,
+      "goal_offset_y": 0.13878563347339734
+    },
+    {
+      "task": "push_box",
+      "index": 24,
+      "seed": 6160024,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9226777047191234,
+      "goal_offset_x": 1.8154658187890598,
+      "goal_offset_y": 0.22470313160525784
+    },
+    {
+      "task": "push_box",
+      "index": 25,
+      "seed": 6160025,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.181232295516935,
+      "goal_offset_x": 2.190099303044842,
+      "goal_offset_y": -0.2073946271916068
+    },
+    {
+      "task": "push_box",
+      "index": 26,
+      "seed": 6160026,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0938564523200018,
+      "goal_offset_x": 2.163041319260027,
+      "goal_offset_y": 0.1565916521743681
+    },
+    {
+      "task": "push_box",
+      "index": 27,
+      "seed": 6160027,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1104200079298776,
+      "goal_offset_x": 1.9649007400299083,
+      "goal_offset_y": 0.09344896480592868
+    },
+    {
+      "task": "push_box",
+      "index": 28,
+      "seed": 6160028,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0876417648719994,
+      "goal_offset_x": 2.06790846318032,
+      "goal_offset_y": 0.04256088176058853
+    },
+    {
+      "task": "push_box",
+      "index": 29,
+      "seed": 6160029,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9388317151739857,
+      "goal_offset_x": 1.9752554087518885,
+      "goal_offset_y": 0.11009884135739306
+    },
+    {
+      "task": "push_box",
+      "index": 30,
+      "seed": 6160030,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9528155852348215,
+      "goal_offset_x": 2.0623051955162928,
+      "goal_offset_y": 0.17804765456737137
+    },
+    {
+      "task": "push_box",
+      "index": 31,
+      "seed": 6160031,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.8079436629792611,
+      "goal_offset_x": 1.9324520254317876,
+      "goal_offset_y": 0.03617966112704407
+    },
+    {
+      "task": "push_box",
+      "index": 32,
+      "seed": 6160032,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0116398028601268,
+      "goal_offset_x": 1.9323407219163689,
+      "goal_offset_y": -0.06028843302444936
+    },
+    {
+      "task": "push_box",
+      "index": 33,
+      "seed": 6160033,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9498162355331682,
+      "goal_offset_x": 1.9638315215164757,
+      "goal_offset_y": -0.2002689696223809
+    },
+    {
+      "task": "push_box",
+      "index": 34,
+      "seed": 6160034,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.8199869699386393,
+      "goal_offset_x": 2.182531228502293,
+      "goal_offset_y": 0.18776994105461037
+    },
+    {
+      "task": "push_box",
+      "index": 35,
+      "seed": 6160035,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1274516747553252,
+      "goal_offset_x": 1.9771859705746568,
+      "goal_offset_y": -0.24611522779955425
+    },
+    {
+      "task": "push_box",
+      "index": 36,
+      "seed": 6160036,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1400608000558108,
+      "goal_offset_x": 2.0941396646868164,
+      "goal_offset_y": -0.054126791358645815
+    },
+    {
+      "task": "push_box",
+      "index": 37,
+      "seed": 6160037,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1693696646082457,
+      "goal_offset_x": 2.093634357846011,
+      "goal_offset_y": 0.10917009079819767
+    },
+    {
+      "task": "push_box",
+      "index": 38,
+      "seed": 6160038,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9870880256138672,
+      "goal_offset_x": 2.118747940201276,
+      "goal_offset_y": 0.05408967587347413
+    },
+    {
+      "task": "push_box",
+      "index": 39,
+      "seed": 6160039,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.112792095607079,
+      "goal_offset_x": 1.9815502730581398,
+      "goal_offset_y": -0.17977134186300398
+    },
+    {
+      "task": "push_box",
+      "index": 40,
+      "seed": 6160040,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9711516632116193,
+      "goal_offset_x": 1.9562131985948665,
+      "goal_offset_y": -0.21833432623506338
+    },
+    {
+      "task": "push_box",
+      "index": 41,
+      "seed": 6160041,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.032553053245613,
+      "goal_offset_x": 1.9550904177782464,
+      "goal_offset_y": -0.13124365665496887
+    },
+    {
+      "task": "push_box",
+      "index": 42,
+      "seed": 6160042,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1792592928340122,
+      "goal_offset_x": 1.9849171284649454,
+      "goal_offset_y": 0.11960992259761644
+    },
+    {
+      "task": "push_box",
+      "index": 43,
+      "seed": 6160043,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.089273443445209,
+      "goal_offset_x": 1.9216224529721078,
+      "goal_offset_y": 0.22135258233418803
+    },
+    {
+      "task": "push_box",
+      "index": 44,
+      "seed": 6160044,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.8519003524600339,
+      "goal_offset_x": 2.0959370427621744,
+      "goal_offset_y": -0.06677749760418428
+    },
+    {
+      "task": "push_box",
+      "index": 45,
+      "seed": 6160045,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1354224179792867,
+      "goal_offset_x": 1.9278607741572664,
+      "goal_offset_y": -0.2073279868680867
+    },
+    {
+      "task": "push_box",
+      "index": 46,
+      "seed": 6160046,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0125865104181533,
+      "goal_offset_x": 2.018104915720197,
+      "goal_offset_y": -0.07541261547259073
+    },
+    {
+      "task": "push_box",
+      "index": 47,
+      "seed": 6160047,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.058608105150351,
+      "goal_offset_x": 2.175518879138351,
+      "goal_offset_y": 0.0288246107348471
+    },
+    {
+      "task": "push_box",
+      "index": 48,
+      "seed": 6160048,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0935085441311163,
+      "goal_offset_x": 1.9081975016478956,
+      "goal_offset_y": -0.20860224878496492
+    },
+    {
+      "task": "push_box",
+      "index": 49,
+      "seed": 6160049,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0710099981039631,
+      "goal_offset_x": 2.085284856515739,
+      "goal_offset_y": 0.16149398979130108
+    },
+    {
+      "task": "push_box",
+      "index": 50,
+      "seed": 6160050,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1245753526171396,
+      "goal_offset_x": 2.1668858147124612,
+      "goal_offset_y": -0.2803038803471751
+    },
+    {
+      "task": "push_box",
+      "index": 51,
+      "seed": 6160051,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0969466442351596,
+      "goal_offset_x": 2.159642099769914,
+      "goal_offset_y": 0.20009168284388007
+    },
+    {
+      "task": "push_box",
+      "index": 52,
+      "seed": 6160052,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1657176933367754,
+      "goal_offset_x": 1.9669902961827916,
+      "goal_offset_y": 0.24879620699191712
+    },
+    {
+      "task": "push_box",
+      "index": 53,
+      "seed": 6160053,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1458490799938643,
+      "goal_offset_x": 1.9554736511812512,
+      "goal_offset_y": 0.12227790556089146
+    },
+    {
+      "task": "push_box",
+      "index": 54,
+      "seed": 6160054,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9577492827677792,
+      "goal_offset_x": 1.9912076324110584,
+      "goal_offset_y": -0.06624986553881304
+    },
+    {
+      "task": "push_box",
+      "index": 55,
+      "seed": 6160055,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.8468231727630117,
+      "goal_offset_x": 1.826688420428181,
+      "goal_offset_y": -0.2556417382402188
+    },
+    {
+      "task": "push_box",
+      "index": 56,
+      "seed": 6160056,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9189888740254186,
+      "goal_offset_x": 1.8041245548892082,
+      "goal_offset_y": -0.1089376201774
+    },
+    {
+      "task": "push_box",
+      "index": 57,
+      "seed": 6160057,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1044915079325206,
+      "goal_offset_x": 1.8903365299199064,
+      "goal_offset_y": 0.24332384040131377
+    },
+    {
+      "task": "push_box",
+      "index": 58,
+      "seed": 6160058,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9529481057762146,
+      "goal_offset_x": 1.872031756863929,
+      "goal_offset_y": 0.2322025586212217
+    },
+    {
+      "task": "push_box",
+      "index": 59,
+      "seed": 6160059,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0094214489419335,
+      "goal_offset_x": 2.16225641066749,
+      "goal_offset_y": -0.27222302789361214
+    },
+    {
+      "task": "push_box",
+      "index": 60,
+      "seed": 6160060,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1198670191955142,
+      "goal_offset_x": 1.9074990405890244,
+      "goal_offset_y": 0.21147389546058853
+    },
+    {
+      "task": "push_box",
+      "index": 61,
+      "seed": 6160061,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9686787780186725,
+      "goal_offset_x": 2.0612948118298213,
+      "goal_offset_y": 0.017232788518966036
+    },
+    {
+      "task": "push_box",
+      "index": 62,
+      "seed": 6160062,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.8647383387905337,
+      "goal_offset_x": 1.8820203297740306,
+      "goal_offset_y": 0.07888631350490732
+    },
+    {
+      "task": "push_box",
+      "index": 63,
+      "seed": 6160063,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0152514784239606,
+      "goal_offset_x": 1.8504145766015005,
+      "goal_offset_y": -0.16406145943250375
+    },
+    {
+      "task": "push_box",
+      "index": 64,
+      "seed": 6160064,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9256271883864484,
+      "goal_offset_x": 1.9977826739169748,
+      "goal_offset_y": 0.190487264161674
+    },
+    {
+      "task": "push_box",
+      "index": 65,
+      "seed": 6160065,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.8090351299916926,
+      "goal_offset_x": 2.1811768497086517,
+      "goal_offset_y": 0.14603033669478938
+    },
+    {
+      "task": "push_box",
+      "index": 66,
+      "seed": 6160066,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0984935385540133,
+      "goal_offset_x": 1.8374059421200224,
+      "goal_offset_y": 0.04604524258955306
+    },
+    {
+      "task": "push_box",
+      "index": 67,
+      "seed": 6160067,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.85864078094947,
+      "goal_offset_x": 2.046637839907023,
+      "goal_offset_y": -0.22905103782491462
+    },
+    {
+      "task": "push_box",
+      "index": 68,
+      "seed": 6160068,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.976446753869437,
+      "goal_offset_x": 2.054034992034432,
+      "goal_offset_y": 0.15194553509316971
+    },
+    {
+      "task": "push_box",
+      "index": 69,
+      "seed": 6160069,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1798969022610661,
+      "goal_offset_x": 1.8548903885920958,
+      "goal_offset_y": 0.08780205263719898
+    },
+    {
+      "task": "push_box",
+      "index": 70,
+      "seed": 6160070,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0834297038718466,
+      "goal_offset_x": 2.1929730646992187,
+      "goal_offset_y": 0.17785679202200794
+    },
+    {
+      "task": "push_box",
+      "index": 71,
+      "seed": 6160071,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1906834907426984,
+      "goal_offset_x": 2.1457158214398957,
+      "goal_offset_y": 0.10817959428055135
+    },
+    {
+      "task": "push_box",
+      "index": 72,
+      "seed": 6160072,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1724756495905475,
+      "goal_offset_x": 1.8315691538416243,
+      "goal_offset_y": 0.25246567597342945
+    },
+    {
+      "task": "push_box",
+      "index": 73,
+      "seed": 6160073,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9737195409142052,
+      "goal_offset_x": 1.9672529310933957,
+      "goal_offset_y": 0.09202378342126538
+    },
+    {
+      "task": "push_box",
+      "index": 74,
+      "seed": 6160074,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9385167437422355,
+      "goal_offset_x": 1.9621735381860095,
+      "goal_offset_y": -0.029361368667941534
+    },
+    {
+      "task": "push_box",
+      "index": 75,
+      "seed": 6160075,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9921030249814822,
+      "goal_offset_x": 1.9110734598735906,
+      "goal_offset_y": 0.017091632699965942
+    },
+    {
+      "task": "push_box",
+      "index": 76,
+      "seed": 6160076,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1968771886726786,
+      "goal_offset_x": 2.060153252374772,
+      "goal_offset_y": 0.2768491905539791
+    },
+    {
+      "task": "push_box",
+      "index": 77,
+      "seed": 6160077,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1266787680181456,
+      "goal_offset_x": 2.07188001586271,
+      "goal_offset_y": -0.13974627062191183
+    },
+    {
+      "task": "push_box",
+      "index": 78,
+      "seed": 6160078,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9527703626027229,
+      "goal_offset_x": 1.8859041021666605,
+      "goal_offset_y": 0.2850640339462979
+    },
+    {
+      "task": "push_box",
+      "index": 79,
+      "seed": 6160079,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9447348836920741,
+      "goal_offset_x": 1.8926552016306852,
+      "goal_offset_y": 0.14922752273904083
+    },
+    {
+      "task": "push_box",
+      "index": 80,
+      "seed": 6160080,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1151396369908904,
+      "goal_offset_x": 2.1230097010622444,
+      "goal_offset_y": -0.1015576001256289
+    },
+    {
+      "task": "push_box",
+      "index": 81,
+      "seed": 6160081,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1392071092391096,
+      "goal_offset_x": 1.9533815407296509,
+      "goal_offset_y": -0.09005186370208873
+    },
+    {
+      "task": "push_box",
+      "index": 82,
+      "seed": 6160082,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.8721653125018549,
+      "goal_offset_x": 1.9728642691668705,
+      "goal_offset_y": -0.0653985080642045
+    },
+    {
+      "task": "push_box",
+      "index": 83,
+      "seed": 6160083,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0853755975427304,
+      "goal_offset_x": 2.175618190058592,
+      "goal_offset_y": -0.17468001795785973
+    },
+    {
+      "task": "push_box",
+      "index": 84,
+      "seed": 6160084,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1740089579280055,
+      "goal_offset_x": 1.9880322248490963,
+      "goal_offset_y": 0.29362565017955927
+    },
+    {
+      "task": "push_box",
+      "index": 85,
+      "seed": 6160085,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9936461903204544,
+      "goal_offset_x": 1.916402136533674,
+      "goal_offset_y": 0.05033975064637208
+    },
+    {
+      "task": "push_box",
+      "index": 86,
+      "seed": 6160086,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9697341813451289,
+      "goal_offset_x": 1.8514231443901912,
+      "goal_offset_y": 0.2737709933420736
+    },
+    {
+      "task": "push_box",
+      "index": 87,
+      "seed": 6160087,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.070140178137867,
+      "goal_offset_x": 1.9975631018996713,
+      "goal_offset_y": -0.13013615673519144
+    },
+    {
+      "task": "push_box",
+      "index": 88,
+      "seed": 6160088,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.074275793355267,
+      "goal_offset_x": 2.0082449770046673,
+      "goal_offset_y": -0.2393552411919759
+    },
+    {
+      "task": "push_box",
+      "index": 89,
+      "seed": 6160089,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0706990360291664,
+      "goal_offset_x": 2.1359665052177053,
+      "goal_offset_y": 0.24751889130562915
+    },
+    {
+      "task": "carry_box",
+      "index": 0,
+      "seed": 6160100,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.27167894060371095
+    },
+    {
+      "task": "carry_box",
+      "index": 1,
+      "seed": 6160101,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.7591405717831864
+    },
+    {
+      "task": "carry_box",
+      "index": 2,
+      "seed": 6160102,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.645700485107381
+    },
+    {
+      "task": "carry_box",
+      "index": 3,
+      "seed": 6160103,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.776937606139674
+    },
+    {
+      "task": "carry_box",
+      "index": 4,
+      "seed": 6160104,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.2721379738430587
+    },
+    {
+      "task": "carry_box",
+      "index": 5,
+      "seed": 6160105,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.1758872754943548
+    },
+    {
+      "task": "carry_box",
+      "index": 6,
+      "seed": 6160106,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.16998160295937595
+    },
+    {
+      "task": "carry_box",
+      "index": 7,
+      "seed": 6160107,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.3008772232790431
+    },
+    {
+      "task": "carry_box",
+      "index": 8,
+      "seed": 6160108,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.5558023402929764
+    },
+    {
+      "task": "carry_box",
+      "index": 9,
+      "seed": 6160109,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.5450924374526238
+    },
+    {
+      "task": "carry_box",
+      "index": 10,
+      "seed": 6160110,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.6454028555071017
+    },
+    {
+      "task": "carry_box",
+      "index": 11,
+      "seed": 6160111,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.19856524971559122
+    },
+    {
+      "task": "carry_box",
+      "index": 12,
+      "seed": 6160112,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.7717406788511583
+    },
+    {
+      "task": "carry_box",
+      "index": 13,
+      "seed": 6160113,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.7001906320935064
+    },
+    {
+      "task": "carry_box",
+      "index": 14,
+      "seed": 6160114,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.6699650728744725
+    },
+    {
+      "task": "carry_box",
+      "index": 15,
+      "seed": 6160115,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.36890629325665686
+    },
+    {
+      "task": "carry_box",
+      "index": 16,
+      "seed": 6160116,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.7952216524214543
+    },
+    {
+      "task": "carry_box",
+      "index": 17,
+      "seed": 6160117,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.39264647721879586
+    },
+    {
+      "task": "carry_box",
+      "index": 18,
+      "seed": 6160118,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.28916701404124284
+    },
+    {
+      "task": "carry_box",
+      "index": 19,
+      "seed": 6160119,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.5033448686005899
+    },
+    {
+      "task": "carry_box",
+      "index": 20,
+      "seed": 6160120,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.43716086687321387
+    },
+    {
+      "task": "carry_box",
+      "index": 21,
+      "seed": 6160121,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.18089192027986878
+    },
+    {
+      "task": "carry_box",
+      "index": 22,
+      "seed": 6160122,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.4323411416073617
+    },
+    {
+      "task": "carry_box",
+      "index": 23,
+      "seed": 6160123,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.5789301720750858
+    },
+    {
+      "task": "carry_box",
+      "index": 24,
+      "seed": 6160124,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.6153802810554431
+    },
+    {
+      "task": "carry_box",
+      "index": 25,
+      "seed": 6160125,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.22437723309723184
+    },
+    {
+      "task": "carry_box",
+      "index": 26,
+      "seed": 6160126,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.25980524691310075
+    },
+    {
+      "task": "carry_box",
+      "index": 27,
+      "seed": 6160127,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.7191040962896765
+    },
+    {
+      "task": "carry_box",
+      "index": 28,
+      "seed": 6160128,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.40984945586097377
+    },
+    {
+      "task": "carry_box",
+      "index": 29,
+      "seed": 6160129,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.21074603206655024
+    },
+    {
+      "task": "carry_box",
+      "index": 30,
+      "seed": 6160130,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.3201328643457507
+    },
+    {
+      "task": "carry_box",
+      "index": 31,
+      "seed": 6160131,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.17393978779490235
+    },
+    {
+      "task": "carry_box",
+      "index": 32,
+      "seed": 6160132,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.36375354575090213
+    },
+    {
+      "task": "carry_box",
+      "index": 33,
+      "seed": 6160133,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.2822516212660985
+    },
+    {
+      "task": "carry_box",
+      "index": 34,
+      "seed": 6160134,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.15714815991421646
+    },
+    {
+      "task": "carry_box",
+      "index": 35,
+      "seed": 6160135,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.3618547693011618
+    },
+    {
+      "task": "carry_box",
+      "index": 36,
+      "seed": 6160136,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.32911376156895455
+    },
+    {
+      "task": "carry_box",
+      "index": 37,
+      "seed": 6160137,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.19448111525230657
+    },
+    {
+      "task": "carry_box",
+      "index": 38,
+      "seed": 6160138,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.7824545446946178
+    },
+    {
+      "task": "carry_box",
+      "index": 39,
+      "seed": 6160139,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.3773586142032679
+    },
+    {
+      "task": "carry_box",
+      "index": 40,
+      "seed": 6160140,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.6525960159548644
+    },
+    {
+      "task": "carry_box",
+      "index": 41,
+      "seed": 6160141,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.48339737818017037
+    },
+    {
+      "task": "carry_box",
+      "index": 42,
+      "seed": 6160142,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.6904581896968501
+    },
+    {
+      "task": "carry_box",
+      "index": 43,
+      "seed": 6160143,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.18130196366983678
+    },
+    {
+      "task": "carry_box",
+      "index": 44,
+      "seed": 6160144,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.23879819499114235
+    },
+    {
+      "task": "carry_box",
+      "index": 45,
+      "seed": 6160145,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.7705892124255431
+    },
+    {
+      "task": "carry_box",
+      "index": 46,
+      "seed": 6160146,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.713375436908392
+    },
+    {
+      "task": "carry_box",
+      "index": 47,
+      "seed": 6160147,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.509154464639373
+    },
+    {
+      "task": "carry_box",
+      "index": 48,
+      "seed": 6160148,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.4139288642705832
+    },
+    {
+      "task": "carry_box",
+      "index": 49,
+      "seed": 6160149,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.7073803894958504
+    },
+    {
+      "task": "carry_box",
+      "index": 50,
+      "seed": 6160150,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.363874870060949
+    },
+    {
+      "task": "carry_box",
+      "index": 51,
+      "seed": 6160151,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.5481723044977954
+    },
+    {
+      "task": "carry_box",
+      "index": 52,
+      "seed": 6160152,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.4847826930020457
+    },
+    {
+      "task": "carry_box",
+      "index": 53,
+      "seed": 6160153,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.2460221889295383
+    },
+    {
+      "task": "carry_box",
+      "index": 54,
+      "seed": 6160154,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.18387438573848264
+    },
+    {
+      "task": "carry_box",
+      "index": 55,
+      "seed": 6160155,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.7082220307678735
+    },
+    {
+      "task": "carry_box",
+      "index": 56,
+      "seed": 6160156,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.15337256332657168
+    },
+    {
+      "task": "carry_box",
+      "index": 57,
+      "seed": 6160157,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.286187126704347
+    },
+    {
+      "task": "carry_box",
+      "index": 58,
+      "seed": 6160158,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.46190322735855405
+    },
+    {
+      "task": "carry_box",
+      "index": 59,
+      "seed": 6160159,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.7931050664558336
+    },
+    {
+      "task": "carry_box",
+      "index": 60,
+      "seed": 6160160,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.48809951970957743
+    },
+    {
+      "task": "carry_box",
+      "index": 61,
+      "seed": 6160161,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.23547456970935426
+    },
+    {
+      "task": "carry_box",
+      "index": 62,
+      "seed": 6160162,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.6302039864798895
+    },
+    {
+      "task": "carry_box",
+      "index": 63,
+      "seed": 6160163,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.7318214904355037
+    },
+    {
+      "task": "carry_box",
+      "index": 64,
+      "seed": 6160164,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.5816425613843562
+    },
+    {
+      "task": "carry_box",
+      "index": 65,
+      "seed": 6160165,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.4524340267974385
+    },
+    {
+      "task": "carry_box",
+      "index": 66,
+      "seed": 6160166,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.29198192422577607
+    },
+    {
+      "task": "carry_box",
+      "index": 67,
+      "seed": 6160167,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.21105720116664295
+    },
+    {
+      "task": "carry_box",
+      "index": 68,
+      "seed": 6160168,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.5765041655282865
+    },
+    {
+      "task": "carry_box",
+      "index": 69,
+      "seed": 6160169,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.6699019071073767
+    },
+    {
+      "task": "carry_box",
+      "index": 70,
+      "seed": 6160170,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.7162936300280606
+    },
+    {
+      "task": "carry_box",
+      "index": 71,
+      "seed": 6160171,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.5034548868789439
+    },
+    {
+      "task": "carry_box",
+      "index": 72,
+      "seed": 6160172,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.3966289106380779
+    },
+    {
+      "task": "carry_box",
+      "index": 73,
+      "seed": 6160173,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.7564606250669536
+    },
+    {
+      "task": "carry_box",
+      "index": 74,
+      "seed": 6160174,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.7827345733647395
+    },
+    {
+      "task": "carry_box",
+      "index": 75,
+      "seed": 6160175,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.45502145197431876
+    },
+    {
+      "task": "carry_box",
+      "index": 76,
+      "seed": 6160176,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.23513183698259332
+    },
+    {
+      "task": "carry_box",
+      "index": 77,
+      "seed": 6160177,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.2472398638599167
+    },
+    {
+      "task": "carry_box",
+      "index": 78,
+      "seed": 6160178,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.3562060812307007
+    },
+    {
+      "task": "carry_box",
+      "index": 79,
+      "seed": 6160179,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.38673863936397324
+    },
+    {
+      "task": "carry_box",
+      "index": 80,
+      "seed": 6160180,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.4017733093791701
+    },
+    {
+      "task": "carry_box",
+      "index": 81,
+      "seed": 6160181,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.5970488609787183
+    },
+    {
+      "task": "carry_box",
+      "index": 82,
+      "seed": 6160182,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.5745449774707342
+    },
+    {
+      "task": "carry_box",
+      "index": 83,
+      "seed": 6160183,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.34305342220454865
+    },
+    {
+      "task": "carry_box",
+      "index": 84,
+      "seed": 6160184,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.528548529374847
+    },
+    {
+      "task": "carry_box",
+      "index": 85,
+      "seed": 6160185,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.6454146017685869
+    },
+    {
+      "task": "carry_box",
+      "index": 86,
+      "seed": 6160186,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.5957955374678425
+    },
+    {
+      "task": "carry_box",
+      "index": 87,
+      "seed": 6160187,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.5899076777857015
+    },
+    {
+      "task": "carry_box",
+      "index": 88,
+      "seed": 6160188,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.384827996162016
+    },
+    {
+      "task": "carry_box",
+      "index": 89,
+      "seed": 6160189,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance_min": 1.5,
+      "initial_distance_max": 2.0,
+      "target_height": 0.39467474187821416
+    },
+    {
+      "task": "kick_box",
+      "index": 0,
+      "seed": 6160200,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1507413690498274,
+      "goal_offset_x": 2.0152007858509213,
+      "goal_offset_y": -0.1769454201253485
+    },
+    {
+      "task": "kick_box",
+      "index": 1,
+      "seed": 6160201,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9491160955540872,
+      "goal_offset_x": 2.1691641654486236,
+      "goal_offset_y": -0.2906360965885545
+    },
+    {
+      "task": "kick_box",
+      "index": 2,
+      "seed": 6160202,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0873107628663228,
+      "goal_offset_x": 2.0973178110013255,
+      "goal_offset_y": -0.28504961092765035
+    },
+    {
+      "task": "kick_box",
+      "index": 3,
+      "seed": 6160203,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.974613576235512,
+      "goal_offset_x": 1.8869915245023021,
+      "goal_offset_y": 0.21141062212746536
+    },
+    {
+      "task": "kick_box",
+      "index": 4,
+      "seed": 6160204,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0598826877115757,
+      "goal_offset_x": 1.9825657525792166,
+      "goal_offset_y": -0.24837449652493626
+    },
+    {
+      "task": "kick_box",
+      "index": 5,
+      "seed": 6160205,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.8667261883160391,
+      "goal_offset_x": 2.103411993424295,
+      "goal_offset_y": 0.24875126897046523
+    },
+    {
+      "task": "kick_box",
+      "index": 6,
+      "seed": 6160206,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9625138237911373,
+      "goal_offset_x": 1.8019859321130574,
+      "goal_offset_y": -0.05000421923446935
+    },
+    {
+      "task": "kick_box",
+      "index": 7,
+      "seed": 6160207,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0626339565186678,
+      "goal_offset_x": 1.8188540411085536,
+      "goal_offset_y": -0.22886999139073172
+    },
+    {
+      "task": "kick_box",
+      "index": 8,
+      "seed": 6160208,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9818404037593803,
+      "goal_offset_x": 2.194143828042264,
+      "goal_offset_y": -0.005738523497409054
+    },
+    {
+      "task": "kick_box",
+      "index": 9,
+      "seed": 6160209,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1852416973112767,
+      "goal_offset_x": 1.9178971008433248,
+      "goal_offset_y": -0.09986153681229468
+    },
+    {
+      "task": "kick_box",
+      "index": 10,
+      "seed": 6160210,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.16218106116284,
+      "goal_offset_x": 1.8261057606704154,
+      "goal_offset_y": 0.262355138831913
+    },
+    {
+      "task": "kick_box",
+      "index": 11,
+      "seed": 6160211,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9007909130846729,
+      "goal_offset_x": 1.919942462038534,
+      "goal_offset_y": 0.14435222313573215
+    },
+    {
+      "task": "kick_box",
+      "index": 12,
+      "seed": 6160212,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9163786505661243,
+      "goal_offset_x": 1.9459092870643697,
+      "goal_offset_y": -0.11504324341600683
+    },
+    {
+      "task": "kick_box",
+      "index": 13,
+      "seed": 6160213,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.163632282090036,
+      "goal_offset_x": 1.8234095599355642,
+      "goal_offset_y": -0.06095525950241659
+    },
+    {
+      "task": "kick_box",
+      "index": 14,
+      "seed": 6160214,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0357704133699053,
+      "goal_offset_x": 2.1013487610209527,
+      "goal_offset_y": -0.29617358119070314
+    },
+    {
+      "task": "kick_box",
+      "index": 15,
+      "seed": 6160215,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.111158337631352,
+      "goal_offset_x": 2.0735113414514688,
+      "goal_offset_y": -0.17672517518550807
+    },
+    {
+      "task": "kick_box",
+      "index": 16,
+      "seed": 6160216,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9545011675998386,
+      "goal_offset_x": 1.87957959707525,
+      "goal_offset_y": 0.020422791346012548
+    },
+    {
+      "task": "kick_box",
+      "index": 17,
+      "seed": 6160217,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.8068484171324009,
+      "goal_offset_x": 2.0987737362936416,
+      "goal_offset_y": -0.2587294302261239
+    },
+    {
+      "task": "kick_box",
+      "index": 18,
+      "seed": 6160218,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0496678256460483,
+      "goal_offset_x": 2.148167886407708,
+      "goal_offset_y": -0.004239402949720861
+    },
+    {
+      "task": "kick_box",
+      "index": 19,
+      "seed": 6160219,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.100397449349008,
+      "goal_offset_x": 2.1523480827673827,
+      "goal_offset_y": 0.23271591981445333
+    },
+    {
+      "task": "kick_box",
+      "index": 20,
+      "seed": 6160220,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.158170753798178,
+      "goal_offset_x": 1.8763075158326772,
+      "goal_offset_y": 0.17703663197586533
+    },
+    {
+      "task": "kick_box",
+      "index": 21,
+      "seed": 6160221,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1909334876106796,
+      "goal_offset_x": 1.9823687389918816,
+      "goal_offset_y": 0.2600721723877973
+    },
+    {
+      "task": "kick_box",
+      "index": 22,
+      "seed": 6160222,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9499990739924236,
+      "goal_offset_x": 2.1651835324543924,
+      "goal_offset_y": -0.16880813084281368
+    },
+    {
+      "task": "kick_box",
+      "index": 23,
+      "seed": 6160223,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.8782885957542543,
+      "goal_offset_x": 2.0201053033296166,
+      "goal_offset_y": -0.21659374361467176
+    },
+    {
+      "task": "kick_box",
+      "index": 24,
+      "seed": 6160224,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.8846057377869744,
+      "goal_offset_x": 2.1933734496302963,
+      "goal_offset_y": 0.09695270452260157
+    },
+    {
+      "task": "kick_box",
+      "index": 25,
+      "seed": 6160225,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1675040618464017,
+      "goal_offset_x": 1.878214011231155,
+      "goal_offset_y": -0.03219787148924136
+    },
+    {
+      "task": "kick_box",
+      "index": 26,
+      "seed": 6160226,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0215016358955795,
+      "goal_offset_x": 2.1329835768495,
+      "goal_offset_y": 0.1629477815697975
+    },
+    {
+      "task": "kick_box",
+      "index": 27,
+      "seed": 6160227,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0716430448071455,
+      "goal_offset_x": 1.8825139675163454,
+      "goal_offset_y": -0.28960018628658757
+    },
+    {
+      "task": "kick_box",
+      "index": 28,
+      "seed": 6160228,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1011528252018308,
+      "goal_offset_x": 2.1173115217617466,
+      "goal_offset_y": 0.20501480506588593
+    },
+    {
+      "task": "kick_box",
+      "index": 29,
+      "seed": 6160229,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0205824479696497,
+      "goal_offset_x": 1.916167602488195,
+      "goal_offset_y": -0.2556302260433525
+    },
+    {
+      "task": "kick_box",
+      "index": 30,
+      "seed": 6160230,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9246365670936177,
+      "goal_offset_x": 1.906159970510492,
+      "goal_offset_y": -0.09461335021739439
+    },
+    {
+      "task": "kick_box",
+      "index": 31,
+      "seed": 6160231,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.066955528890222,
+      "goal_offset_x": 1.990518732568658,
+      "goal_offset_y": 0.27976661633356664
+    },
+    {
+      "task": "kick_box",
+      "index": 32,
+      "seed": 6160232,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1358815914426197,
+      "goal_offset_x": 2.141580374136105,
+      "goal_offset_y": 0.14928566576592273
+    },
+    {
+      "task": "kick_box",
+      "index": 33,
+      "seed": 6160233,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.035035554187458,
+      "goal_offset_x": 1.9305195991013813,
+      "goal_offset_y": 0.2282944041875316
+    },
+    {
+      "task": "kick_box",
+      "index": 34,
+      "seed": 6160234,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1425528008856864,
+      "goal_offset_x": 2.0551631739141936,
+      "goal_offset_y": 0.2598949824267848
+    },
+    {
+      "task": "kick_box",
+      "index": 35,
+      "seed": 6160235,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0959794977136028,
+      "goal_offset_x": 2.1499826708675007,
+      "goal_offset_y": -0.007294489727461495
+    },
+    {
+      "task": "kick_box",
+      "index": 36,
+      "seed": 6160236,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1802773432205376,
+      "goal_offset_x": 2.004725798110778,
+      "goal_offset_y": 0.09230384448578716
+    },
+    {
+      "task": "kick_box",
+      "index": 37,
+      "seed": 6160237,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.8827386407033184,
+      "goal_offset_x": 2.0857683103265856,
+      "goal_offset_y": -0.003923370109090607
+    },
+    {
+      "task": "kick_box",
+      "index": 38,
+      "seed": 6160238,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.8104008013356346,
+      "goal_offset_x": 2.0416594571515163,
+      "goal_offset_y": 0.13687440447638888
+    },
+    {
+      "task": "kick_box",
+      "index": 39,
+      "seed": 6160239,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1686050839430708,
+      "goal_offset_x": 1.9170093022510757,
+      "goal_offset_y": -0.17934385898120495
+    },
+    {
+      "task": "kick_box",
+      "index": 40,
+      "seed": 6160240,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.8553648957785112,
+      "goal_offset_x": 2.1130470751605137,
+      "goal_offset_y": -0.295755803489631
+    },
+    {
+      "task": "kick_box",
+      "index": 41,
+      "seed": 6160241,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.185208843171362,
+      "goal_offset_x": 2.1174911600521886,
+      "goal_offset_y": 0.20238897502527958
+    },
+    {
+      "task": "kick_box",
+      "index": 42,
+      "seed": 6160242,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9036762775300476,
+      "goal_offset_x": 1.9811280503713482,
+      "goal_offset_y": 0.16903196551617106
+    },
+    {
+      "task": "kick_box",
+      "index": 43,
+      "seed": 6160243,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.8047481170992061,
+      "goal_offset_x": 2.1837053127951234,
+      "goal_offset_y": -0.0758039438187578
+    },
+    {
+      "task": "kick_box",
+      "index": 44,
+      "seed": 6160244,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1828304109887098,
+      "goal_offset_x": 2.1074159918401767,
+      "goal_offset_y": 0.26191131047712773
+    },
+    {
+      "task": "kick_box",
+      "index": 45,
+      "seed": 6160245,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.000017261590003,
+      "goal_offset_x": 2.0950889565466517,
+      "goal_offset_y": -0.2372241542525672
+    },
+    {
+      "task": "kick_box",
+      "index": 46,
+      "seed": 6160246,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.047806385976651,
+      "goal_offset_x": 2.0511258651044093,
+      "goal_offset_y": -0.23331591613699204
+    },
+    {
+      "task": "kick_box",
+      "index": 47,
+      "seed": 6160247,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.8018302361385273,
+      "goal_offset_x": 1.8389913320674154,
+      "goal_offset_y": -0.025501256107141712
+    },
+    {
+      "task": "kick_box",
+      "index": 48,
+      "seed": 6160248,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9831898196863169,
+      "goal_offset_x": 1.9482288384078292,
+      "goal_offset_y": 0.1466430771902243
+    },
+    {
+      "task": "kick_box",
+      "index": 49,
+      "seed": 6160249,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1793617298602426,
+      "goal_offset_x": 2.1264758526298224,
+      "goal_offset_y": 0.03642951821150503
+    },
+    {
+      "task": "kick_box",
+      "index": 50,
+      "seed": 6160250,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1889145547103719,
+      "goal_offset_x": 2.083967843904575,
+      "goal_offset_y": 0.04761924993355904
+    },
+    {
+      "task": "kick_box",
+      "index": 51,
+      "seed": 6160251,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9682482529610263,
+      "goal_offset_x": 1.8809418962486806,
+      "goal_offset_y": 0.1796739064653406
+    },
+    {
+      "task": "kick_box",
+      "index": 52,
+      "seed": 6160252,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1934744605440173,
+      "goal_offset_x": 1.970586948843591,
+      "goal_offset_y": 0.07235422220743998
+    },
+    {
+      "task": "kick_box",
+      "index": 53,
+      "seed": 6160253,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1739602760427366,
+      "goal_offset_x": 2.0756100000108284,
+      "goal_offset_y": -0.11732362418289566
+    },
+    {
+      "task": "kick_box",
+      "index": 54,
+      "seed": 6160254,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1668639735577142,
+      "goal_offset_x": 2.1858617579194615,
+      "goal_offset_y": 0.1630845911478786
+    },
+    {
+      "task": "kick_box",
+      "index": 55,
+      "seed": 6160255,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1887267368001357,
+      "goal_offset_x": 1.874660784654358,
+      "goal_offset_y": 0.17430739903483233
+    },
+    {
+      "task": "kick_box",
+      "index": 56,
+      "seed": 6160256,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.8322691251375643,
+      "goal_offset_x": 2.129600870464058,
+      "goal_offset_y": 0.1739646202835966
+    },
+    {
+      "task": "kick_box",
+      "index": 57,
+      "seed": 6160257,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0957328600594964,
+      "goal_offset_x": 2.088066206112166,
+      "goal_offset_y": -0.18684392563304308
+    },
+    {
+      "task": "kick_box",
+      "index": 58,
+      "seed": 6160258,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9077269697049817,
+      "goal_offset_x": 1.9439121429627972,
+      "goal_offset_y": 0.06132845553297078
+    },
+    {
+      "task": "kick_box",
+      "index": 59,
+      "seed": 6160259,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1904114959525633,
+      "goal_offset_x": 2.152172522013722,
+      "goal_offset_y": -0.008837330920283493
+    },
+    {
+      "task": "kick_box",
+      "index": 60,
+      "seed": 6160260,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.8876457040430193,
+      "goal_offset_x": 1.9581769687704265,
+      "goal_offset_y": 0.09457022115083791
+    },
+    {
+      "task": "kick_box",
+      "index": 61,
+      "seed": 6160261,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0019191733486874,
+      "goal_offset_x": 1.89678855522988,
+      "goal_offset_y": -0.020760304216564496
+    },
+    {
+      "task": "kick_box",
+      "index": 62,
+      "seed": 6160262,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0072256461142808,
+      "goal_offset_x": 2.0360502859403535,
+      "goal_offset_y": -0.028415697056290268
+    },
+    {
+      "task": "kick_box",
+      "index": 63,
+      "seed": 6160263,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0171802830342738,
+      "goal_offset_x": 1.9702645243964934,
+      "goal_offset_y": 0.2296327074773587
+    },
+    {
+      "task": "kick_box",
+      "index": 64,
+      "seed": 6160264,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0352375463876542,
+      "goal_offset_x": 1.9515449737903705,
+      "goal_offset_y": -0.12386569476214765
+    },
+    {
+      "task": "kick_box",
+      "index": 65,
+      "seed": 6160265,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9749998968164203,
+      "goal_offset_x": 1.8104354314624544,
+      "goal_offset_y": 0.29751653002430006
+    },
+    {
+      "task": "kick_box",
+      "index": 66,
+      "seed": 6160266,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9071628866961784,
+      "goal_offset_x": 1.80796935830241,
+      "goal_offset_y": -0.19440965684794725
+    },
+    {
+      "task": "kick_box",
+      "index": 67,
+      "seed": 6160267,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1499303160892569,
+      "goal_offset_x": 2.053129856903806,
+      "goal_offset_y": 0.0675627712278995
+    },
+    {
+      "task": "kick_box",
+      "index": 68,
+      "seed": 6160268,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1880008643304123,
+      "goal_offset_x": 1.9509807615952537,
+      "goal_offset_y": 0.16822909034915717
+    },
+    {
+      "task": "kick_box",
+      "index": 69,
+      "seed": 6160269,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0783363505413148,
+      "goal_offset_x": 1.876027894137276,
+      "goal_offset_y": 0.19297545029279567
+    },
+    {
+      "task": "kick_box",
+      "index": 70,
+      "seed": 6160270,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.994589358825647,
+      "goal_offset_x": 1.998529181441186,
+      "goal_offset_y": 0.05316771787381619
+    },
+    {
+      "task": "kick_box",
+      "index": 71,
+      "seed": 6160271,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0346412422681095,
+      "goal_offset_x": 1.9638724017810445,
+      "goal_offset_y": 0.13910458651575147
+    },
+    {
+      "task": "kick_box",
+      "index": 72,
+      "seed": 6160272,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0857536774258711,
+      "goal_offset_x": 2.0217195225373468,
+      "goal_offset_y": -0.262830040868653
+    },
+    {
+      "task": "kick_box",
+      "index": 73,
+      "seed": 6160273,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.8062319043891769,
+      "goal_offset_x": 1.936931801859641,
+      "goal_offset_y": -0.19087035882779319
+    },
+    {
+      "task": "kick_box",
+      "index": 74,
+      "seed": 6160274,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9492663020030943,
+      "goal_offset_x": 2.0302885397152006,
+      "goal_offset_y": 0.2531440098070495
+    },
+    {
+      "task": "kick_box",
+      "index": 75,
+      "seed": 6160275,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1024966349700889,
+      "goal_offset_x": 1.9334306271391697,
+      "goal_offset_y": -0.05036284454348261
+    },
+    {
+      "task": "kick_box",
+      "index": 76,
+      "seed": 6160276,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0159722284644885,
+      "goal_offset_x": 2.1514643842696826,
+      "goal_offset_y": 0.2368922215349643
+    },
+    {
+      "task": "kick_box",
+      "index": 77,
+      "seed": 6160277,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1884688659765041,
+      "goal_offset_x": 2.183438263394002,
+      "goal_offset_y": 0.07529551883372065
+    },
+    {
+      "task": "kick_box",
+      "index": 78,
+      "seed": 6160278,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9325179361314635,
+      "goal_offset_x": 2.1127557035678253,
+      "goal_offset_y": 0.07902841950391548
+    },
+    {
+      "task": "kick_box",
+      "index": 79,
+      "seed": 6160279,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.151900451974078,
+      "goal_offset_x": 2.085106212724383,
+      "goal_offset_y": -0.007988961343883605
+    },
+    {
+      "task": "kick_box",
+      "index": 80,
+      "seed": 6160280,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.14114775957807,
+      "goal_offset_x": 1.8660822762677827,
+      "goal_offset_y": -0.15891030795177982
+    },
+    {
+      "task": "kick_box",
+      "index": 81,
+      "seed": 6160281,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.031031050109734,
+      "goal_offset_x": 1.9071156828528057,
+      "goal_offset_y": 0.06922197702923838
+    },
+    {
+      "task": "kick_box",
+      "index": 82,
+      "seed": 6160282,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.0335973355639714,
+      "goal_offset_x": 2.1944469339405908,
+      "goal_offset_y": -0.11173545334188287
+    },
+    {
+      "task": "kick_box",
+      "index": 83,
+      "seed": 6160283,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.97002439355674,
+      "goal_offset_x": 2.1490626123138643,
+      "goal_offset_y": -0.17445914534694518
+    },
+    {
+      "task": "kick_box",
+      "index": 84,
+      "seed": 6160284,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.9002901593050657,
+      "goal_offset_x": 1.997776300935807,
+      "goal_offset_y": 0.2629712499705588
+    },
+    {
+      "task": "kick_box",
+      "index": 85,
+      "seed": 6160285,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1007967689886549,
+      "goal_offset_x": 1.9985221946081113,
+      "goal_offset_y": -0.09587812086298217
+    },
+    {
+      "task": "kick_box",
+      "index": 86,
+      "seed": 6160286,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 0.8577984859676689,
+      "goal_offset_x": 2.0986063051039885,
+      "goal_offset_y": -0.24640404712062233
+    },
+    {
+      "task": "kick_box",
+      "index": 87,
+      "seed": 6160287,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.1554122313064141,
+      "goal_offset_x": 1.9016387489467617,
+      "goal_offset_y": 0.18574953288948165
+    },
+    {
+      "task": "kick_box",
+      "index": 88,
+      "seed": 6160288,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.194272929064442,
+      "goal_offset_x": 2.056518895349959,
+      "goal_offset_y": 0.22241966634725102
+    },
+    {
+      "task": "kick_box",
+      "index": 89,
+      "seed": 6160289,
+      "max_steps": 3000,
+      "post_success_steps": 100,
+      "initial_distance": 1.101751110225689,
+      "goal_offset_x": 2.106342338264925,
+      "goal_offset_y": -0.014966182858254795
+    }
+  ],
+  "push_execution_segments": [
+    {
+      "episode_indices": [
+        0,
+        14
+      ],
+      "policy_gpu": 0,
+      "render_gpu": 0,
+      "teacher_load": "initial GPU load"
+    },
+    {
+      "episode_indices": [
+        15,
+        50
+      ],
+      "policy_gpu": 2,
+      "render_gpu": 2,
+      "teacher_load": "CPU then GPU"
+    },
+    {
+      "episode_indices": [
+        51,
+        89
+      ],
+      "policy_gpu": 2,
+      "render_gpu": 3,
+      "teacher_load": "CPU then GPU"
+    }
+  ],
+  "actual_episodes": 270,
+  "actual_frames": 384259,
+  "actual_statistics": {
+    "carry_box": {
+      "episodes": 90,
+      "frames": 86413,
+      "physical_success": 80
+    },
+    "kick_box": {
+      "episodes": 90,
+      "frames": 201167,
+      "physical_success": 54
+    },
+    "push_box": {
+      "episodes": 90,
+      "frames": 96679,
+      "physical_success": 89
+    }
+  }
+}

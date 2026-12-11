@@ -16,7 +16,8 @@
 
 | 项目 | 实际记录 |
 | --- | --- |
-| 隔离仓库 | /data/zhuobuzhen/I-BFM-Code-student-ablation |
+| 实验执行临时仓库（历史，已删除） | /data/zhuobuzhen/I-BFM-Code-student-ablation |
+| 当前归档主仓库 | /data/zhuobuzhen/I-BFM-Code |
 | 工作目录 | ibfm |
 | 执行分支 | experiment/student-s4-ablation |
 | 当前归档分支 | archive/student-s4-ablation-20261211 |
@@ -26,7 +27,7 @@
 | 实际硬件 | 4090服务器，NVIDIA GeForce RTX 4090 D |
 | 软件元数据 | Python 3.10.12，PyTorch 2.7.1，MuJoCo 3.8.1，h5py 3.16.0 |
 | Git操作 | 本地归档提交，没有push |
-| 保护范围 | 原/data/zhuobuzhen/I-BFM-Code分支与工作区未由本任务修改 |
+| 保护范围 | 主项目活跃分支、HEAD、暂存区保留；旧实验单独归档 |
 
 原protocol中git_commit_or_push=false描述执行阶段；归档提交发生在实验结束后。报告和证据由后续Docs提交保存，以本分支git log为准。隔离clone当前origin指向官方I-BFM-Code，本轮没有修改remote或推送。A5000未用于本轮计算。
 
@@ -44,7 +45,7 @@ source_version_v1…v5.json及tar.gz快照保留历史源码。不同GEMM batch 
 
 ## 3 数据来源及标签角色
 
-未在4090取回原A5000旧90条。本轮重新采集下面的数据，不能称为找回旧90条或原270条历史数据。全部有效失败轨迹参与训练，没有按成功过滤。
+以下旧目录名描述执行时来源，当前规范目录见第16节。未在4090取回原A5000旧90条。本轮重新采集下面的数据，不能称为找回旧90条或原270条历史数据。全部有效失败轨迹参与训练，没有按成功过滤。
 
 | 新Teacher任务数据 | episode | 控制帧 | 物理成功episode |
 | --- | --- | --- | --- |
@@ -371,21 +372,18 @@ Teacher原raw_action重放最大abs误差为0，Teacher动作差近零而排除�
 
 采集侧363份逐帧CSV随原始Teacher数据保留。两次清理都未触及ibfm/data；第二次操作前后全数据目录的路径/size/mtime/inode/nlink元数据指纹一致。指纹不是文件内容SHA，完整清理路径与状态见同目录cleanup JSON。
 
-| 当前保留类别 | 相对路径 | 物理GiB |
+| 当前保留类别 | 主项目相对路径 | 物理GiB |
 | --- | --- | --- |
-| original_teacher_tasks270 | ibfm/data/ibfm_teacher_tasks_270_v1 | 4.8290 |
-| original_teacher_behavior90 | ibfm/data/ibfm_teacher_behavior_90_v1 | 1.9448 |
-| goal_reference3 | ibfm/data/ibfm_goal_reference_3_v1 | 0.1292 |
-| counterfactual_tasks270 | ibfm/data/student_tasks270_cf4_v1 | 1.7098 |
-| counterfactual_tasks270_behavior90_with_hardlinked_shards | ibfm/data/student_tasks270_behavior90_cf4_v1, ibfm/data/student_tasks270_behavior90_cf4_v1_shards | 2.6421 |
-| all_training_and_reference_data_total | ibfm/data | 11.2549 |
+| teacher_tasks90 | ibfm/data/ibfm_teacher_90_episodes | 1.5960 |
+| teacher_tasks180 | ibfm/data/ibfm_teacher_180_episodes | 3.2327 |
+| teacher_behavior90 | ibfm/data/ibfm_teacher_behavior_90_episodes | 1.9447 |
+| goal_reference3 | ibfm/data/ibfm_goal_reference_3_episodes | 0.1292 |
+| counterfactual270 | ibfm/data/ibfm_teacher_counterfactual_270_k4 | 1.7098 |
+| counterfactual360 | ibfm/data/ibfm_teacher_counterfactual_360_k4 | 2.2856 |
+| experiment_records_and_collection_csv | ibfm/runs/student_ablation_v1 | 0.5177 |
 | official_motion_resources | ibfm/cache/motion_data | 0.3462 |
-| validation_metrics_summaries_scenes | ibfm/runs/student_ablation_v1/evaluation/validation | 0.0054 |
-| clean_test_metrics_summaries_scenes | ibfm/runs/student_ablation_v1/evaluation/test | 0.0045 |
-| noise_test_metrics_summaries_scenes | ibfm/runs/student_ablation_v1/evaluation/test_sensor_noise | 0.0038 |
-| behavior_metrics_summaries_protocol | ibfm/runs/student_ablation_v1/behavior_eval_b_v1 | 0.0077 |
 
-上表行有重叠，all_training_and_reference_data_total已含原始/Goal/CF各行；CF main+shards合并测量去重硬链接，不应重复相加。评估目录现在保留指标、summary、协议和场景，不再包含上述评估HDF5/CSV/NPZ。
+上表只列本实验归集资源，不含原主项目Replay Buffer1等其他共享资源。原CF分片HDF5全部在主CF360找到同SHA，未保留重复数据；分片manifest保留。评估目录保留指标、summary、协议和场景，不含已清理的评估HDF5/CSV/NPZ。
 
 Teacher原checkpoint、共享venv、官方motion资源、所有训练用原始/CF HDF5、Goal参考、采集侧CSV、评估summary/scenes、latent条件、版本快照、命令台账与指标保留。cache/motion_data是运动资产，不按名字误删。原项目官方示例视频不属本实验清理范围。
 
@@ -448,3 +446,35 @@ Teacher复合checkpoint SHA256：97f0191fbc1f31481400b29cef3936a43b1138d39dd655d
 今后重新采集或使用保留训练数据时须保持data_role与Teacher/Student动作语义；历史eval HDF5现已清理，其动作语义仍应按本报告理解。恢复旧Student必须重新训练；旧checkpoint、视频及评估HDF5/CSV/NPZ路径为有清理记录的历史引用。运行期版本、设备竞争、batch形状和浮点舍入意味着不保证逐比特重建删除的模型。
 
 本次归档没有启动新训练、仿真、前后向、闭环实验或依赖安装。后续实验保持停止，等待人工检查和明确指令。
+
+## 16 临时工作区归并到主仓库
+
+2026年12月11日按用户要求移除独立临时克隆，有用资源归集到主项目。没有新建worktree或另一个Student工程，没有切换或覆盖当前活跃分支。
+
+- 主仓库：/data/zhuobuzhen/I-BFM-Code。
+- 当前活跃分支仍为experiment/student-distillation-ablation，HEAD仍为14028bb24b3c05a239943aadb7464d8904f6c132，暂存区内容保持不变。
+- b0d6ae4、3d50758、6720a5b已导入同一主仓库archive/student-s4-ablation-20261211分支，再追加归并说明提交。两条开发线的student.py与train_student_bc.py不同，未用旧代码覆盖当前实现；第14节行号指归档版本。
+- 原临时路径/data/zhuobuzhen/I-BFM-Code-student-ablation已删除。4693个实验记录文件原地移至主runs/student_ablation_v1，保留inode、size与mtime。
+- 查看旧源码可用git show archive/student-s4-ablation-20261211:ibfm/humanoidverse/agents/student.py，无需另建工作区。
+- 主目录可读报告和清理清单位于runs/student_ablation_v1；Git版本在归档分支docs/archive，两处相对指标/图片链接均有效。
+
+| 执行期旧目录 | 主项目当前目录 | 实际核对 |
+| --- | --- | --- |
+| ibfm_teacher_tasks_270_v1 | ibfm_teacher_90_episodes + ibfm_teacher_180_episodes | 同task编号0–29/30–89分组，270对HDF5完整SHA一致 |
+| ibfm_teacher_behavior_90_v1 | ibfm_teacher_behavior_90_episodes | 90对HDF5完整SHA一致 |
+| ibfm_goal_reference_3_v1 | ibfm_goal_reference_3_episodes | 3对HDF5完整SHA一致 |
+| student_tasks270_cf4_v1 | ibfm_teacher_counterfactual_270_k4 | 272个文件完整SHA一致，含271个HDF5 |
+| student_tasks270_behavior90_cf4_v1 | ibfm_teacher_counterfactual_360_k4 | 362个文件完整SHA一致，含361个HDF5 |
+| student_tasks270_behavior90_cf4_v1_shards | 主CF360完整集合 | 366个分片HDF5找到同SHA，只保留分片manifest |
+
+原270集collection_manifest与独有/原始场景文本保存在runs/student_ablation_v1/provenance。主目录已有一份完整训练/CF数据，未再复制一套；HDF5与CF内容未修改。历史路径字段保留原值，当前路径按resource_inventory和workspace_migration映射。
+
+主目录另有12个早期100/200轮Student快照副本，原清单来源均为这七组实验。逐个核对大小与SHA后清理，原占用5385129984字节（5.015GiB）；对应源码版本在归集目录，重复快照目录删除。Teacher、BFM-Zero、Replay Buffer1与官方motion/ONNX保留。
+
+修复主90/180数据的90个robot_config.yaml：原xml_path仍使用拆分前旧目录名，现只改为同目录实际XML路径。不改HDF5、CF标签或场景数值参数。这是后置资源整理问题，不作为此前临时项目闭环失败原因。
+
+临时模型/环境符号链接只移除链接本身，主Teacher和共享LLM-BFM-bfm0lp环境保留；主.venv补到现有共享环境，没有安装依赖。关闭的5个student_ablation_*会话均是本实验临时目录空闲shell，其余用户/项目会话保留。
+
+完整哈希、路径修复及迁移记录见[迁移清单](../../runs/student_ablation_v1/workspace_migration_20261211.json)。LFS对象存在跨仓库硬链接，目录du不可直接相加当唯一物理占用；磁盘空闲变化还受并发任务影响。
+
+采集侧363份旁路CSV约464MiB继续保留，不参与HDF5 Dataset读取，可后续单独选择清理。本轮没有追加采集、训练、仿真或模型测试。

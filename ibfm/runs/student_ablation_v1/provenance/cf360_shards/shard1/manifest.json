@@ -1,0 +1,1695 @@
+{
+  "counterfactual_query_batch_size": 512,
+  "episodes": {
+    "carry_box/episode_000002.h5": {
+      "num_steps": 537,
+      "source_sha256": "3c6e5f1376448de0a83d977b588db20d4079b8e83e5d692fc4f6bbe8612be822"
+    },
+    "carry_box/episode_000007.h5": {
+      "num_steps": 598,
+      "source_sha256": "b9b04f91cf3b0de6681cb44ac1604af16f88c939bd4f878ee9bcafb48d1799da"
+    },
+    "carry_box/episode_000008.h5": {
+      "num_steps": 3000,
+      "source_sha256": "fa5326dcca667b8425b45905a4bf8ab0e5b78166c126dc0b0dfd632863d1616d"
+    },
+    "carry_box/episode_000017.h5": {
+      "num_steps": 561,
+      "source_sha256": "23dec3b0e3c52045ead8c42a6451799d3b967a4cbaf2c0585ab080475919abd0"
+    },
+    "carry_box/episode_000029.h5": {
+      "num_steps": 569,
+      "source_sha256": "c26ef63ae3c6d5b8d7036d62d9b41cf1d33391be65c3747f38c86748e8134b57"
+    },
+    "carry_box/episode_000037.h5": {
+      "num_steps": 2148,
+      "source_sha256": "b80f46606c353aca897639c345bd403ba17c76e050f4fcc253ac3231cdb9b04b"
+    },
+    "carry_box/episode_000041.h5": {
+      "num_steps": 546,
+      "source_sha256": "7ba141b18727ca2bdedbfd2ca9844b3c0b8003cd27c0d1d1b800782be6f26c39"
+    },
+    "carry_box/episode_000047.h5": {
+      "num_steps": 535,
+      "source_sha256": "97e4de3cd6876ae9a8ea437ce7379967101e350fe637df19e5e82edad6241348"
+    },
+    "carry_box/episode_000051.h5": {
+      "num_steps": 3000,
+      "source_sha256": "499a7dff0e930d99c79dc21ab11076a109d17dbc7672753b08be19240896798e"
+    },
+    "carry_box/episode_000061.h5": {
+      "num_steps": 580,
+      "source_sha256": "47204f43b2a1843a45a74b2024a62a3d3e68a44c740871a785765d73dfc59b45"
+    },
+    "carry_box/episode_000063.h5": {
+      "num_steps": 634,
+      "source_sha256": "886924a730946d3711e81617e619f7f406b8912e6ce65cbc9c05c4e0fbe2e922"
+    },
+    "carry_box/episode_000068.h5": {
+      "num_steps": 586,
+      "source_sha256": "5b74bf463f7c0de65113333b8584cdde365c5cc58ce50ffbfcaefb0fc1a6d2fc"
+    },
+    "carry_box/episode_000069.h5": {
+      "num_steps": 1013,
+      "source_sha256": "cc7fafd6a4f0917035abb3627fe9fcce710697490f1ae4da40499e64c6f69ae0"
+    },
+    "carry_box/episode_000073.h5": {
+      "num_steps": 653,
+      "source_sha256": "f98335c226a7df9edf0b1f7bcf3abf5416361c57f455853169df0b12d1b62557"
+    },
+    "carry_box/episode_000077.h5": {
+      "num_steps": 544,
+      "source_sha256": "4dde69cdb727380f0eada00a2524203e6acffe40beecafeb2bdc493a0231070f"
+    },
+    "carry_box/episode_000078.h5": {
+      "num_steps": 491,
+      "source_sha256": "80575265a9541def92e89222d84ad0cdaea6689978de634371d7318a071e593e"
+    },
+    "kick_box/episode_000004.h5": {
+      "num_steps": 3000,
+      "source_sha256": "e9b61868bcf64fd0fb6171c66a37adb1b3d87fe3feb6e0a5f16719315c54df4a"
+    },
+    "kick_box/episode_000010.h5": {
+      "num_steps": 1168,
+      "source_sha256": "cc7da3a85e30d43390e79331a79ca1fcf4e2aeb474b7f35d44d7c1ee44f73ed8"
+    },
+    "kick_box/episode_000012.h5": {
+      "num_steps": 2908,
+      "source_sha256": "c905dde5175b734fcc7ea2672a2d48e3de449fa96453372c78a4f9d20bfff723"
+    },
+    "kick_box/episode_000017.h5": {
+      "num_steps": 1339,
+      "source_sha256": "dd4333e4b7dfb97a7fa71106c8f4f73670cc65da4803964d8d57b5cb3781d08a"
+    },
+    "kick_box/episode_000019.h5": {
+      "num_steps": 3000,
+      "source_sha256": "5c49b659af2beb94487bca7fd0604cf9d5766d6a2c022b3780f1f1b67716fd68"
+    },
+    "kick_box/episode_000033.h5": {
+      "num_steps": 3000,
+      "source_sha256": "8c842ed0a663d7ac855bebbbe672f4800d92ae7eb141db9a44c0df74cf5437b4"
+    },
+    "kick_box/episode_000039.h5": {
+      "num_steps": 1249,
+      "source_sha256": "1193d7180c5224d2ff99f583808bca591359cc7cc0ed26096cade2af7031cdc2"
+    },
+    "kick_box/episode_000044.h5": {
+      "num_steps": 2628,
+      "source_sha256": "b5fafa83e6fb0351d56d4eac68fd9a9455e043a357be889f89eeb75efd5f0990"
+    },
+    "kick_box/episode_000049.h5": {
+      "num_steps": 3000,
+      "source_sha256": "715d243f5e84b910e0eadd1baf0f149ef0f4752a398dba417e58e26cceb47480"
+    },
+    "kick_box/episode_000070.h5": {
+      "num_steps": 3000,
+      "source_sha256": "67b2d1a487bb8714befeb34bdc7e359210c9ec0fb1ef0bf0c394ff7af0099d7a"
+    },
+    "kick_box/episode_000078.h5": {
+      "num_steps": 2039,
+      "source_sha256": "03a6ae1042d3dbfd773fe60a3a0c73aa1300907f72debd64482c87fe6632c554"
+    },
+    "kick_box/episode_000082.h5": {
+      "num_steps": 3000,
+      "source_sha256": "39ddb5ca9d58dd05b835f46d1d7f72438c43c286b2e4789355b017b6bfb76805"
+    },
+    "push_box/episode_000003.h5": {
+      "num_steps": 824,
+      "source_sha256": "005e6e22732b275d5e05f1998dd6410a409a870ca3bb258f9962081a772c89c5"
+    },
+    "push_box/episode_000011.h5": {
+      "num_steps": 953,
+      "source_sha256": "0d463d47e42bf4215aa27626393c6791c0cad0f506cb9e7a4a1e2637750f5815"
+    },
+    "push_box/episode_000013.h5": {
+      "num_steps": 1108,
+      "source_sha256": "544281453d65129bfdbb4e34aca5b2addb602df906c035f90f82e7a3bcd53bbb"
+    },
+    "push_box/episode_000017.h5": {
+      "num_steps": 1028,
+      "source_sha256": "9e40fcbb302dc894f443d1149218c19e518d034900d45452017f5a294f971b86"
+    },
+    "push_box/episode_000019.h5": {
+      "num_steps": 852,
+      "source_sha256": "2f7696cda309dd5a3b7154ec312b9b96a563950e997b30d104962d0058b950a7"
+    },
+    "push_box/episode_000029.h5": {
+      "num_steps": 865,
+      "source_sha256": "3b830820f6ec389a4145b302ff6444d16a20c54d587fa8498d9af4334709c30d"
+    },
+    "push_box/episode_000034.h5": {
+      "num_steps": 874,
+      "source_sha256": "0a6620f109e78f6c53618ba8aefd71ddc29426fbca9c798d999cefad5516f3b4"
+    },
+    "push_box/episode_000045.h5": {
+      "num_steps": 801,
+      "source_sha256": "945734e646dc14c2ee28feb523900cd911ed204c2233619419f16b867e2b5a6d"
+    },
+    "push_box/episode_000057.h5": {
+      "num_steps": 918,
+      "source_sha256": "73ca4cd10a2638b9674bc139d0283bb435511354bf363569e5dd47638f95ecd7"
+    },
+    "push_box/episode_000060.h5": {
+      "num_steps": 744,
+      "source_sha256": "041bf05d49ead5dee6a48f422559e38036687f9b811676fdfd7e243537a82f2b"
+    },
+    "push_box/episode_000071.h5": {
+      "num_steps": 944,
+      "source_sha256": "de8726f771e4252753c9b73dae7a20c7f6d46a7f820f633896a643968df531bf"
+    },
+    "push_box/episode_000072.h5": {
+      "num_steps": 2509,
+      "source_sha256": "864dc315b1d1ac2286c6a3235d7c61c389cf78c898c6f87c380b045e7a4a0c39"
+    },
+    "push_box/episode_000074.h5": {
+      "num_steps": 740,
+      "source_sha256": "5e47966ea3b3b80f5efc5c4465440cbc0c822f0d165045dbeec50623ba12b899"
+    },
+    "push_box/episode_000078.h5": {
+      "num_steps": 788,
+      "source_sha256": "16c60b993e4b66ce058fb4f0d3dfe4d5e80b9a30146dbec57332896b986748ef"
+    },
+    "push_box/episode_000082.h5": {
+      "num_steps": 1083,
+      "source_sha256": "bb355e7d6392b96357c2d033cd1c5bf674344e1a17c221c0feb3ddb2b6d93580"
+    },
+    "push_box/episode_000089.h5": {
+      "num_steps": 2180,
+      "source_sha256": "91a07827cb9b4e7b13b2131f017858a16ded17133b02e8ede97c34657095e7a8"
+    },
+    "push_box/episode_100000.h5": {
+      "num_steps": 1500,
+      "source_sha256": "5741c7a4818daeda0e301f9a4229f4c4aa4e84374b9dc539e6176a99c18ad598"
+    },
+    "push_box/episode_100005.h5": {
+      "num_steps": 1500,
+      "source_sha256": "13e6b0b30305c6c9ff0c453b455819c8601afaf802d2335ef56b80008a4e1164"
+    },
+    "push_box/episode_100011.h5": {
+      "num_steps": 1500,
+      "source_sha256": "3f132c426c4742a0349cb6e75a50b2c2a18715a03bba59772bdf87e89874150e"
+    },
+    "push_box/episode_100017.h5": {
+      "num_steps": 1500,
+      "source_sha256": "976a03004e4dcaa3afebe69cbc125bb05f2e755d82fe7ceb2ad548e5201f1f8d"
+    },
+    "push_box/episode_100023.h5": {
+      "num_steps": 1500,
+      "source_sha256": "0ce5c160297b9dab0b4b23f4f1d89f4bab0fd8670e65c6e0f133d36c14c90528"
+    },
+    "push_box/episode_100029.h5": {
+      "num_steps": 1500,
+      "source_sha256": "0332e99f6d317fd4043e271e8191cc74049f792234bfb68eb1e5394c8f3bc6c8"
+    },
+    "push_box/episode_100035.h5": {
+      "num_steps": 1500,
+      "source_sha256": "3b83af39de44a56c4303087319945810fed708d3da4815d9910ba309e706e51e"
+    },
+    "push_box/episode_100041.h5": {
+      "num_steps": 1500,
+      "source_sha256": "157add470fcef6ecf17b33d5a137828ffe9fb89fe1d311ae6da42e21969e2328"
+    },
+    "push_box/episode_100047.h5": {
+      "num_steps": 1500,
+      "source_sha256": "0a7aede067a834cae2b53a0eee87240914df1f936336fbd9c42f2edb7c95ec9c"
+    },
+    "push_box/episode_100053.h5": {
+      "num_steps": 1500,
+      "source_sha256": "2093441b70a5785c8a6be94a014f3f078a5e598c0cb3dc1f012d25994b49aacc"
+    },
+    "push_box/episode_100059.h5": {
+      "num_steps": 1500,
+      "source_sha256": "4a6d1a146f1460b2d4a6d453733a2d253bbd83b4d4e8a6de6c0c04bddba1b853"
+    },
+    "push_box/episode_100065.h5": {
+      "num_steps": 1500,
+      "source_sha256": "50f09b3a18e135a332f3ede8ef85f2de83c7f21aecfa0cad4820529602131764"
+    },
+    "push_box/episode_100071.h5": {
+      "num_steps": 1500,
+      "source_sha256": "1342f270b60276573764c3ede59e511e4dc43e2ed331dfe2d8b8cb8072c8c42c"
+    },
+    "push_box/episode_100077.h5": {
+      "num_steps": 1500,
+      "source_sha256": "6c7ac3ce98084f458192701b5edb3812a70df45d383cb0eae243dcf7e57b4072"
+    },
+    "push_box/episode_100083.h5": {
+      "num_steps": 1500,
+      "source_sha256": "c2bb3ceebed480c4ecbcdf307880a9dab04568d06cd2807872a52f185b930197"
+    },
+    "push_box/episode_100089.h5": {
+      "num_steps": 1500,
+      "source_sha256": "40700667928cb1e4d2f683eec71b9bff3c509bdc0d21220f28042a91469611fc"
+    }
+  },
+  "k": 4,
+  "raw_replay_batch_size": 1,
+  "seed": 4728,
+  "sidecar_schema_version": 1,
+  "source_schema_version": 3,
+  "teacher_checkpoint_sha256": "97f0191fbc1f31481400b29cef3936a43b1138d39dd655d68136bbad829079aa",
+  "train_episode_manifest": [
+    {
+      "episode": "carry_box/episode_000000.h5",
+      "source_sha256": "69b2b968aaf830b7250e7de6be0ed21839eee85110322fcce874d61dbc108c1d"
+    },
+    {
+      "episode": "carry_box/episode_000001.h5",
+      "source_sha256": "a5e9ba99e83c0df87a3a42c786b5d09881ccd0bb3b40a7d1a1a315f11d951872"
+    },
+    {
+      "episode": "carry_box/episode_000002.h5",
+      "source_sha256": "3c6e5f1376448de0a83d977b588db20d4079b8e83e5d692fc4f6bbe8612be822"
+    },
+    {
+      "episode": "carry_box/episode_000003.h5",
+      "source_sha256": "6de6e0ec94c1a64a9237d9ca65b6f4c9137e6d8d9353069df440b6ac71fc10d6"
+    },
+    {
+      "episode": "carry_box/episode_000004.h5",
+      "source_sha256": "61d0e786fd47aaa9fcf0b066d2230b748bdbde8235173f97f375ea7e39fca19b"
+    },
+    {
+      "episode": "carry_box/episode_000005.h5",
+      "source_sha256": "87e326e325d575836ae3332251258d47212d3ad808042faba823032daea6f7a3"
+    },
+    {
+      "episode": "carry_box/episode_000006.h5",
+      "source_sha256": "f7d76c9ec0bc06875561db84567027caa2f495ac01f398bcef013b65ac589ec7"
+    },
+    {
+      "episode": "carry_box/episode_000007.h5",
+      "source_sha256": "b9b04f91cf3b0de6681cb44ac1604af16f88c939bd4f878ee9bcafb48d1799da"
+    },
+    {
+      "episode": "carry_box/episode_000008.h5",
+      "source_sha256": "fa5326dcca667b8425b45905a4bf8ab0e5b78166c126dc0b0dfd632863d1616d"
+    },
+    {
+      "episode": "carry_box/episode_000009.h5",
+      "source_sha256": "6065f73376d2da62e13b00de41756547ff84f9202feeb0d00298e34faee9a3cc"
+    },
+    {
+      "episode": "carry_box/episode_000010.h5",
+      "source_sha256": "6f1d79332e9a59b723d95f9bbb3fb7364548af8b3aff0bd67b178dce7b89c5ce"
+    },
+    {
+      "episode": "carry_box/episode_000011.h5",
+      "source_sha256": "48899de67983a6ce6c34648a48fdff094fe99b1b0ee48843edc12a48c40971a2"
+    },
+    {
+      "episode": "carry_box/episode_000012.h5",
+      "source_sha256": "e6d0f3fc1453b9621c84f5f02eccc2de409ab1144857ff781a0dbe4b2d8f538f"
+    },
+    {
+      "episode": "carry_box/episode_000013.h5",
+      "source_sha256": "8b647c7db6cfc03b9ee6147d7d964cdf862eef0fb0331ea2c6af51deef5dfc8a"
+    },
+    {
+      "episode": "carry_box/episode_000014.h5",
+      "source_sha256": "b2a4818f221d90eddc8b6f88165bc3be8420dc4c05307925526995c5bb261a38"
+    },
+    {
+      "episode": "carry_box/episode_000015.h5",
+      "source_sha256": "b4f6276d9fb6054ea072df4c0df29933d27e1a4564d94bae69781a53e71a47c8"
+    },
+    {
+      "episode": "carry_box/episode_000016.h5",
+      "source_sha256": "49ae160608126fa8c7a4fa7eb28933dd098f2ca3b8d2eb8ed7c82f3505e18d09"
+    },
+    {
+      "episode": "carry_box/episode_000017.h5",
+      "source_sha256": "23dec3b0e3c52045ead8c42a6451799d3b967a4cbaf2c0585ab080475919abd0"
+    },
+    {
+      "episode": "carry_box/episode_000018.h5",
+      "source_sha256": "b2494ce5efe513c40375ea3b44b9fd3df327c501651f91503d781044f4e11bff"
+    },
+    {
+      "episode": "carry_box/episode_000019.h5",
+      "source_sha256": "887f51d8d35879d869801596f8952cc18579c28bdf5eaee70861417bfa0d3ce5"
+    },
+    {
+      "episode": "carry_box/episode_000020.h5",
+      "source_sha256": "28553785c8e0053a162a72758a86f5556adea36c5122b665aa82cfef959e3f69"
+    },
+    {
+      "episode": "carry_box/episode_000021.h5",
+      "source_sha256": "2d0d9b12b213b0098d32fb583d943614639ef40830471a3f1e16ee6adf2e6235"
+    },
+    {
+      "episode": "carry_box/episode_000022.h5",
+      "source_sha256": "60a1c010496d10165a900c3bacbd37d822f4f1faa2a2f23e70acc942c3726f72"
+    },
+    {
+      "episode": "carry_box/episode_000023.h5",
+      "source_sha256": "daae43f1d34c74b172f8f09634bd065b38d64c29e6777b7ff871ff081e111042"
+    },
+    {
+      "episode": "carry_box/episode_000024.h5",
+      "source_sha256": "4029586b91b5e0c2bf368c6e1e5a51d451ce28a40775a2218568b30300fed242"
+    },
+    {
+      "episode": "carry_box/episode_000025.h5",
+      "source_sha256": "80d84d53350dace63ddf7028af321619927c4b3aa1b9a0bb4f6d8cda2f367165"
+    },
+    {
+      "episode": "carry_box/episode_000026.h5",
+      "source_sha256": "30381d0dee7147fc451a12b80ee633394003c9eef5534eca269309edcf954784"
+    },
+    {
+      "episode": "carry_box/episode_000027.h5",
+      "source_sha256": "f6c1c97052dc3cabbd678720104163b00803a0e2d69383745dc301ba0fd858f8"
+    },
+    {
+      "episode": "carry_box/episode_000028.h5",
+      "source_sha256": "c9f5638714e2aafba2ee1b34fa3c80e85c358524ca1b37f22f4ef6fa21e290ed"
+    },
+    {
+      "episode": "carry_box/episode_000029.h5",
+      "source_sha256": "c26ef63ae3c6d5b8d7036d62d9b41cf1d33391be65c3747f38c86748e8134b57"
+    },
+    {
+      "episode": "carry_box/episode_000030.h5",
+      "source_sha256": "37580495940eca79ce45d4653803f96d34f9c47a1ca88d7367eb6e9fe2f85b63"
+    },
+    {
+      "episode": "carry_box/episode_000031.h5",
+      "source_sha256": "1f3486d7a2c5ff3618fb24613f3c0dd106fbd87fe0d03cfa25d84a799604976e"
+    },
+    {
+      "episode": "carry_box/episode_000032.h5",
+      "source_sha256": "a2d004aedffd2166bd2584311911d5e10be91e434939d2e747ddf2971ae98537"
+    },
+    {
+      "episode": "carry_box/episode_000033.h5",
+      "source_sha256": "1feaa6c4f8937fc5f1ab5711f62185e12ab37f8b6b64aac29a23a2c186e20a78"
+    },
+    {
+      "episode": "carry_box/episode_000034.h5",
+      "source_sha256": "42b10884df1768789c10b17029a09d55194ce3602c1af29643709129fe7e00d4"
+    },
+    {
+      "episode": "carry_box/episode_000035.h5",
+      "source_sha256": "c7d7fd56ab600255c5a16d3b2dc4290e35cb8d58c990e388392ef6ca3d7c95f0"
+    },
+    {
+      "episode": "carry_box/episode_000036.h5",
+      "source_sha256": "88f15a15affd894e16be7964039f5333a21fdfe0e641d9a30bfab31d4e441981"
+    },
+    {
+      "episode": "carry_box/episode_000037.h5",
+      "source_sha256": "b80f46606c353aca897639c345bd403ba17c76e050f4fcc253ac3231cdb9b04b"
+    },
+    {
+      "episode": "carry_box/episode_000038.h5",
+      "source_sha256": "6ec81854019a2730ea2d4ba9c0ee9b0f10a00fd51d89b3e1114e260c5e17b50a"
+    },
+    {
+      "episode": "carry_box/episode_000039.h5",
+      "source_sha256": "7c4e6d4a63d2dd8a1c5a713fc4199a443e62df2d3048fc24a376bb59163567f0"
+    },
+    {
+      "episode": "carry_box/episode_000040.h5",
+      "source_sha256": "54e36797dfc53c606cd4d88c0dbc545908c37bf1186a70c0f75ad230fef9897d"
+    },
+    {
+      "episode": "carry_box/episode_000041.h5",
+      "source_sha256": "7ba141b18727ca2bdedbfd2ca9844b3c0b8003cd27c0d1d1b800782be6f26c39"
+    },
+    {
+      "episode": "carry_box/episode_000042.h5",
+      "source_sha256": "ddf91b2c26935a6d989171d19f8de4e87ba660a2f1ea493e931d7f61f9aa34fd"
+    },
+    {
+      "episode": "carry_box/episode_000043.h5",
+      "source_sha256": "811442c47304426434b26af5a22462b66b260abdf2ae180c62c02480b4bad582"
+    },
+    {
+      "episode": "carry_box/episode_000044.h5",
+      "source_sha256": "5ef45f29d996d5cc9f92dde596e1789f9e87383653a48b5c47f1d1aeec80e090"
+    },
+    {
+      "episode": "carry_box/episode_000045.h5",
+      "source_sha256": "ea2eff7d2ee443ac2bb6bb771eaa64822d3bdc8f39a7e8db61731a83f115346e"
+    },
+    {
+      "episode": "carry_box/episode_000046.h5",
+      "source_sha256": "d41882f3e8fcc708aeae4b5d5294868d5257a3f38998cc11e95fc1ed0ef96ac5"
+    },
+    {
+      "episode": "carry_box/episode_000047.h5",
+      "source_sha256": "97e4de3cd6876ae9a8ea437ce7379967101e350fe637df19e5e82edad6241348"
+    },
+    {
+      "episode": "carry_box/episode_000048.h5",
+      "source_sha256": "0df816422011d23aa930a72a55188449284926e9af1afcb8139b0485837b0d5c"
+    },
+    {
+      "episode": "carry_box/episode_000049.h5",
+      "source_sha256": "6a35d50fd0fe923865e3d186ef5fcf3ef8be7ffc1e9f5fbc023a19b4b46d142d"
+    },
+    {
+      "episode": "carry_box/episode_000050.h5",
+      "source_sha256": "be91a6d97391794789c9531df4eca3a2a8c3ac21fcb089a6912b409e25d618ef"
+    },
+    {
+      "episode": "carry_box/episode_000051.h5",
+      "source_sha256": "499a7dff0e930d99c79dc21ab11076a109d17dbc7672753b08be19240896798e"
+    },
+    {
+      "episode": "carry_box/episode_000052.h5",
+      "source_sha256": "9e9c0ffb1bbc01910615a0504d2f29f8066857744c4ef38b37df7fe52a0bd755"
+    },
+    {
+      "episode": "carry_box/episode_000053.h5",
+      "source_sha256": "36087ddea0dbefdf222753b8c21d566094baa2056ef198098aee707b0292da76"
+    },
+    {
+      "episode": "carry_box/episode_000054.h5",
+      "source_sha256": "2e1fad80f00d42f782ebd41d391491620a7c90377a5807251a2fcef22a29eb34"
+    },
+    {
+      "episode": "carry_box/episode_000055.h5",
+      "source_sha256": "ceb8986e599d44c7da6ff361064df1e55aa7531fc037d7f74795196a612e1d1b"
+    },
+    {
+      "episode": "carry_box/episode_000056.h5",
+      "source_sha256": "8d0c2a7392a17be9360437ded5e2973b209712781fbdef6a760a58aebda969c5"
+    },
+    {
+      "episode": "carry_box/episode_000057.h5",
+      "source_sha256": "6291896372426cbfceb6e2a85ad5823167040d9cef3600becba20270b61ce8e4"
+    },
+    {
+      "episode": "carry_box/episode_000058.h5",
+      "source_sha256": "163c603ce34d98dfb2f18deb6722c16923361e23351126ebbc5ce83d84d77258"
+    },
+    {
+      "episode": "carry_box/episode_000059.h5",
+      "source_sha256": "6beee4b7b4f02fdc3dbdf1679370dc1e8c5c4f56069c3d075d4954f9177fbebc"
+    },
+    {
+      "episode": "carry_box/episode_000060.h5",
+      "source_sha256": "7262f3897d32aa2dcfc5e79c4f837ea5445201c9aaeb8d6d8ce3afca21d7d13a"
+    },
+    {
+      "episode": "carry_box/episode_000061.h5",
+      "source_sha256": "47204f43b2a1843a45a74b2024a62a3d3e68a44c740871a785765d73dfc59b45"
+    },
+    {
+      "episode": "carry_box/episode_000062.h5",
+      "source_sha256": "65f72b9c9cc21839e4453aa8600fd3f7a88f1518e9e86bf6750961bcd7170ab6"
+    },
+    {
+      "episode": "carry_box/episode_000063.h5",
+      "source_sha256": "886924a730946d3711e81617e619f7f406b8912e6ce65cbc9c05c4e0fbe2e922"
+    },
+    {
+      "episode": "carry_box/episode_000064.h5",
+      "source_sha256": "7d5ef2f599e5b7467c25c0944cdc7cd4d171f0ef58698c752c2cfaadceec02d5"
+    },
+    {
+      "episode": "carry_box/episode_000065.h5",
+      "source_sha256": "15a5b00fd4eeee4a520da63879616ed210f3606c67f4f98ff14769f94e66952f"
+    },
+    {
+      "episode": "carry_box/episode_000066.h5",
+      "source_sha256": "0131a019414d56f8a79fca295893ed050a68175328ac0edf40d7e02fd60f9846"
+    },
+    {
+      "episode": "carry_box/episode_000067.h5",
+      "source_sha256": "83b23ce31c8e941ab234b3fd08d52abe9dd2ef87cf73128465587ff313cb1b43"
+    },
+    {
+      "episode": "carry_box/episode_000068.h5",
+      "source_sha256": "5b74bf463f7c0de65113333b8584cdde365c5cc58ce50ffbfcaefb0fc1a6d2fc"
+    },
+    {
+      "episode": "carry_box/episode_000069.h5",
+      "source_sha256": "cc7fafd6a4f0917035abb3627fe9fcce710697490f1ae4da40499e64c6f69ae0"
+    },
+    {
+      "episode": "carry_box/episode_000070.h5",
+      "source_sha256": "c9e6deb53611aba731ba75e29329d3d03b0b774ecb17c99af7488df25cbebf6a"
+    },
+    {
+      "episode": "carry_box/episode_000071.h5",
+      "source_sha256": "95ce92e235493e528d2b7c9fb227477ef8969846ae64f6080d839e66a20cd585"
+    },
+    {
+      "episode": "carry_box/episode_000072.h5",
+      "source_sha256": "de571f8b9944838506fbad870ab483d8ea0a3c94d85f401563807c6d6503879d"
+    },
+    {
+      "episode": "carry_box/episode_000073.h5",
+      "source_sha256": "f98335c226a7df9edf0b1f7bcf3abf5416361c57f455853169df0b12d1b62557"
+    },
+    {
+      "episode": "carry_box/episode_000074.h5",
+      "source_sha256": "a9664d620e5370abb79bce63edb8ff25cca39c37bc5fca0ec65fa6a90ee8eadf"
+    },
+    {
+      "episode": "carry_box/episode_000075.h5",
+      "source_sha256": "52952dac9bbc29a8c5dab1c8d997f089703fa7f1bc9e2a241b3866edb8787341"
+    },
+    {
+      "episode": "carry_box/episode_000076.h5",
+      "source_sha256": "6e453efc46c348b50e06414af8a536adb3e07aa4004118bbcc6bf01c6904e327"
+    },
+    {
+      "episode": "carry_box/episode_000077.h5",
+      "source_sha256": "4dde69cdb727380f0eada00a2524203e6acffe40beecafeb2bdc493a0231070f"
+    },
+    {
+      "episode": "carry_box/episode_000078.h5",
+      "source_sha256": "80575265a9541def92e89222d84ad0cdaea6689978de634371d7318a071e593e"
+    },
+    {
+      "episode": "carry_box/episode_000079.h5",
+      "source_sha256": "89212bc449dd8cd74ef04b38c83fc827a4fda975ef81aebb3aa2905dd64ae19c"
+    },
+    {
+      "episode": "carry_box/episode_000080.h5",
+      "source_sha256": "bf22b8fa00e553a7d37d9280d569f01ca797fdd333caa11e58f88a414429d515"
+    },
+    {
+      "episode": "carry_box/episode_000081.h5",
+      "source_sha256": "2c2ecb272c2808a62c58a9a7104e801e2c03f92aa457735a6ec0cab106573080"
+    },
+    {
+      "episode": "carry_box/episode_000082.h5",
+      "source_sha256": "98540eb5f707c9a398e429f16ab56ab8295057a26dd5c58b3605828669212e82"
+    },
+    {
+      "episode": "carry_box/episode_000083.h5",
+      "source_sha256": "99813756083dddcb95b7cbbb1aa624d9879b642dc45784739247318ae10fbc55"
+    },
+    {
+      "episode": "carry_box/episode_000084.h5",
+      "source_sha256": "bd3789c523bf556f4eb6fba13684e097e389c556f385fb72aace208b8161eee8"
+    },
+    {
+      "episode": "carry_box/episode_000085.h5",
+      "source_sha256": "906bfa79416f2dda8d2ed0a08255e4d76c8fd7e37faf21b71184237e8a27990f"
+    },
+    {
+      "episode": "carry_box/episode_000086.h5",
+      "source_sha256": "5ac7ae411234794d6190014080f07744b83818a74ab7c1d974267eaaad27db8b"
+    },
+    {
+      "episode": "carry_box/episode_000087.h5",
+      "source_sha256": "4facd9f353bfc12d1e8c1cb5a6f7598ba7f349086f83c2dbd5fa7634d3a9f145"
+    },
+    {
+      "episode": "carry_box/episode_000088.h5",
+      "source_sha256": "49a381534f2a79b2d8952047c523c4e2a5ebf91a0a751cd4044974a3d043dc25"
+    },
+    {
+      "episode": "carry_box/episode_000089.h5",
+      "source_sha256": "ad1c6d4948fcbfd06dccf2104b736ecb8b5d4b4243befcb62a3e55fdda5f40c3"
+    },
+    {
+      "episode": "kick_box/episode_000000.h5",
+      "source_sha256": "8f79b6b23ea7398f9b1724ee551e22d0d0a3c8d07832cb13352ad6f0d153f114"
+    },
+    {
+      "episode": "kick_box/episode_000001.h5",
+      "source_sha256": "924909f31bdb7748f012f0eee22d55aac7446ccb158c725e4f3582fc8aeae45d"
+    },
+    {
+      "episode": "kick_box/episode_000002.h5",
+      "source_sha256": "d0e6936e618216b2fb07b51fdc4b176e9a34d0efb0dc2edcb9c6ecbd8b0b52d8"
+    },
+    {
+      "episode": "kick_box/episode_000003.h5",
+      "source_sha256": "3df348895aca1f7fec6f29c4f310b364162a7908ce6b413d68958984ef5871ab"
+    },
+    {
+      "episode": "kick_box/episode_000004.h5",
+      "source_sha256": "e9b61868bcf64fd0fb6171c66a37adb1b3d87fe3feb6e0a5f16719315c54df4a"
+    },
+    {
+      "episode": "kick_box/episode_000005.h5",
+      "source_sha256": "beba34cc070d1b70ee0dae59fb271df50fd1df618fdf29698c2b99e689827292"
+    },
+    {
+      "episode": "kick_box/episode_000006.h5",
+      "source_sha256": "3eb99dd577ea8e4f3c5271215379a4be0d60cb4f1a06f4a79015cb97fd218e07"
+    },
+    {
+      "episode": "kick_box/episode_000007.h5",
+      "source_sha256": "6b8a1ef51cbd8a587883eea4c6067e37b7ad1346800f48fe04fb94b0467826a2"
+    },
+    {
+      "episode": "kick_box/episode_000008.h5",
+      "source_sha256": "2e5f8e39846bd7858540ef190603d3123aa07f9da1fefe5f72a2434ccb162657"
+    },
+    {
+      "episode": "kick_box/episode_000009.h5",
+      "source_sha256": "a0794d0f5912a714c302b6e8efad5b512fbe1248ef4922640577c1085b4f0fad"
+    },
+    {
+      "episode": "kick_box/episode_000010.h5",
+      "source_sha256": "cc7da3a85e30d43390e79331a79ca1fcf4e2aeb474b7f35d44d7c1ee44f73ed8"
+    },
+    {
+      "episode": "kick_box/episode_000011.h5",
+      "source_sha256": "22257b3d42b461496fd80591804742feab5edbee26d3961461d030986790f49f"
+    },
+    {
+      "episode": "kick_box/episode_000012.h5",
+      "source_sha256": "c905dde5175b734fcc7ea2672a2d48e3de449fa96453372c78a4f9d20bfff723"
+    },
+    {
+      "episode": "kick_box/episode_000013.h5",
+      "source_sha256": "bb944802f498bc4119daef129aeae16490aa8d081b26eac12ea9606c3d97a109"
+    },
+    {
+      "episode": "kick_box/episode_000014.h5",
+      "source_sha256": "9afd4d9222c3bc02385873b716349be7762f7168ff8318019a4388cd6d20bdb8"
+    },
+    {
+      "episode": "kick_box/episode_000015.h5",
+      "source_sha256": "2b302a47b0b4d5c1399380c3686abb011d4a3e9864963d8d19164f20e5bef044"
+    },
+    {
+      "episode": "kick_box/episode_000016.h5",
+      "source_sha256": "3962bb05f64b99e978812d1faa0838d059ad142bddd1c95b0b2b7f77bf75274a"
+    },
+    {
+      "episode": "kick_box/episode_000017.h5",
+      "source_sha256": "dd4333e4b7dfb97a7fa71106c8f4f73670cc65da4803964d8d57b5cb3781d08a"
+    },
+    {
+      "episode": "kick_box/episode_000018.h5",
+      "source_sha256": "288e6f5d64a878ab4d91345c2c17418bf02914e79bbf01d8e1478a04840595f9"
+    },
+    {
+      "episode": "kick_box/episode_000019.h5",
+      "source_sha256": "5c49b659af2beb94487bca7fd0604cf9d5766d6a2c022b3780f1f1b67716fd68"
+    },
+    {
+      "episode": "kick_box/episode_000020.h5",
+      "source_sha256": "22202355f9e328c5dda546fb76ce954d8277b0dc81c857730b161908da535e90"
+    },
+    {
+      "episode": "kick_box/episode_000021.h5",
+      "source_sha256": "073c31d9d0bac76298adbd38cfea2b4eb84c22cea76ce361875eb64d84611243"
+    },
+    {
+      "episode": "kick_box/episode_000022.h5",
+      "source_sha256": "7a7e4a5d725edadd16d96a2e1f8b88bfc445c82970e2b281f1f2ad50ca1f61b7"
+    },
+    {
+      "episode": "kick_box/episode_000023.h5",
+      "source_sha256": "b0e73833e527caf53f94777ed76b78c297d71a812dfd51c80aa37de835c12997"
+    },
+    {
+      "episode": "kick_box/episode_000024.h5",
+      "source_sha256": "224cc1c5d99b2dba1199d9c0f72a898bfe332c2500c84d16b3244238c07608ad"
+    },
+    {
+      "episode": "kick_box/episode_000025.h5",
+      "source_sha256": "5cf8dce251efd0dfa687b4dc85b719c282148cfdfb2be7958ab1be018c248106"
+    },
+    {
+      "episode": "kick_box/episode_000026.h5",
+      "source_sha256": "7de102bdfeadd463bf05e92595b2df0dbbdcc541857841cc0814e3bc7b6ae23f"
+    },
+    {
+      "episode": "kick_box/episode_000027.h5",
+      "source_sha256": "2fc026adec0376effb24addb63337af5799430833b6fc7ee25dd85f920cec219"
+    },
+    {
+      "episode": "kick_box/episode_000028.h5",
+      "source_sha256": "fa629c2a166ee5ab4cd9b9f4144f8009525c5fab1323eba04c90b045de4840fd"
+    },
+    {
+      "episode": "kick_box/episode_000029.h5",
+      "source_sha256": "7b99ac3ced23014bc047f05b13fcb32367a0b600decbe2e2acc5c8c4a1e5f112"
+    },
+    {
+      "episode": "kick_box/episode_000030.h5",
+      "source_sha256": "0a6a787a208cab5326799553b43e0067d57645d0dd957c347ffd5c63e120b7cc"
+    },
+    {
+      "episode": "kick_box/episode_000031.h5",
+      "source_sha256": "e1eb5a2f176cd4dae41393e5717fc09087c8541aa18e04133584c40b30122c75"
+    },
+    {
+      "episode": "kick_box/episode_000032.h5",
+      "source_sha256": "bf395dc0ca4ea916c217233d003e550fc7e2d54c06ce5f85e4c74960c7926a20"
+    },
+    {
+      "episode": "kick_box/episode_000033.h5",
+      "source_sha256": "8c842ed0a663d7ac855bebbbe672f4800d92ae7eb141db9a44c0df74cf5437b4"
+    },
+    {
+      "episode": "kick_box/episode_000034.h5",
+      "source_sha256": "62b678e3661932b3c99c3df24790424d2d45b63cb2f71cc84587b5784d703c86"
+    },
+    {
+      "episode": "kick_box/episode_000035.h5",
+      "source_sha256": "ed94cdd7f0556441d14717ba9755f53dd3ec492c83dc3321e088178719286b9d"
+    },
+    {
+      "episode": "kick_box/episode_000036.h5",
+      "source_sha256": "a9c2d39b07e0cf6ed04658990a9c088c199e5b7f49282ac1dc84f10d84d8caf3"
+    },
+    {
+      "episode": "kick_box/episode_000037.h5",
+      "source_sha256": "667d16b80ab154387f0da104cc0a6d9cd9aa1ec5e288321953b15066f3a040a9"
+    },
+    {
+      "episode": "kick_box/episode_000038.h5",
+      "source_sha256": "bdb30fde312633fc2d221900b1a8e12cd530351da24732bf8d50df20c2ef2a51"
+    },
+    {
+      "episode": "kick_box/episode_000039.h5",
+      "source_sha256": "1193d7180c5224d2ff99f583808bca591359cc7cc0ed26096cade2af7031cdc2"
+    },
+    {
+      "episode": "kick_box/episode_000040.h5",
+      "source_sha256": "d104ddcd6c551ecffb93325a43ba96da876663ddf94472ecddbc1f7a665b4770"
+    },
+    {
+      "episode": "kick_box/episode_000041.h5",
+      "source_sha256": "94f13fdec965f2f07549d9d040b380a08e07cc242c94c096346767aae1016b8d"
+    },
+    {
+      "episode": "kick_box/episode_000042.h5",
+      "source_sha256": "35377fc0003b5b7e7d48d14400a98ccb4775ba457ecb7c8eb10202e4c5b31578"
+    },
+    {
+      "episode": "kick_box/episode_000043.h5",
+      "source_sha256": "605e3f70dbc9a477a9255099a2d9ffc6216d9b4b1650aa7c5bd78b14e967c72d"
+    },
+    {
+      "episode": "kick_box/episode_000044.h5",
+      "source_sha256": "b5fafa83e6fb0351d56d4eac68fd9a9455e043a357be889f89eeb75efd5f0990"
+    },
+    {
+      "episode": "kick_box/episode_000045.h5",
+      "source_sha256": "e24632d263840b03c2fdbfbe76deeb8ebd486776399fdd0bf56d772c91f11c67"
+    },
+    {
+      "episode": "kick_box/episode_000046.h5",
+      "source_sha256": "f5c1d9c89db04806a3cf8e52c80fbc12ff87080a2844459b957e4cdc60c0a6fb"
+    },
+    {
+      "episode": "kick_box/episode_000047.h5",
+      "source_sha256": "9b2ee4520509f82afc7a0e851aa2e9a58ed9f1b5f63f6a3a6e06fb1566dca362"
+    },
+    {
+      "episode": "kick_box/episode_000048.h5",
+      "source_sha256": "11b2c54a7de9aebf5fc61e6d216020a13cad0c965d8a1ec6f7d695b7a8ce945e"
+    },
+    {
+      "episode": "kick_box/episode_000049.h5",
+      "source_sha256": "715d243f5e84b910e0eadd1baf0f149ef0f4752a398dba417e58e26cceb47480"
+    },
+    {
+      "episode": "kick_box/episode_000050.h5",
+      "source_sha256": "86ed83cf4dddfa5ee1c911454bd00ee63dfa7d13e59aab594931e540f4cc4d13"
+    },
+    {
+      "episode": "kick_box/episode_000051.h5",
+      "source_sha256": "74ee14ba0cd056e8aa5646ef3b2effaeecf78fd73c8d0be0a3eb4149500e04ea"
+    },
+    {
+      "episode": "kick_box/episode_000052.h5",
+      "source_sha256": "a2e68bbb7d36acd276423ce6d1ef4d76fd5a68241fa0c14e38a3f273fcd1f4d4"
+    },
+    {
+      "episode": "kick_box/episode_000053.h5",
+      "source_sha256": "391fe96eb172d2bc8d37a39c41483977f550a4f559f67ee8a218cc11227ddc7d"
+    },
+    {
+      "episode": "kick_box/episode_000054.h5",
+      "source_sha256": "baf30ff0752ae06badc25aa23c4839844e4c6d63e0893272c1dcd147c019a789"
+    },
+    {
+      "episode": "kick_box/episode_000055.h5",
+      "source_sha256": "15e11f5092d9e8ce72a853aff9f4146a8b3af9aeb42109eec62e8085e9b9d463"
+    },
+    {
+      "episode": "kick_box/episode_000056.h5",
+      "source_sha256": "685504d820c4529f212d72b9fb1fcd67d8582f452a25155f212f01b6dc4e0a61"
+    },
+    {
+      "episode": "kick_box/episode_000057.h5",
+      "source_sha256": "dfb2156ea4d61e1376d9a1b0fa8f3f5df4b40e28ed26676823ff8fc1025b3628"
+    },
+    {
+      "episode": "kick_box/episode_000058.h5",
+      "source_sha256": "a8c5b017a516ef37d87a9d182fbe69ed0bc7547dd9648a44a31a60ac4ad1328c"
+    },
+    {
+      "episode": "kick_box/episode_000059.h5",
+      "source_sha256": "282c43fbcdb2d6514ee47d1b53d73ad526c01bcfde26d3da07ed87181fa2a89e"
+    },
+    {
+      "episode": "kick_box/episode_000060.h5",
+      "source_sha256": "47936dae67a302a7706a65ae15229db2b23806ad30d5e42c7c0bcbe65e5887a2"
+    },
+    {
+      "episode": "kick_box/episode_000061.h5",
+      "source_sha256": "7415dcf993494a30073d809bcc616117c747e13540a642c01b9d826edde3e5c4"
+    },
+    {
+      "episode": "kick_box/episode_000062.h5",
+      "source_sha256": "e0b52f90b60f5e1f1180a005e127d93f5d07afb0a52d2d0aec629d470a188e91"
+    },
+    {
+      "episode": "kick_box/episode_000063.h5",
+      "source_sha256": "04c1b09262c03e074a0be31027c499f52b43a31b96bc8307f46a61e2337a7561"
+    },
+    {
+      "episode": "kick_box/episode_000064.h5",
+      "source_sha256": "cc9dd905b1771db2eee4f4e6b579951f6fc63799f619dabc7df31f55ee0e3b85"
+    },
+    {
+      "episode": "kick_box/episode_000065.h5",
+      "source_sha256": "3226ae8d5bf72902c540df672263c3a4be74fd26f03f080d7c60c8f05e3e968f"
+    },
+    {
+      "episode": "kick_box/episode_000066.h5",
+      "source_sha256": "6828e6c8e23447be109e86bb3d178970fa428a34216428312538b6de1b616fac"
+    },
+    {
+      "episode": "kick_box/episode_000067.h5",
+      "source_sha256": "101a3d20074ccff6679d4be7d941844023683cf3f51af3b3afb6d85d852e8dd2"
+    },
+    {
+      "episode": "kick_box/episode_000068.h5",
+      "source_sha256": "8201210ab78af2aeb4746300d23b7a3f176cfdc6ea7ab8324f161f2a3803f9eb"
+    },
+    {
+      "episode": "kick_box/episode_000069.h5",
+      "source_sha256": "07bac60036ef318486b63f45db76f68393681a9bfc6d7cec4b3ecad0d9feb184"
+    },
+    {
+      "episode": "kick_box/episode_000070.h5",
+      "source_sha256": "67b2d1a487bb8714befeb34bdc7e359210c9ec0fb1ef0bf0c394ff7af0099d7a"
+    },
+    {
+      "episode": "kick_box/episode_000071.h5",
+      "source_sha256": "a7699a2f8f7385182d47b438a157e324c9d66458cfeb78ffad770a9908d394dd"
+    },
+    {
+      "episode": "kick_box/episode_000072.h5",
+      "source_sha256": "e41dd8462ba8c04b8a7ea6fdcd834aabf8d48b6e0be4dd83dad8c9c59eb4d843"
+    },
+    {
+      "episode": "kick_box/episode_000073.h5",
+      "source_sha256": "70edab26b59a36cdf53c94587fa60215c28c94e9f23340fabb97ddce082bbaed"
+    },
+    {
+      "episode": "kick_box/episode_000074.h5",
+      "source_sha256": "9d0fe431f3b6342aeff75c0c1ccd17a5c3c69bbed5120d50082d26caf714427c"
+    },
+    {
+      "episode": "kick_box/episode_000075.h5",
+      "source_sha256": "d5bf98084a619ca866f7a3938f70766b044c4a12f42b5f97921d2c55313f45c2"
+    },
+    {
+      "episode": "kick_box/episode_000076.h5",
+      "source_sha256": "cc96fdac4d055e5c7b59ef3e374f8d02cefbec76edd54848ff82b3bc752b5d64"
+    },
+    {
+      "episode": "kick_box/episode_000077.h5",
+      "source_sha256": "5decbb61cf0d8f37f7a74d19ada7790f7cd056072fb109a888e786bb920ef000"
+    },
+    {
+      "episode": "kick_box/episode_000078.h5",
+      "source_sha256": "03a6ae1042d3dbfd773fe60a3a0c73aa1300907f72debd64482c87fe6632c554"
+    },
+    {
+      "episode": "kick_box/episode_000079.h5",
+      "source_sha256": "8f0f84d504d2b9e59b6872b23b6c81ce0afe86d944e7448abc9ea35091c2ec07"
+    },
+    {
+      "episode": "kick_box/episode_000080.h5",
+      "source_sha256": "b43ca5c07295601a122a2e0914b92a96f36ab6a9fbe7461051bdb2a5ee5ec87d"
+    },
+    {
+      "episode": "kick_box/episode_000081.h5",
+      "source_sha256": "8845415dcce82e45722f9874e12c4f79ea720c5d05a632e07b641d0baae822c2"
+    },
+    {
+      "episode": "kick_box/episode_000082.h5",
+      "source_sha256": "39ddb5ca9d58dd05b835f46d1d7f72438c43c286b2e4789355b017b6bfb76805"
+    },
+    {
+      "episode": "kick_box/episode_000083.h5",
+      "source_sha256": "745260b7671e1040140a5821c34e78bd01659a443b2c3674e5be815284fc7c73"
+    },
+    {
+      "episode": "kick_box/episode_000084.h5",
+      "source_sha256": "b25daf954cf0584bb57fc93fc55a0035a31afc6fffab9996af975e36b20cf77e"
+    },
+    {
+      "episode": "kick_box/episode_000085.h5",
+      "source_sha256": "77b1cdfa12c3519a2ec5aa8552b1dc921d95aab6a9003b719d3cd438e7302c87"
+    },
+    {
+      "episode": "kick_box/episode_000086.h5",
+      "source_sha256": "ecc1765d568556b18c535efcd2ba652894277fe14181582da2aafd6bac1ff2d8"
+    },
+    {
+      "episode": "kick_box/episode_000087.h5",
+      "source_sha256": "1ecd507619f54d7dfc6d37feadd35df844610e0e89534e287a30a7a7d4c0f6ca"
+    },
+    {
+      "episode": "kick_box/episode_000088.h5",
+      "source_sha256": "26386a4c768c4f7217f47e19a4d166437ab999ec31d5abb79094f1ed965e3eed"
+    },
+    {
+      "episode": "kick_box/episode_000089.h5",
+      "source_sha256": "443f726fe9992e1482d581a9da46e44cccb9083943d53fc2d0ccb13fddca7507"
+    },
+    {
+      "episode": "push_box/episode_000000.h5",
+      "source_sha256": "b9bd711e8ffd404ef1334c36a36cda56ad21d57d39a88e03d070614e6d9cb443"
+    },
+    {
+      "episode": "push_box/episode_000001.h5",
+      "source_sha256": "bc8aa9724aea82a144f14335500a34f53f1a3b04de9ad56832cf74a2604e06a4"
+    },
+    {
+      "episode": "push_box/episode_000002.h5",
+      "source_sha256": "97507499eae8e13a436c67c8e3015f659195b670998be3d51e2a20a0d5361bfb"
+    },
+    {
+      "episode": "push_box/episode_000003.h5",
+      "source_sha256": "005e6e22732b275d5e05f1998dd6410a409a870ca3bb258f9962081a772c89c5"
+    },
+    {
+      "episode": "push_box/episode_000004.h5",
+      "source_sha256": "faa22174e662a4d37da41741066247e352d70373f363bf8b1cb3888d2b44b7ea"
+    },
+    {
+      "episode": "push_box/episode_000005.h5",
+      "source_sha256": "0726fb00ba34714700a78d44ecd2a39a4b94e75ed19a34de2fff220e92ad9747"
+    },
+    {
+      "episode": "push_box/episode_000006.h5",
+      "source_sha256": "7a643e64a1be5db5c8558b1b7527c711c09627376ec299ca86b421ec4731a436"
+    },
+    {
+      "episode": "push_box/episode_000007.h5",
+      "source_sha256": "d898c128dc45bf21777cc562db2a836d2ce74eddb79aa1d02a64811fa4d74ed6"
+    },
+    {
+      "episode": "push_box/episode_000008.h5",
+      "source_sha256": "c3ab03a1e0782c35336f3300040907312b9ba040a36d55f69e1f9168dfdf4955"
+    },
+    {
+      "episode": "push_box/episode_000009.h5",
+      "source_sha256": "2cac028302a0389e1c12876e46636d7edc937c20a33e4a700a261f852a4e2658"
+    },
+    {
+      "episode": "push_box/episode_000010.h5",
+      "source_sha256": "f40737170073454dabc5f426d4af068134634d86bf05d98a306e002253d91b42"
+    },
+    {
+      "episode": "push_box/episode_000011.h5",
+      "source_sha256": "0d463d47e42bf4215aa27626393c6791c0cad0f506cb9e7a4a1e2637750f5815"
+    },
+    {
+      "episode": "push_box/episode_000012.h5",
+      "source_sha256": "f7a2ee6fd59d6b480e6e41c45434efce00d6c33cb502dba04424941e3be9834e"
+    },
+    {
+      "episode": "push_box/episode_000013.h5",
+      "source_sha256": "544281453d65129bfdbb4e34aca5b2addb602df906c035f90f82e7a3bcd53bbb"
+    },
+    {
+      "episode": "push_box/episode_000014.h5",
+      "source_sha256": "dc4e876a1442313a5fbbb52c5bd54080cd07dfed321db8b2115867740787e733"
+    },
+    {
+      "episode": "push_box/episode_000015.h5",
+      "source_sha256": "79e704a2f5d53571a3be9f9ba1543ce45dd0a06abcf83105805744d6d8349e41"
+    },
+    {
+      "episode": "push_box/episode_000016.h5",
+      "source_sha256": "827b6a772e1a245ba6fce30c67ead4be0e23ae50291aa9d1f4c82c93a9135098"
+    },
+    {
+      "episode": "push_box/episode_000017.h5",
+      "source_sha256": "9e40fcbb302dc894f443d1149218c19e518d034900d45452017f5a294f971b86"
+    },
+    {
+      "episode": "push_box/episode_000018.h5",
+      "source_sha256": "f48d838db68e59f6d3c62e8041b1f5f4c75e421b78731eaf2c0eea4ce778669f"
+    },
+    {
+      "episode": "push_box/episode_000019.h5",
+      "source_sha256": "2f7696cda309dd5a3b7154ec312b9b96a563950e997b30d104962d0058b950a7"
+    },
+    {
+      "episode": "push_box/episode_000020.h5",
+      "source_sha256": "1d4e17431fd989c488cbb6625ef2372da2a538bfa9dbfdb889a56a77695107f0"
+    },
+    {
+      "episode": "push_box/episode_000021.h5",
+      "source_sha256": "ed2249a9bc02ad2a57787a8fa200503bda0ea3aea38a2ac6dad68f2d6de58c0f"
+    },
+    {
+      "episode": "push_box/episode_000022.h5",
+      "source_sha256": "7b21068a1822e05f8070d63850fecf4e77fdd32ee8949dd6a13a84916d077c12"
+    },
+    {
+      "episode": "push_box/episode_000023.h5",
+      "source_sha256": "7b2dc2f18ae48ef9e4e9243808c460ce492a72aff0ed8d9e56cb3ed8f422cb05"
+    },
+    {
+      "episode": "push_box/episode_000024.h5",
+      "source_sha256": "13c1dae71bab0dfc8a12de48c8bd9d490d863def0748e08706b3680a2c36a5ee"
+    },
+    {
+      "episode": "push_box/episode_000025.h5",
+      "source_sha256": "d2f6ad304ce02c9fb6ad5f5d1d8e7c498cc1759f6bd8eb1f8f25a862428c3c10"
+    },
+    {
+      "episode": "push_box/episode_000026.h5",
+      "source_sha256": "8778a0fcc6cea96dd6f6713d697df4b836346dda07355779dc88c5c54d43f75e"
+    },
+    {
+      "episode": "push_box/episode_000027.h5",
+      "source_sha256": "8f462a0a3a84183013db88892d3f04011f4ad387b06de5b089d56362ae992280"
+    },
+    {
+      "episode": "push_box/episode_000028.h5",
+      "source_sha256": "9d64bb1c5aa31bbc7fed8c6ed8212509a7843d61704a0c55d12fa56f6d924a54"
+    },
+    {
+      "episode": "push_box/episode_000029.h5",
+      "source_sha256": "3b830820f6ec389a4145b302ff6444d16a20c54d587fa8498d9af4334709c30d"
+    },
+    {
+      "episode": "push_box/episode_000030.h5",
+      "source_sha256": "775b319d9f54e0a15e77899d62cdeca7c0a9ae22913f52cb73910ab97bf76c98"
+    },
+    {
+      "episode": "push_box/episode_000031.h5",
+      "source_sha256": "bbf45f219cb1f11d429bd4d0406ca6c68db2b75aceafeb3c8d2cb91c3a1c3001"
+    },
+    {
+      "episode": "push_box/episode_000032.h5",
+      "source_sha256": "f3853a2eca84a5cad0068ed47d8373abc495f74ef9d5ef29c4b69d87db783ba2"
+    },
+    {
+      "episode": "push_box/episode_000033.h5",
+      "source_sha256": "6348f936d5546e4637dba03d3070474c4263452ed5010a4c939029e2938b6476"
+    },
+    {
+      "episode": "push_box/episode_000034.h5",
+      "source_sha256": "0a6620f109e78f6c53618ba8aefd71ddc29426fbca9c798d999cefad5516f3b4"
+    },
+    {
+      "episode": "push_box/episode_000035.h5",
+      "source_sha256": "a6eb1ab11581536fe2cae872c31d6a1fd93a11cdcfe2ac2007ddccde81ca2bac"
+    },
+    {
+      "episode": "push_box/episode_000036.h5",
+      "source_sha256": "c6ff5e86a16ea30a9389e9cdf329211bb27cbe25e926443894ad78439f1e9696"
+    },
+    {
+      "episode": "push_box/episode_000037.h5",
+      "source_sha256": "429f5bdbbdbb4cae93298d368908aeb499f96c3ed78ca1e329433feb9c0a9248"
+    },
+    {
+      "episode": "push_box/episode_000038.h5",
+      "source_sha256": "445c250c528bbfcc4c794fda4d890d342b1fed24b7d3232a208506608918fece"
+    },
+    {
+      "episode": "push_box/episode_000039.h5",
+      "source_sha256": "581fb3c91ed5957ac2e3d7adeae78717ae569a41dde1d251b41623a3fbe1d894"
+    },
+    {
+      "episode": "push_box/episode_000040.h5",
+      "source_sha256": "fc249c538230253b76651cc2df2d8b03e5741c831d06bf1e91a51bfead4c9361"
+    },
+    {
+      "episode": "push_box/episode_000041.h5",
+      "source_sha256": "0a5728d84976f97960262cd357d0ae9eeeb3393139cb868be5e4b32f93196cbb"
+    },
+    {
+      "episode": "push_box/episode_000042.h5",
+      "source_sha256": "b85177b35df2f03d50b89544f7c72aced2507fed194bfe26e7def92569d0449d"
+    },
+    {
+      "episode": "push_box/episode_000043.h5",
+      "source_sha256": "1e589c21079e3e081352a12b32c3e3b50f7f3de392471fa2ac961590594ee706"
+    },
+    {
+      "episode": "push_box/episode_000044.h5",
+      "source_sha256": "bbcc9bd952485b6ecd2e1284ff77debe779aee4d4694f9c5b2a8a52ea3f1ba8f"
+    },
+    {
+      "episode": "push_box/episode_000045.h5",
+      "source_sha256": "945734e646dc14c2ee28feb523900cd911ed204c2233619419f16b867e2b5a6d"
+    },
+    {
+      "episode": "push_box/episode_000046.h5",
+      "source_sha256": "87365defcb2ccd3f6177fa9df4c07a596e2a96618b58deed86fd5d7996c0f1a6"
+    },
+    {
+      "episode": "push_box/episode_000047.h5",
+      "source_sha256": "0c4bac9b60986b01155a0558cda50ef91737d39991dc4dbae3c4d121ce2969a5"
+    },
+    {
+      "episode": "push_box/episode_000048.h5",
+      "source_sha256": "c317f2138a867cddcd87bec1c9646193403314a977ecd4aa067ae13a557e3ac3"
+    },
+    {
+      "episode": "push_box/episode_000049.h5",
+      "source_sha256": "6111bc9eef405d1aa444092e021db46c5b1ce9652663b5ea64bff9b7c214c4a1"
+    },
+    {
+      "episode": "push_box/episode_000050.h5",
+      "source_sha256": "d93ac1d0fedb083fbd3567290641b21dc35279bf7fd6918a18da4fb18783e953"
+    },
+    {
+      "episode": "push_box/episode_000051.h5",
+      "source_sha256": "ba807ebbe69b5302ce3493107d5490e05c308355c710380070d861011a704cd4"
+    },
+    {
+      "episode": "push_box/episode_000052.h5",
+      "source_sha256": "8afcf67ef3e048d8e74b34c959e43571f9d27c28bb4a4e299a50f1502a3f1a43"
+    },
+    {
+      "episode": "push_box/episode_000053.h5",
+      "source_sha256": "7f0a5e9ad887c114af60a0ba2bb92932e672842c0c7958c3f38eacb3c1338f0a"
+    },
+    {
+      "episode": "push_box/episode_000054.h5",
+      "source_sha256": "eedb08537807b710e35b9a30235318f06eeb4b0a51eda835dcf80fc38b0b89f8"
+    },
+    {
+      "episode": "push_box/episode_000055.h5",
+      "source_sha256": "090fdd77f5117e538e7bdeb1a5dd7ba31edde612f52ebdd5d52886f6be8daa37"
+    },
+    {
+      "episode": "push_box/episode_000056.h5",
+      "source_sha256": "d327460377c5a51217f01212775f1f81c5c88e3dc44a9d0de8b43c364d2227ce"
+    },
+    {
+      "episode": "push_box/episode_000057.h5",
+      "source_sha256": "73ca4cd10a2638b9674bc139d0283bb435511354bf363569e5dd47638f95ecd7"
+    },
+    {
+      "episode": "push_box/episode_000058.h5",
+      "source_sha256": "2b4a0553fde9df5925616361e40980947445403ed021342f401ce5ead5d036f1"
+    },
+    {
+      "episode": "push_box/episode_000059.h5",
+      "source_sha256": "8700726d1d91a3ddc14d3c98c7ebc90f6f1129f81cd8d13b852faa4fabc6666e"
+    },
+    {
+      "episode": "push_box/episode_000060.h5",
+      "source_sha256": "041bf05d49ead5dee6a48f422559e38036687f9b811676fdfd7e243537a82f2b"
+    },
+    {
+      "episode": "push_box/episode_000061.h5",
+      "source_sha256": "17b7e4ed4e3930a87ae023b09be64c56d08124e49c9a7da8228eb2bf2f009fa8"
+    },
+    {
+      "episode": "push_box/episode_000062.h5",
+      "source_sha256": "6cee3034debfc421c4098554706ef737d7f67e38c24817d0b0c47a7b1c5479ad"
+    },
+    {
+      "episode": "push_box/episode_000063.h5",
+      "source_sha256": "abe52131a3570e29c92a52cf644ce3c45d535b7fb439ea763e5a7b6e99de907a"
+    },
+    {
+      "episode": "push_box/episode_000064.h5",
+      "source_sha256": "5a732a43105bb86ba5b5afe8bce4874f0d7b668a831011c7a4c36e4a29eda92b"
+    },
+    {
+      "episode": "push_box/episode_000065.h5",
+      "source_sha256": "dd4943dc8bcc86c6e9c240263488d400147aea414aab8af794b58fd551aeb1df"
+    },
+    {
+      "episode": "push_box/episode_000066.h5",
+      "source_sha256": "56de1b146639b37df52f60674c1da79d7675abaef8fabad6fd50e5f7f70893e8"
+    },
+    {
+      "episode": "push_box/episode_000067.h5",
+      "source_sha256": "6d54dd8138f2438def6d0a21e24836cbcb37e85ed0aa8cda73ba6ec05d6603fb"
+    },
+    {
+      "episode": "push_box/episode_000068.h5",
+      "source_sha256": "dc2ae35f0f48cc31dd3b7c5e5d3456099280e821c17b4f86521a57956cbeae48"
+    },
+    {
+      "episode": "push_box/episode_000069.h5",
+      "source_sha256": "fa25dbdad399fce95812a666760a81884d55caf1d913ccfab5fc053125765636"
+    },
+    {
+      "episode": "push_box/episode_000070.h5",
+      "source_sha256": "f45b482c289620ab51176f4aca96b8ee094094f0d9ac231083359c72c10d1dbd"
+    },
+    {
+      "episode": "push_box/episode_000071.h5",
+      "source_sha256": "de8726f771e4252753c9b73dae7a20c7f6d46a7f820f633896a643968df531bf"
+    },
+    {
+      "episode": "push_box/episode_000072.h5",
+      "source_sha256": "864dc315b1d1ac2286c6a3235d7c61c389cf78c898c6f87c380b045e7a4a0c39"
+    },
+    {
+      "episode": "push_box/episode_000073.h5",
+      "source_sha256": "32948da3d084be19a04a1f1515e8c4829b42eb4944a64f09a41a594e8ab57072"
+    },
+    {
+      "episode": "push_box/episode_000074.h5",
+      "source_sha256": "5e47966ea3b3b80f5efc5c4465440cbc0c822f0d165045dbeec50623ba12b899"
+    },
+    {
+      "episode": "push_box/episode_000075.h5",
+      "source_sha256": "6f08d12fd8594b993a7a949a545e1e1af3daca0400b92d65a407ca0a8e348549"
+    },
+    {
+      "episode": "push_box/episode_000076.h5",
+      "source_sha256": "1fbea678005af5399dde4242944072adfbcf679be91f61c44b8365df497360f0"
+    },
+    {
+      "episode": "push_box/episode_000077.h5",
+      "source_sha256": "2dbe2826fec3a2232e7e2a3f763090a7aaf847acebea7f5c961a3991ae03e51c"
+    },
+    {
+      "episode": "push_box/episode_000078.h5",
+      "source_sha256": "16c60b993e4b66ce058fb4f0d3dfe4d5e80b9a30146dbec57332896b986748ef"
+    },
+    {
+      "episode": "push_box/episode_000079.h5",
+      "source_sha256": "fc012d6b5654749a9e5433591a65b01bbf2039dba8a60c9b7b472883a894728a"
+    },
+    {
+      "episode": "push_box/episode_000080.h5",
+      "source_sha256": "5e7e941c3eab7f597172e0afe764b60a2c21a7bbf2f3fbc3028a8d8cba020dad"
+    },
+    {
+      "episode": "push_box/episode_000081.h5",
+      "source_sha256": "453b404085ba4a20f702a6629407dba6c921a63e41c07481cfecab7fd747c654"
+    },
+    {
+      "episode": "push_box/episode_000082.h5",
+      "source_sha256": "bb355e7d6392b96357c2d033cd1c5bf674344e1a17c221c0feb3ddb2b6d93580"
+    },
+    {
+      "episode": "push_box/episode_000083.h5",
+      "source_sha256": "a66fe291909dd94f7fe71d99f05605c234f83c02ea943022b2ee7ae3a7df03d7"
+    },
+    {
+      "episode": "push_box/episode_000084.h5",
+      "source_sha256": "e47c9a376ff5f5535c13cad1a7a04d2ff31c09c8030b8c1ebfa041a6ad938945"
+    },
+    {
+      "episode": "push_box/episode_000085.h5",
+      "source_sha256": "f5dc7d79d4af85bb0955362ec5706a0a77669706ecf5e8fcf2713f9736bb8fd2"
+    },
+    {
+      "episode": "push_box/episode_000086.h5",
+      "source_sha256": "bb7fb8e89a3a5d157d8b18168ee4123cd5c1007fe8983a7b258f9a9b94ae0055"
+    },
+    {
+      "episode": "push_box/episode_000087.h5",
+      "source_sha256": "f0f1c165a9935a07d418f9446907b871c443dbec1719e821046b20f6f7268f82"
+    },
+    {
+      "episode": "push_box/episode_000088.h5",
+      "source_sha256": "9b2e5d6797216c23b04e458c50e1bf4a03433a22e07eaef3a3522f3ea845c96c"
+    },
+    {
+      "episode": "push_box/episode_000089.h5",
+      "source_sha256": "91a07827cb9b4e7b13b2131f017858a16ded17133b02e8ede97c34657095e7a8"
+    },
+    {
+      "episode": "push_box/episode_100000.h5",
+      "source_sha256": "5741c7a4818daeda0e301f9a4229f4c4aa4e84374b9dc539e6176a99c18ad598"
+    },
+    {
+      "episode": "push_box/episode_100001.h5",
+      "source_sha256": "06a72c2f2e2ad2b3adcd8df988450c561a4f45a6d9f5ca81c3918e689c719e6d"
+    },
+    {
+      "episode": "push_box/episode_100002.h5",
+      "source_sha256": "cc0727c9fc871516a4631ef99e0ca24975dc1fded8ea476187ac35b9c3f067a6"
+    },
+    {
+      "episode": "push_box/episode_100003.h5",
+      "source_sha256": "81252e2b4518e0e890ee3e92419c3d72bb8b49dc7ab7ef622d80e88729a3ff53"
+    },
+    {
+      "episode": "push_box/episode_100004.h5",
+      "source_sha256": "e5f8ed84509fa7608c87cabd2091ba4c295ed39b603b7ce4f5669d99012c9303"
+    },
+    {
+      "episode": "push_box/episode_100005.h5",
+      "source_sha256": "13e6b0b30305c6c9ff0c453b455819c8601afaf802d2335ef56b80008a4e1164"
+    },
+    {
+      "episode": "push_box/episode_100006.h5",
+      "source_sha256": "1c088932043463102d68ccd33e64108dd3c6e2d3bb7abc59b7948fbdae3da336"
+    },
+    {
+      "episode": "push_box/episode_100007.h5",
+      "source_sha256": "b533d5ff9c6ca65e97e91436517b6d291e04bbb6ca25063ed7a07bcad67fd3ea"
+    },
+    {
+      "episode": "push_box/episode_100008.h5",
+      "source_sha256": "a2d665061988c17009060598a21f53a11909a7bdc843af6f73aa6331d4dae39d"
+    },
+    {
+      "episode": "push_box/episode_100009.h5",
+      "source_sha256": "df4961eceb09d9b2dd486590de791664ae9f2097182da61c3ab437039f9af321"
+    },
+    {
+      "episode": "push_box/episode_100010.h5",
+      "source_sha256": "9046d5129b7ce33f586c555e1530a212eea480890b4ade7d83aab1734719c49e"
+    },
+    {
+      "episode": "push_box/episode_100011.h5",
+      "source_sha256": "3f132c426c4742a0349cb6e75a50b2c2a18715a03bba59772bdf87e89874150e"
+    },
+    {
+      "episode": "push_box/episode_100012.h5",
+      "source_sha256": "61430c104d047752b67a2b632bfca41226fc280c4c64f6342ec17d84faacf664"
+    },
+    {
+      "episode": "push_box/episode_100013.h5",
+      "source_sha256": "5aeead88dd70257ed1f242c88f5fa0414499b072b43213585cc9c833f8eb1d59"
+    },
+    {
+      "episode": "push_box/episode_100014.h5",
+      "source_sha256": "8fc2fb83f6ce000f9ddcd62c919e8f0df69332df6d8225460b2e8d517e5cd914"
+    },
+    {
+      "episode": "push_box/episode_100015.h5",
+      "source_sha256": "6168fe4d34ed908c9630c6b554332f25a6e46742f03c653f5c9f8ba2e2e7d279"
+    },
+    {
+      "episode": "push_box/episode_100016.h5",
+      "source_sha256": "70f766491e31cb09ef8c49c4e146201da3e41f760392f9e8fd815929453f74d3"
+    },
+    {
+      "episode": "push_box/episode_100017.h5",
+      "source_sha256": "976a03004e4dcaa3afebe69cbc125bb05f2e755d82fe7ceb2ad548e5201f1f8d"
+    },
+    {
+      "episode": "push_box/episode_100018.h5",
+      "source_sha256": "9b35ec8172905759c00c46de24d341525e6698cee6f449de963313d235f29743"
+    },
+    {
+      "episode": "push_box/episode_100019.h5",
+      "source_sha256": "3c0bf7cf8e621b8a6f6d2a1c4cda19e95bdec467f364cc29feebe792ab36b4d6"
+    },
+    {
+      "episode": "push_box/episode_100020.h5",
+      "source_sha256": "ee6d8cd0a12fdf624be34b7113eb5af51c4690b374d46e7890cf5cbe870f466c"
+    },
+    {
+      "episode": "push_box/episode_100021.h5",
+      "source_sha256": "81287740d0ec0296b06fe9dda77531f864c7df7d109a53429bf142dee3309103"
+    },
+    {
+      "episode": "push_box/episode_100022.h5",
+      "source_sha256": "cd6e190286e40f42edaeef9411f39445499c34d0c17eb5bfdbe696cbe9a738f7"
+    },
+    {
+      "episode": "push_box/episode_100023.h5",
+      "source_sha256": "0ce5c160297b9dab0b4b23f4f1d89f4bab0fd8670e65c6e0f133d36c14c90528"
+    },
+    {
+      "episode": "push_box/episode_100024.h5",
+      "source_sha256": "09af0c76b786e38990defcba0fbb1deabac67d4bf80701cb0be3dec9509b1049"
+    },
+    {
+      "episode": "push_box/episode_100025.h5",
+      "source_sha256": "d7ef70ad162d2cea1b7d801ae3e783896332407c67c9f4c3705601c5c21ad10f"
+    },
+    {
+      "episode": "push_box/episode_100026.h5",
+      "source_sha256": "cc0ea2af179970fec1a1e5762932abccb4e8f7b9726eecb5087ffe15f9d65b47"
+    },
+    {
+      "episode": "push_box/episode_100027.h5",
+      "source_sha256": "67168d7344c641c3f0ce9ecdd354645990c4dec108409a7a2b448520868163ae"
+    },
+    {
+      "episode": "push_box/episode_100028.h5",
+      "source_sha256": "c38f86b3e017f41f0682e76cf33d083ce4b531dd472290f3e4784cb910102d6d"
+    },
+    {
+      "episode": "push_box/episode_100029.h5",
+      "source_sha256": "0332e99f6d317fd4043e271e8191cc74049f792234bfb68eb1e5394c8f3bc6c8"
+    },
+    {
+      "episode": "push_box/episode_100030.h5",
+      "source_sha256": "e3231c450ab15cba4006c0f2e2b0e2943d5a1a23bfaf7b25b96df2beb3fce5f8"
+    },
+    {
+      "episode": "push_box/episode_100031.h5",
+      "source_sha256": "07568f46c48ea4080df33c04ae32b8022b151dfc574c9bb1ac85bee389055b04"
+    },
+    {
+      "episode": "push_box/episode_100032.h5",
+      "source_sha256": "bf3b7e47cbb142edc73443bce4fe2b89b9e0bd318b409fe037eae580649224ae"
+    },
+    {
+      "episode": "push_box/episode_100033.h5",
+      "source_sha256": "32b8cba3e16a7db484a0d2cf0268dbbd07b4a2c4fe2b3f292189676b15ad9f86"
+    },
+    {
+      "episode": "push_box/episode_100034.h5",
+      "source_sha256": "0a8da0a9753b52bb9cbf70bede5c1ec78ad7998677657c93a770e9e53b5cc8c6"
+    },
+    {
+      "episode": "push_box/episode_100035.h5",
+      "source_sha256": "3b83af39de44a56c4303087319945810fed708d3da4815d9910ba309e706e51e"
+    },
+    {
+      "episode": "push_box/episode_100036.h5",
+      "source_sha256": "29fd6fb0f7e489257aabe947a8b65cb146c0b1397308b19fe29a9488b8e1affd"
+    },
+    {
+      "episode": "push_box/episode_100037.h5",
+      "source_sha256": "e1588fd85aae42ad1d793c7c7d994fafc742afa6906cde1252b27aaece1eb788"
+    },
+    {
+      "episode": "push_box/episode_100038.h5",
+      "source_sha256": "49b60994d7610b405e69bf9ffe53a9dca5ce2cb83e19ff6550dc605e8ae210f9"
+    },
+    {
+      "episode": "push_box/episode_100039.h5",
+      "source_sha256": "a32c716ba52f777b7bd9c04286aa4a0fdfe3867907e7187eb71726554235c203"
+    },
+    {
+      "episode": "push_box/episode_100040.h5",
+      "source_sha256": "ed49c0f9615aa707a9aae15f5b3c6db83336cef608027b4f842dfd249fea1eaa"
+    },
+    {
+      "episode": "push_box/episode_100041.h5",
+      "source_sha256": "157add470fcef6ecf17b33d5a137828ffe9fb89fe1d311ae6da42e21969e2328"
+    },
+    {
+      "episode": "push_box/episode_100042.h5",
+      "source_sha256": "65651087c0f67d4d0457584659f9af2ec970175a6aed64f98779d671f0a65f23"
+    },
+    {
+      "episode": "push_box/episode_100043.h5",
+      "source_sha256": "370a8064455bfa10499c2a2fc2a426d2b15290b16feb7d486f868aab49184db2"
+    },
+    {
+      "episode": "push_box/episode_100044.h5",
+      "source_sha256": "7856f92a1dbb1631aa97bad7f801931367b13697bb41337fc800e6ba36dbdd77"
+    },
+    {
+      "episode": "push_box/episode_100045.h5",
+      "source_sha256": "380aa3ab5860dcc248f0f511c06f25a6813854c814ccb1d6b711b7650cde57fb"
+    },
+    {
+      "episode": "push_box/episode_100046.h5",
+      "source_sha256": "b982bf383c0f089940e21f76c102f0a92febda8adc8adbb728ed3f9520305d8d"
+    },
+    {
+      "episode": "push_box/episode_100047.h5",
+      "source_sha256": "0a7aede067a834cae2b53a0eee87240914df1f936336fbd9c42f2edb7c95ec9c"
+    },
+    {
+      "episode": "push_box/episode_100048.h5",
+      "source_sha256": "0b38a244838fdce6d1e48a6cd95b604e697ac9fb31117b15107447bc898fe6c1"
+    },
+    {
+      "episode": "push_box/episode_100049.h5",
+      "source_sha256": "90cd0e02879f6b10c85d12754f6a378579e0f684e68c6b457387b787bd175826"
+    },
+    {
+      "episode": "push_box/episode_100050.h5",
+      "source_sha256": "2c4544a001b93cd20085810a26f1dad869e8c87ea4178215680d959a5ae8eb2d"
+    },
+    {
+      "episode": "push_box/episode_100051.h5",
+      "source_sha256": "9b60ac5ad3a48a5e3fd64a7bbb6b349361469e2600adad21c948408d81714ea3"
+    },
+    {
+      "episode": "push_box/episode_100052.h5",
+      "source_sha256": "03c31cd545239e1a61ec66e17d21051acf20479d867c8fd5e5ddaab0f7f8e2d6"
+    },
+    {
+      "episode": "push_box/episode_100053.h5",
+      "source_sha256": "2093441b70a5785c8a6be94a014f3f078a5e598c0cb3dc1f012d25994b49aacc"
+    },
+    {
+      "episode": "push_box/episode_100054.h5",
+      "source_sha256": "f187864217335d539644e98a3ea734b39df64280792f1fe8dd45417a8054c2e8"
+    },
+    {
+      "episode": "push_box/episode_100055.h5",
+      "source_sha256": "88d47403e7940db9b3c6d92016ac733872cfb19e15480913be62fe443bc9f07d"
+    },
+    {
+      "episode": "push_box/episode_100056.h5",
+      "source_sha256": "d4ead2d332bf4a56befbc7d345ddda718a5422898b070d95d294285587b035f9"
+    },
+    {
+      "episode": "push_box/episode_100057.h5",
+      "source_sha256": "462d0cd1ad4856acb5d0f35237037b16ac9c336db762a6a1fda763e39da33908"
+    },
+    {
+      "episode": "push_box/episode_100058.h5",
+      "source_sha256": "6c4abf2bd644ff14c0c180086c84cb3500329280aadf75de29f94040bc1eac0b"
+    },
+    {
+      "episode": "push_box/episode_100059.h5",
+      "source_sha256": "4a6d1a146f1460b2d4a6d453733a2d253bbd83b4d4e8a6de6c0c04bddba1b853"
+    },
+    {
+      "episode": "push_box/episode_100060.h5",
+      "source_sha256": "c938a085288ea36084b76922f09287e08413dda7bbd385ebaf804c18a57ebe6a"
+    },
+    {
+      "episode": "push_box/episode_100061.h5",
+      "source_sha256": "6fa54b339c0d16ce181c212df1e776b703e98aa80e21b1bfad4f22becb4c438a"
+    },
+    {
+      "episode": "push_box/episode_100062.h5",
+      "source_sha256": "6c8598d18e004b6bca3e075233afe034f029ac63d55cd5ed015664eb5954ebe3"
+    },
+    {
+      "episode": "push_box/episode_100063.h5",
+      "source_sha256": "36265d5ccf05d3ea4194aca72a4c214dda7d226885827bf686cb87a4ffca0f07"
+    },
+    {
+      "episode": "push_box/episode_100064.h5",
+      "source_sha256": "145b061154e64df8d0097f7046a0737b43a79eeb7a7888f2f0e95e362a8a08a8"
+    },
+    {
+      "episode": "push_box/episode_100065.h5",
+      "source_sha256": "50f09b3a18e135a332f3ede8ef85f2de83c7f21aecfa0cad4820529602131764"
+    },
+    {
+      "episode": "push_box/episode_100066.h5",
+      "source_sha256": "1891214b6917cc7ac807a839c277f3994ac958e7afb625af8ec6386babb90df4"
+    },
+    {
+      "episode": "push_box/episode_100067.h5",
+      "source_sha256": "43d93f120daab09ff07f06476eb553147719c941a744144b8d1d66c7de91ae36"
+    },
+    {
+      "episode": "push_box/episode_100068.h5",
+      "source_sha256": "157642145310acc48649f49bc0bbf3494c69d69e479b506e516e5005dd432689"
+    },
+    {
+      "episode": "push_box/episode_100069.h5",
+      "source_sha256": "6a55cd05ff7b46e74dee11fb06a0b343f91a5a728f360dde4b1bbec09f2d84a0"
+    },
+    {
+      "episode": "push_box/episode_100070.h5",
+      "source_sha256": "a71029ed00322b048c832f430d73147169a82635c4433121cb64e6a3c841bd74"
+    },
+    {
+      "episode": "push_box/episode_100071.h5",
+      "source_sha256": "1342f270b60276573764c3ede59e511e4dc43e2ed331dfe2d8b8cb8072c8c42c"
+    },
+    {
+      "episode": "push_box/episode_100072.h5",
+      "source_sha256": "2184e6fba16709a37d135db5006a924718b3c130514a08e3ee4375049db221f6"
+    },
+    {
+      "episode": "push_box/episode_100073.h5",
+      "source_sha256": "67f51565e2af37bec482b6cf6a16c8a2f1aed0e7723f4ff9b1a73cf422a86954"
+    },
+    {
+      "episode": "push_box/episode_100074.h5",
+      "source_sha256": "3a8681f5949743bfdf7e31ab68b9b7cd30fe1c594081f2a277710bd96e550e1d"
+    },
+    {
+      "episode": "push_box/episode_100075.h5",
+      "source_sha256": "6babe71d678d85e1fbaa2d4105ebc1271ae41a868937a6b489c4baccdb01c313"
+    },
+    {
+      "episode": "push_box/episode_100076.h5",
+      "source_sha256": "0a143717ce1804cec5b6eb7cd8378abce677541f2f3971c8803eb9f58171d2a3"
+    },
+    {
+      "episode": "push_box/episode_100077.h5",
+      "source_sha256": "6c7ac3ce98084f458192701b5edb3812a70df45d383cb0eae243dcf7e57b4072"
+    },
+    {
+      "episode": "push_box/episode_100078.h5",
+      "source_sha256": "8c8eb3458ae23abbd3f03ec9215826b87d9e9099ac62fb745bb1b4daba7daf2c"
+    },
+    {
+      "episode": "push_box/episode_100079.h5",
+      "source_sha256": "58611fd927aebc9dbb9e8cb22fa680191d8b1e71d05bc8a8fe6b426a12949b82"
+    },
+    {
+      "episode": "push_box/episode_100080.h5",
+      "source_sha256": "e4f54b6b248dfee45715b715609852c7645184f5a2a41b9483e1baa5c7ead26b"
+    },
+    {
+      "episode": "push_box/episode_100081.h5",
+      "source_sha256": "efed4bd0e62c54d1aac308b46ea1dc61d24b135f708c6db9727ae31d85a82ecd"
+    },
+    {
+      "episode": "push_box/episode_100082.h5",
+      "source_sha256": "36d7ee5fc0f818fcc039963e94ecc954d432d2d29a24bd070fbbd4ec0cfb11e9"
+    },
+    {
+      "episode": "push_box/episode_100083.h5",
+      "source_sha256": "c2bb3ceebed480c4ecbcdf307880a9dab04568d06cd2807872a52f185b930197"
+    },
+    {
+      "episode": "push_box/episode_100084.h5",
+      "source_sha256": "f4affd9aacbd0c5a281c6ad92ffec3c652d18a0cee4f80e6d7e59ec1a1bffa44"
+    },
+    {
+      "episode": "push_box/episode_100085.h5",
+      "source_sha256": "974464e5af1cf3c7c3e61e33e77c59c54fe5c5c5343aa183fd5e4bc52b596dfb"
+    },
+    {
+      "episode": "push_box/episode_100086.h5",
+      "source_sha256": "68f358a246a9da80576e39c50a6554d5578f4d748779597fd8a7ea36d9eed243"
+    },
+    {
+      "episode": "push_box/episode_100087.h5",
+      "source_sha256": "906f0f4d2e4db0f391ef342851dfe00f09f06e5c1ac5b538cf0ed4fd69f01426"
+    },
+    {
+      "episode": "push_box/episode_100088.h5",
+      "source_sha256": "0f689ccf96f54fe037072dfcc2fa673965494e8d7183c0a479ed367d8c3433cb"
+    },
+    {
+      "episode": "push_box/episode_100089.h5",
+      "source_sha256": "40700667928cb1e4d2f683eec71b9bff3c509bdc0d21220f28042a91469611fc"
+    }
+  ],
+  "train_manifest_sha256": "7c8ba1c62a24cffda98584bcf801eac5621e367ff23b6193d7f70a62a4e83dcf",
+  "zbank_sha256": "7d3811c8a56de42adcba49983346e41d4f22b8752b4a30f93bc0b7f69dc57bba"
+}
