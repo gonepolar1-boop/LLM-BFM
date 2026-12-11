@@ -1,59 +1,57 @@
-"""Single-step, direct-z Student with the frozen official I-BFM Actor."""
+"""Direct-z Student with a frozen official I-BFM Actor and causal GRU memory."""
 
 from __future__ import annotations
 
-import copy
 from pathlib import Path
-from typing import TYPE_CHECKING
 
+import pydantic
 import torch
+from gymnasium import spaces
 from torch import nn
+from torch.nn.utils.rnn import pack_padded_sequence, pad_packed_sequence
 
-from .nn_models import ResidualActor
+from .base import BaseConfig
+from .envs.utils.gym_spaces import json_to_space
+from .nn_models import ActorArchiConfig, ResidualActor, ResidualActorArchiConfig
+from .normalizers import ObsNormalizerConfig
 
-if TYPE_CHECKING:
-    from .fb.model import FBModel
+
+class StudentActorConfig(BaseConfig):
+    actor: ActorArchiConfig | ResidualActorArchiConfig = pydantic.Field(discriminator="name")
+    obs_normalizer: ObsNormalizerConfig
+    use_command: bool = False
+
+    def build(self, obs_space: spaces.Dict) -> StudentActor:
+        return StudentActor(obs_space, self)
 
 
 class StudentActor(nn.Module):
-    """Inputs: depth[B,1,36,64], state[B,64], last_action[B,29], history_actor[B,372].
+    """Accept a single step [B,...] or a causal sequence [B,T,...].
 
-    Canonical z is [B,256]; optional command is [B,6] and disabled by default.
-    Hidden is externally managed [B,256] (or internal GRU layout [1,B,256]).
-    Returns raw_action[B,29] and next_hidden[B,256].
+    Observation keys are depth[1,36,64], state[64], last_action[29],
+    history_actor[372]; canonical z is [256]. Command[6] is disabled by default.
+    Externally managed hidden is [B,256] (or GRU layout [1,B,256]).
+    Returns raw_action[B,29] or [B,T,29], plus next_hidden[B,256].
     """
 
-    def __init__(self, teacher: FBModel, *, use_command: bool = False) -> None:
+    def __init__(self, obs_space: spaces.Dict, cfg: StudentActorConfig) -> None:
         super().__init__()
+        self.cfg = cfg
+        self.obs_space = obs_space
+        self.use_command = cfg.use_command
+        self.actor = cfg.actor.build(obs_space, z_dim=256, action_dim=29)
         actor_keys = ("state", "last_action", "history_actor")
-        if not isinstance(teacher._actor, ResidualActor):
+        if not isinstance(self.actor, ResidualActor):
             raise TypeError("Student requires the official ResidualActor.")
-        if teacher.cfg.archi.z_dim != 256 or teacher.action_dim != 29:
-            raise ValueError("Student requires a Teacher with z_dim=256 and action_dim=29.")
         if (
-            tuple(teacher._actor.input_filter.cfg.key) != actor_keys
-            or teacher._actor.input_filter.output_space.shape != (499,)
+            tuple(self.actor.input_filter.cfg.key) != actor_keys
+            or self.actor.input_filter.output_space.shape != (499,)
         ):
-            raise ValueError("Teacher Actor input must be state98 + last_action29 + history_actor372.")
-
-        self.actor = copy.deepcopy(teacher._actor)
+            raise ValueError("Actor input must be state98 + last_action29 + history_actor372.")
         self.actor.requires_grad_(False)
-        self.use_command = use_command
-        hidden_dim = self.actor.cfg.hidden_dim
-
-        # Retain only the official normalizers used by the Actor.
-        normalizer_config = teacher.cfg.obs_normalizer.model_copy(
-            update={
-                "normalizers": {key: teacher.cfg.obs_normalizer.normalizers[key] for key in actor_keys},
-                "allow_mismatching_keys": True,
-            }
-        )
-        self.obs_normalizer = normalizer_config.build(teacher.obs_space)
-        for key in actor_keys:
-            self.obs_normalizer._normalizers[key].load_state_dict(
-                teacher._obs_normalizer._normalizers[key].state_dict(), strict=True
-            )
+        self.obs_normalizer = cfg.obs_normalizer.build(obs_space)
         self.obs_normalizer.requires_grad_(False)
+        hidden_dim = self.actor.cfg.hidden_dim
 
         # Same three-convolution layout as ResidualActor.init_perception().
         self.depth_encoder = nn.Sequential(
@@ -75,7 +73,6 @@ class StudentActor(nn.Module):
         nn.init.zeros_(self.condition_adapter[-1].weight)
         nn.init.zeros_(self.condition_adapter[-1].bias)
         self.condition_gate = nn.Parameter(torch.ones(()))
-        self.to(next(self.actor.parameters()).device)
         self.train(False)
 
     @classmethod
@@ -89,7 +86,20 @@ class StudentActor(nn.Module):
 
         checkpoint_dir = Path(checkpoint_dir)
         teacher = load_model_from_checkpoint_dir(checkpoint_dir, device="cpu", strict=False)
-        student = cls(teacher, use_command=use_command)
+        if teacher.cfg.archi.z_dim != 256 or teacher.action_dim != 29:
+            raise ValueError("Student requires a Teacher with z_dim=256 and action_dim=29.")
+        actor_keys = ("state", "last_action", "history_actor")
+        obs_space = spaces.Dict({key: teacher.obs_space[key] for key in actor_keys})
+        normalizer_config = teacher.cfg.obs_normalizer.model_copy(
+            update={
+                "normalizers": {key: teacher.cfg.obs_normalizer.normalizers[key] for key in actor_keys},
+                "allow_mismatching_keys": True,
+            }
+        )
+        cfg = StudentActorConfig(
+            actor=teacher._actor.cfg, obs_normalizer=normalizer_config, use_command=use_command
+        )
+        student = cfg.build(obs_space)
 
         # The official loader forces strict=False. Strictly reload only the
         # Actor and its three normalizers; no B/F/Critic is retained by Student.
@@ -107,6 +117,15 @@ class StudentActor(nn.Module):
                 module.load_state_dict(state_dict, strict=True)
         return student
 
+    @classmethod
+    def from_checkpoint(cls, path: str | Path, device: str = "cpu") -> StudentActor:
+        """Restore the Student model for inference without loading a Teacher."""
+        saved = torch.load(path, map_location="cpu", weights_only=False)
+        cfg = StudentActorConfig(**saved["model_config"])
+        student = cfg.build(json_to_space(saved["obs_space"]))
+        student.load_state_dict(saved["student"], strict=True)
+        return student.to(device).eval()
+
     def forward(
         self,
         observation: dict[str, torch.Tensor],
@@ -114,39 +133,58 @@ class StudentActor(nn.Module):
         command: torch.Tensor | None = None,
         *,
         hidden: torch.Tensor | None = None,
+        lengths: torch.Tensor | None = None,
     ) -> tuple[torch.Tensor, torch.Tensor]:
-        state = observation["state"]
-        last_action = observation["last_action"]
-        batch = state.shape[0]
-        if state.shape != (batch, 64) or z.shape != (batch, 256):
-            raise ValueError("Single-step state and canonical z must be [B,64] and [B,256].")
-
-        visual = self.depth_encoder(observation["depth"])  # [B,128]; depth is already preprocessed.
-        proprio = self.proprio_encoder(torch.cat((state, last_action), dim=-1))  # [B,64]
+        single_step = observation["state"].ndim == 2
+        if single_step:
+            observation = {
+                key: observation[key].unsqueeze(1)
+                for key in ("state", "last_action", "history_actor", "depth")
+            }
+            z = z.unsqueeze(1)
+            if command is not None:
+                command = command.unsqueeze(1)
+        state, last_action = observation["state"], observation["last_action"]
+        batch, steps = state.shape[:2]
+        if state.shape != (batch, steps, 64) or z.shape != (batch, steps, 256):
+            raise ValueError("State and canonical z must end in 64 and 256, with matching batch/time axes.")
+        flat_state = state.reshape(batch * steps, 64)
+        flat_action = last_action.reshape(batch * steps, 29)
+        flat_z = z.reshape(batch * steps, 256)
+        visual = self.depth_encoder(observation["depth"].reshape(batch * steps, 1, 36, 64))
+        proprio = self.proprio_encoder(torch.cat((flat_state, flat_action), dim=-1))
+        feature = torch.cat((visual, proprio), dim=-1).reshape(batch, steps, 192)
         if hidden is not None and hidden.ndim == 2:
-            hidden = hidden.unsqueeze(0)  # [1,B,256]
-        feature = torch.cat((visual, proprio), dim=-1).unsqueeze(1)  # [B,1,192]
-        # Match the legacy recurrent precision even when the caller uses AMP.
+            hidden = hidden.unsqueeze(0)
+        hidden = hidden.float() if hidden is not None else None
+        # Packed sequences exclude padding from the final causal hidden state.
         with torch.autocast(device_type=feature.device.type, enabled=False):
-            memory, next_hidden = self.gru(feature.float(), hidden.float() if hidden is not None else None)
-        memory = memory[:, 0]  # [B,256]
+            if lengths is None:
+                memory, next_hidden = self.gru(feature.float(), hidden)
+            else:
+                packed = pack_padded_sequence(feature.float(), lengths.cpu(), batch_first=True, enforce_sorted=False)
+                packed_memory, next_hidden = self.gru(packed, hidden)
+                memory, _ = pad_packed_sequence(packed_memory, batch_first=True, total_length=steps)
 
-        # The fixed object placeholder must precede the Teacher normalization.
         actor_observation = {
-            "state": torch.cat((state, state.new_zeros(batch, 34)), dim=-1),  # [B,98]
-            "last_action": last_action,
-            "history_actor": observation["history_actor"],
+            "state": torch.cat((flat_state, flat_state.new_zeros(batch * steps, 34)), dim=-1),
+            "last_action": flat_action,
+            "history_actor": observation["history_actor"].reshape(batch * steps, 372),
         }
-        features = self.actor.input_filter(self.obs_normalizer(actor_observation))  # [B,499]
+        features = self.actor.input_filter(self.obs_normalizer(actor_observation))  # [B*T,499]
         embedding = torch.cat(
-            (self.actor.embed_s(features), self.actor.embed_z(torch.cat((features, z), dim=-1))), dim=-1
-        )  # [B,hidden_dim]; canonical z enters embed_z directly.
+            (self.actor.embed_s(features), self.actor.embed_z(torch.cat((features, flat_z), dim=-1))), dim=-1
+        )
         if not self.use_command or command is None:
-            command = state.new_zeros(batch, 6)
-        residual = self.condition_adapter(torch.cat((memory, z, command), dim=-1))  # [B,hidden_dim]
+            flat_command = state.new_zeros(batch * steps, 6)
+        else:
+            flat_command = command.reshape(batch * steps, 6)
+        residual = self.condition_adapter(
+            torch.cat((memory.reshape(batch * steps, 256), flat_z, flat_command), dim=-1)
+        )
         # Frozen policy parameters still pass gradients back to the Adapter.
-        raw_action = torch.tanh(self.actor.policy(embedding + self.condition_gate * residual))  # [B,29]
-        return raw_action, next_hidden[0]
+        action = torch.tanh(self.actor.policy(embedding + self.condition_gate * residual)).reshape(batch, steps, 29)
+        return (action[:, 0] if single_step else action), next_hidden[0]
 
     def train(self, mode: bool = True) -> StudentActor:
         super().train(mode)
