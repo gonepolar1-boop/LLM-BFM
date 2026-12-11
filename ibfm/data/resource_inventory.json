@@ -6279,5 +6279,39 @@
   "source_project_removed": true,
   "current_archive_branch": "archive/student-s4-ablation-20261211",
   "consolidation_manifest": "ibfm/runs/student_ablation_v1/workspace_migration_20261211.json",
-  "consolidated_at_unix": 1796960184.310551
+  "consolidated_at_unix": 1796960184.310551,
+  "run_artifact_cleanup": {
+    "status": "complete",
+    "completed_unix": 1796963029.7530763,
+    "removed_runtime_directory": "/data/zhuobuzhen/I-BFM-Code/ibfm/runs/student_ablation_v1",
+    "file_count": 4520,
+    "logical_bytes": 53972274,
+    "allocated_bytes": 61198336,
+    "archive_branch": "archive/student-s4-ablation-20261211",
+    "archive_parent": "429054e1ee777e62043ed5ba8861071325e6ed27",
+    "archived_files_checked_before_removal": 349,
+    "protected_hdf5_counts": {
+      "ibfm_teacher_90_episodes": 90,
+      "ibfm_teacher_180_episodes": 180,
+      "ibfm_teacher_behavior_90_episodes": 90,
+      "ibfm_goal_reference_3_episodes": 3,
+      "ibfm_teacher_counterfactual_270_k4": 271,
+      "ibfm_teacher_counterfactual_360_k4": 361
+    },
+    "note": "Only the ignored runtime copy is removed; original HDF5/CF labels remain in data, and required code/report/metrics/provenance remain in the Git archive tree."
+  },
+  "collection_csv_cleanup": {
+    "status": "complete",
+    "completed_unix": 1796962649.8839793,
+    "count": 363,
+    "logical_bytes": 485485170,
+    "allocated_bytes": 486551552,
+    "note": "Collection-side CSV removed by explicit user request; original HDF5 and counterfactual labels unchanged."
+  },
+  "consolidation_manifest_storage": {
+    "type": "git_archive_only",
+    "branch": "archive/student-s4-ablation-20261211",
+    "path": "ibfm/runs/student_ablation_v1/workspace_migration_20261211.json"
+  },
+  "historical_runs_paths_note": "student_ablation_v1 runtime directory removed; old source/snapshot/report paths in this inventory are historical. Required evidence remains in the archive Git tree."
 }

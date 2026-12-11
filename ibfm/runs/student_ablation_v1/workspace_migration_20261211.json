@@ -20,7 +20,7 @@
     "target": "/data/zhuobuzhen/LLM-BFM-bfm0lp/ibfm/.venv",
     "dependencies_changed": false
   },
-  "readable_report": "/data/zhuobuzhen/I-BFM-Code/ibfm/runs/student_ablation_v1/Student_Distillation_Ablation_20261211.md",
+  "readable_report": "ibfm/docs/archive/Student_Distillation_Ablation_20261211.md",
   "source_directory_deleted": true,
   "dataset_verification": null,
   "student_checkpoint_copy_cleanup": {
@@ -6301,16 +6301,1859 @@
       "allocated_bytes": 371748864
     }
   },
-  "current_source_paths_note": "Old absolute paths in scientific manifests and HDF5 are historical; use this primary-directory mapping. No raw HDF5 or CF contents rewritten.",
-  "suggested_optional_cleanup": {
-    "collection_csv": {
-      "files": 363,
-      "allocated_bytes": 486551552,
-      "status": "preserved; optional later cleanup, not required for HDF5 training"
-    }
-  },
+  "current_source_paths_note": "Temporary source project and materialized student_ablation_v1 runs copy are removed. Historical runs paths refer to files in the archive branch; current training data stays under canonical ibfm/data directories.",
+  "suggested_optional_cleanup": [],
   "metadata_ready_unix": 1796960184.3948557,
   "completed_unix": 1796960354.1257565,
   "archive_metadata_commit_parent": "6720a5b7a06426914a62b9e335ee192b1d390897",
-  "archive_metadata_repository": "/data/zhuobuzhen/I-BFM-Code"
+  "archive_metadata_repository": "/data/zhuobuzhen/I-BFM-Code",
+  "collection_csv_cleanup": {
+    "status": "complete",
+    "completed_unix": 1796962649.8839793,
+    "count": 363,
+    "logical_bytes": 485485170,
+    "allocated_bytes": 486551552,
+    "files": [
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170000/rollout.csv",
+        "bytes": 1403764,
+        "allocated_bytes": 1404928
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170001/rollout.csv",
+        "bytes": 1426001,
+        "allocated_bytes": 1433600
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170002/rollout.csv",
+        "bytes": 1413726,
+        "allocated_bytes": 1417216
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170003/rollout.csv",
+        "bytes": 1404667,
+        "allocated_bytes": 1404928
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170004/rollout.csv",
+        "bytes": 1411482,
+        "allocated_bytes": 1417216
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170005/rollout.csv",
+        "bytes": 1403899,
+        "allocated_bytes": 1409024
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170006/rollout.csv",
+        "bytes": 1411522,
+        "allocated_bytes": 1417216
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170007/rollout.csv",
+        "bytes": 1412242,
+        "allocated_bytes": 1413120
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170008/rollout.csv",
+        "bytes": 1412095,
+        "allocated_bytes": 1413120
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170009/rollout.csv",
+        "bytes": 1405543,
+        "allocated_bytes": 1409024
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170010/rollout.csv",
+        "bytes": 1421873,
+        "allocated_bytes": 1425408
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170011/rollout.csv",
+        "bytes": 1415478,
+        "allocated_bytes": 1417216
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170012/rollout.csv",
+        "bytes": 1410893,
+        "allocated_bytes": 1413120
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170013/rollout.csv",
+        "bytes": 1411049,
+        "allocated_bytes": 1413120
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170014/rollout.csv",
+        "bytes": 1411863,
+        "allocated_bytes": 1413120
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170015/rollout.csv",
+        "bytes": 1406079,
+        "allocated_bytes": 1409024
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170016/rollout.csv",
+        "bytes": 1408214,
+        "allocated_bytes": 1409024
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170017/rollout.csv",
+        "bytes": 1412653,
+        "allocated_bytes": 1413120
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170018/rollout.csv",
+        "bytes": 1410045,
+        "allocated_bytes": 1417216
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170019/rollout.csv",
+        "bytes": 1406409,
+        "allocated_bytes": 1409024
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170020/rollout.csv",
+        "bytes": 1406028,
+        "allocated_bytes": 1413120
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170021/rollout.csv",
+        "bytes": 1408732,
+        "allocated_bytes": 1409024
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170022/rollout.csv",
+        "bytes": 1410112,
+        "allocated_bytes": 1413120
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170023/rollout.csv",
+        "bytes": 1407413,
+        "allocated_bytes": 1409024
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170024/rollout.csv",
+        "bytes": 1415612,
+        "allocated_bytes": 1417216
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170025/rollout.csv",
+        "bytes": 1420700,
+        "allocated_bytes": 1421312
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170026/rollout.csv",
+        "bytes": 1424030,
+        "allocated_bytes": 1429504
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170027/rollout.csv",
+        "bytes": 1413006,
+        "allocated_bytes": 1413120
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170028/rollout.csv",
+        "bytes": 1420921,
+        "allocated_bytes": 1421312
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170029/rollout.csv",
+        "bytes": 1408738,
+        "allocated_bytes": 1413120
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170030/rollout.csv",
+        "bytes": 1411493,
+        "allocated_bytes": 1417216
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170031/rollout.csv",
+        "bytes": 1412720,
+        "allocated_bytes": 1413120
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170032/rollout.csv",
+        "bytes": 1414284,
+        "allocated_bytes": 1417216
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170033/rollout.csv",
+        "bytes": 1410950,
+        "allocated_bytes": 1413120
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170034/rollout.csv",
+        "bytes": 1411236,
+        "allocated_bytes": 1413120
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170035/rollout.csv",
+        "bytes": 1413404,
+        "allocated_bytes": 1417216
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170036/rollout.csv",
+        "bytes": 1411545,
+        "allocated_bytes": 1413120
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170037/rollout.csv",
+        "bytes": 1413789,
+        "allocated_bytes": 1417216
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170038/rollout.csv",
+        "bytes": 1411085,
+        "allocated_bytes": 1413120
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170039/rollout.csv",
+        "bytes": 1411781,
+        "allocated_bytes": 1413120
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170040/rollout.csv",
+        "bytes": 1408825,
+        "allocated_bytes": 1409024
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170041/rollout.csv",
+        "bytes": 1416620,
+        "allocated_bytes": 1417216
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170042/rollout.csv",
+        "bytes": 1410745,
+        "allocated_bytes": 1413120
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170043/rollout.csv",
+        "bytes": 1411039,
+        "allocated_bytes": 1413120
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170044/rollout.csv",
+        "bytes": 1412573,
+        "allocated_bytes": 1413120
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170045/rollout.csv",
+        "bytes": 1411796,
+        "allocated_bytes": 1417216
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170046/rollout.csv",
+        "bytes": 1410851,
+        "allocated_bytes": 1413120
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170047/rollout.csv",
+        "bytes": 1410035,
+        "allocated_bytes": 1413120
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170048/rollout.csv",
+        "bytes": 1414405,
+        "allocated_bytes": 1421312
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170049/rollout.csv",
+        "bytes": 1409476,
+        "allocated_bytes": 1413120
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170050/rollout.csv",
+        "bytes": 1411786,
+        "allocated_bytes": 1413120
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170051/rollout.csv",
+        "bytes": 1412518,
+        "allocated_bytes": 1413120
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170052/rollout.csv",
+        "bytes": 1408711,
+        "allocated_bytes": 1409024
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170053/rollout.csv",
+        "bytes": 1411722,
+        "allocated_bytes": 1413120
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170054/rollout.csv",
+        "bytes": 1414337,
+        "allocated_bytes": 1417216
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170055/rollout.csv",
+        "bytes": 1412939,
+        "allocated_bytes": 1413120
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170056/rollout.csv",
+        "bytes": 1410378,
+        "allocated_bytes": 1413120
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170057/rollout.csv",
+        "bytes": 1413323,
+        "allocated_bytes": 1417216
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170058/rollout.csv",
+        "bytes": 1410138,
+        "allocated_bytes": 1413120
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170059/rollout.csv",
+        "bytes": 1413998,
+        "allocated_bytes": 1417216
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170060/rollout.csv",
+        "bytes": 1425928,
+        "allocated_bytes": 1429504
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170061/rollout.csv",
+        "bytes": 1417523,
+        "allocated_bytes": 1421312
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170062/rollout.csv",
+        "bytes": 1415932,
+        "allocated_bytes": 1417216
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170063/rollout.csv",
+        "bytes": 1427737,
+        "allocated_bytes": 1429504
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170064/rollout.csv",
+        "bytes": 1415349,
+        "allocated_bytes": 1417216
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170065/rollout.csv",
+        "bytes": 1424864,
+        "allocated_bytes": 1429504
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170066/rollout.csv",
+        "bytes": 1426259,
+        "allocated_bytes": 1429504
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170067/rollout.csv",
+        "bytes": 1415909,
+        "allocated_bytes": 1417216
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170068/rollout.csv",
+        "bytes": 1419331,
+        "allocated_bytes": 1421312
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170069/rollout.csv",
+        "bytes": 1414365,
+        "allocated_bytes": 1417216
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170070/rollout.csv",
+        "bytes": 1429625,
+        "allocated_bytes": 1437696
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170071/rollout.csv",
+        "bytes": 1414836,
+        "allocated_bytes": 1417216
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170072/rollout.csv",
+        "bytes": 1412235,
+        "allocated_bytes": 1413120
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170073/rollout.csv",
+        "bytes": 1425558,
+        "allocated_bytes": 1429504
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170074/rollout.csv",
+        "bytes": 1418498,
+        "allocated_bytes": 1421312
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170075/rollout.csv",
+        "bytes": 1418871,
+        "allocated_bytes": 1421312
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170076/rollout.csv",
+        "bytes": 1415037,
+        "allocated_bytes": 1417216
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170077/rollout.csv",
+        "bytes": 1425030,
+        "allocated_bytes": 1425408
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170078/rollout.csv",
+        "bytes": 1413389,
+        "allocated_bytes": 1417216
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170079/rollout.csv",
+        "bytes": 1416659,
+        "allocated_bytes": 1417216
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170080/rollout.csv",
+        "bytes": 1425484,
+        "allocated_bytes": 1429504
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170081/rollout.csv",
+        "bytes": 1415933,
+        "allocated_bytes": 1417216
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170082/rollout.csv",
+        "bytes": 1421473,
+        "allocated_bytes": 1425408
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170083/rollout.csv",
+        "bytes": 1427234,
+        "allocated_bytes": 1429504
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170084/rollout.csv",
+        "bytes": 1408243,
+        "allocated_bytes": 1409024
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170085/rollout.csv",
+        "bytes": 1424545,
+        "allocated_bytes": 1429504
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170086/rollout.csv",
+        "bytes": 1413877,
+        "allocated_bytes": 1417216
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170087/rollout.csv",
+        "bytes": 1421939,
+        "allocated_bytes": 1425408
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170088/rollout.csv",
+        "bytes": 1422173,
+        "allocated_bytes": 1425408
+      },
+      {
+        "path": "collection/behavior/rollouts/behavior_seed_6170089/rollout.csv",
+        "bytes": 1413728,
+        "allocated_bytes": 1417216
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160100/session.csv",
+        "bytes": 360612,
+        "allocated_bytes": 364544
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160101/session.csv",
+        "bytes": 389148,
+        "allocated_bytes": 393216
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160102/session.csv",
+        "bytes": 364242,
+        "allocated_bytes": 364544
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160103/session.csv",
+        "bytes": 363488,
+        "allocated_bytes": 364544
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160104/session.csv",
+        "bytes": 345169,
+        "allocated_bytes": 348160
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160105/session.csv",
+        "bytes": 465037,
+        "allocated_bytes": 466944
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160106/session.csv",
+        "bytes": 2022367,
+        "allocated_bytes": 2023424
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160107/session.csv",
+        "bytes": 399004,
+        "allocated_bytes": 401408
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160108/session.csv",
+        "bytes": 1982149,
+        "allocated_bytes": 1982464
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160109/session.csv",
+        "bytes": 1974828,
+        "allocated_bytes": 1982464
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160110/session.csv",
+        "bytes": 1996384,
+        "allocated_bytes": 2002944
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160111/session.csv",
+        "bytes": 382520,
+        "allocated_bytes": 385024
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160112/session.csv",
+        "bytes": 415674,
+        "allocated_bytes": 417792
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160113/session.csv",
+        "bytes": 464028,
+        "allocated_bytes": 466944
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160114/session.csv",
+        "bytes": 430129,
+        "allocated_bytes": 434176
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160115/session.csv",
+        "bytes": 438498,
+        "allocated_bytes": 442368
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160116/session.csv",
+        "bytes": 700791,
+        "allocated_bytes": 704512
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160117/session.csv",
+        "bytes": 379859,
+        "allocated_bytes": 380928
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160118/session.csv",
+        "bytes": 378810,
+        "allocated_bytes": 380928
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160119/session.csv",
+        "bytes": 1974915,
+        "allocated_bytes": 1982464
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160120/session.csv",
+        "bytes": 362948,
+        "allocated_bytes": 364544
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160121/session.csv",
+        "bytes": 414545,
+        "allocated_bytes": 417792
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160122/session.csv",
+        "bytes": 747308,
+        "allocated_bytes": 753664
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160123/session.csv",
+        "bytes": 397789,
+        "allocated_bytes": 401408
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160124/session.csv",
+        "bytes": 380294,
+        "allocated_bytes": 380928
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160125/session.csv",
+        "bytes": 365505,
+        "allocated_bytes": 368640
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160126/session.csv",
+        "bytes": 369166,
+        "allocated_bytes": 372736
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160127/session.csv",
+        "bytes": 395138,
+        "allocated_bytes": 397312
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160128/session.csv",
+        "bytes": 373442,
+        "allocated_bytes": 376832
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160129/session.csv",
+        "bytes": 382233,
+        "allocated_bytes": 385024
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160130/session.csv",
+        "bytes": 360567,
+        "allocated_bytes": 364544
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160131/session.csv",
+        "bytes": 582460,
+        "allocated_bytes": 585728
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160132/session.csv",
+        "bytes": 365673,
+        "allocated_bytes": 368640
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160133/session.csv",
+        "bytes": 393522,
+        "allocated_bytes": 397312
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160134/session.csv",
+        "bytes": 2009619,
+        "allocated_bytes": 2011136
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160135/session.csv",
+        "bytes": 377880,
+        "allocated_bytes": 380928
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160136/session.csv",
+        "bytes": 339254,
+        "allocated_bytes": 339968
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160137/session.csv",
+        "bytes": 1441891,
+        "allocated_bytes": 1445888
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160138/session.csv",
+        "bytes": 406127,
+        "allocated_bytes": 409600
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160139/session.csv",
+        "bytes": 370372,
+        "allocated_bytes": 372736
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160140/session.csv",
+        "bytes": 379860,
+        "allocated_bytes": 380928
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160141/session.csv",
+        "bytes": 368719,
+        "allocated_bytes": 372736
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160142/session.csv",
+        "bytes": 939962,
+        "allocated_bytes": 942080
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160143/session.csv",
+        "bytes": 2024890,
+        "allocated_bytes": 2031616
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160144/session.csv",
+        "bytes": 355416,
+        "allocated_bytes": 356352
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160145/session.csv",
+        "bytes": 425394,
+        "allocated_bytes": 425984
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160146/session.csv",
+        "bytes": 418113,
+        "allocated_bytes": 421888
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160147/session.csv",
+        "bytes": 361468,
+        "allocated_bytes": 364544
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160148/session.csv",
+        "bytes": 357676,
+        "allocated_bytes": 360448
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160149/session.csv",
+        "bytes": 398266,
+        "allocated_bytes": 401408
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160150/session.csv",
+        "bytes": 370631,
+        "allocated_bytes": 372736
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160151/session.csv",
+        "bytes": 1972992,
+        "allocated_bytes": 1978368
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160152/session.csv",
+        "bytes": 393941,
+        "allocated_bytes": 397312
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160153/session.csv",
+        "bytes": 362251,
+        "allocated_bytes": 364544
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160154/session.csv",
+        "bytes": 379969,
+        "allocated_bytes": 380928
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160155/session.csv",
+        "bytes": 1517892,
+        "allocated_bytes": 1519616
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160156/session.csv",
+        "bytes": 554633,
+        "allocated_bytes": 557056
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160157/session.csv",
+        "bytes": 360530,
+        "allocated_bytes": 364544
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160158/session.csv",
+        "bytes": 368340,
+        "allocated_bytes": 368640
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160159/session.csv",
+        "bytes": 396479,
+        "allocated_bytes": 397312
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160160/session.csv",
+        "bytes": 367671,
+        "allocated_bytes": 368640
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160161/session.csv",
+        "bytes": 389913,
+        "allocated_bytes": 393216
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160162/session.csv",
+        "bytes": 1413807,
+        "allocated_bytes": 1417216
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160163/session.csv",
+        "bytes": 434998,
+        "allocated_bytes": 438272
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160164/session.csv",
+        "bytes": 1976768,
+        "allocated_bytes": 1978368
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160165/session.csv",
+        "bytes": 358530,
+        "allocated_bytes": 360448
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160166/session.csv",
+        "bytes": 337862,
+        "allocated_bytes": 339968
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160167/session.csv",
+        "bytes": 329642,
+        "allocated_bytes": 331776
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160168/session.csv",
+        "bytes": 395722,
+        "allocated_bytes": 397312
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160169/session.csv",
+        "bytes": 686859,
+        "allocated_bytes": 688128
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160170/session.csv",
+        "bytes": 407471,
+        "allocated_bytes": 409600
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160171/session.csv",
+        "bytes": 386637,
+        "allocated_bytes": 389120
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160172/session.csv",
+        "bytes": 364975,
+        "allocated_bytes": 368640
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160173/session.csv",
+        "bytes": 443926,
+        "allocated_bytes": 446464
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160174/session.csv",
+        "bytes": 403887,
+        "allocated_bytes": 405504
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160175/session.csv",
+        "bytes": 367114,
+        "allocated_bytes": 368640
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160176/session.csv",
+        "bytes": 397861,
+        "allocated_bytes": 401408
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160177/session.csv",
+        "bytes": 364581,
+        "allocated_bytes": 368640
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160178/session.csv",
+        "bytes": 328813,
+        "allocated_bytes": 331776
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160179/session.csv",
+        "bytes": 367012,
+        "allocated_bytes": 368640
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160180/session.csv",
+        "bytes": 344259,
+        "allocated_bytes": 348160
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160181/session.csv",
+        "bytes": 1040137,
+        "allocated_bytes": 1040384
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160182/session.csv",
+        "bytes": 423744,
+        "allocated_bytes": 425984
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160183/session.csv",
+        "bytes": 368550,
+        "allocated_bytes": 368640
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160184/session.csv",
+        "bytes": 385555,
+        "allocated_bytes": 389120
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160185/session.csv",
+        "bytes": 1971356,
+        "allocated_bytes": 1974272
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160186/session.csv",
+        "bytes": 1978497,
+        "allocated_bytes": 1986560
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160187/session.csv",
+        "bytes": 395820,
+        "allocated_bytes": 397312
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160188/session.csv",
+        "bytes": 348481,
+        "allocated_bytes": 352256
+      },
+      {
+        "path": "collection/carry_box/random_height_seed_6160189/session.csv",
+        "bytes": 394967,
+        "allocated_bytes": 397312
+      },
+      {
+        "path": "collection/goal_reference/rollouts/carry_box/random_height_goal_reference_seed_7340100/session.csv",
+        "bytes": 1989646,
+        "allocated_bytes": 1990656
+      },
+      {
+        "path": "collection/goal_reference/rollouts/kick_box/goal_reference_seed_7340200/rollout.csv",
+        "bytes": 2926943,
+        "allocated_bytes": 2928640
+      },
+      {
+        "path": "collection/goal_reference/rollouts/push_box/goal_reference_seed_7340000/rollout.csv",
+        "bytes": 2862954,
+        "allocated_bytes": 2867200
+      },
+      {
+        "path": "collection/kick_box/seed_6160200/rollout.csv",
+        "bytes": 870505,
+        "allocated_bytes": 872448
+      },
+      {
+        "path": "collection/kick_box/seed_6160201/rollout.csv",
+        "bytes": 2961604,
+        "allocated_bytes": 2965504
+      },
+      {
+        "path": "collection/kick_box/seed_6160202/rollout.csv",
+        "bytes": 2136995,
+        "allocated_bytes": 2142208
+      },
+      {
+        "path": "collection/kick_box/seed_6160203/rollout.csv",
+        "bytes": 2967478,
+        "allocated_bytes": 2969600
+      },
+      {
+        "path": "collection/kick_box/seed_6160204/rollout.csv",
+        "bytes": 2964332,
+        "allocated_bytes": 2969600
+      },
+      {
+        "path": "collection/kick_box/seed_6160205/rollout.csv",
+        "bytes": 2965771,
+        "allocated_bytes": 2973696
+      },
+      {
+        "path": "collection/kick_box/seed_6160206/rollout.csv",
+        "bytes": 1023706,
+        "allocated_bytes": 1024000
+      },
+      {
+        "path": "collection/kick_box/seed_6160207/rollout.csv",
+        "bytes": 2902447,
+        "allocated_bytes": 2904064
+      },
+      {
+        "path": "collection/kick_box/seed_6160208/rollout.csv",
+        "bytes": 2941177,
+        "allocated_bytes": 2949120
+      },
+      {
+        "path": "collection/kick_box/seed_6160209/rollout.csv",
+        "bytes": 2206470,
+        "allocated_bytes": 2211840
+      },
+      {
+        "path": "collection/kick_box/seed_6160210/rollout.csv",
+        "bytes": 1150278,
+        "allocated_bytes": 1150976
+      },
+      {
+        "path": "collection/kick_box/seed_6160211/rollout.csv",
+        "bytes": 819801,
+        "allocated_bytes": 823296
+      },
+      {
+        "path": "collection/kick_box/seed_6160212/rollout.csv",
+        "bytes": 2868945,
+        "allocated_bytes": 2875392
+      },
+      {
+        "path": "collection/kick_box/seed_6160213/rollout.csv",
+        "bytes": 2931663,
+        "allocated_bytes": 2936832
+      },
+      {
+        "path": "collection/kick_box/seed_6160214/rollout.csv",
+        "bytes": 2964288,
+        "allocated_bytes": 2965504
+      },
+      {
+        "path": "collection/kick_box/seed_6160215/rollout.csv",
+        "bytes": 2948388,
+        "allocated_bytes": 2953216
+      },
+      {
+        "path": "collection/kick_box/seed_6160216/rollout.csv",
+        "bytes": 1140025,
+        "allocated_bytes": 1142784
+      },
+      {
+        "path": "collection/kick_box/seed_6160217/rollout.csv",
+        "bytes": 1317576,
+        "allocated_bytes": 1323008
+      },
+      {
+        "path": "collection/kick_box/seed_6160218/rollout.csv",
+        "bytes": 2811970,
+        "allocated_bytes": 2818048
+      },
+      {
+        "path": "collection/kick_box/seed_6160219/rollout.csv",
+        "bytes": 2947086,
+        "allocated_bytes": 2953216
+      },
+      {
+        "path": "collection/kick_box/seed_6160220/rollout.csv",
+        "bytes": 2914766,
+        "allocated_bytes": 2920448
+      },
+      {
+        "path": "collection/kick_box/seed_6160221/rollout.csv",
+        "bytes": 2766757,
+        "allocated_bytes": 2772992
+      },
+      {
+        "path": "collection/kick_box/seed_6160222/rollout.csv",
+        "bytes": 2949933,
+        "allocated_bytes": 2953216
+      },
+      {
+        "path": "collection/kick_box/seed_6160223/rollout.csv",
+        "bytes": 2968714,
+        "allocated_bytes": 2969600
+      },
+      {
+        "path": "collection/kick_box/seed_6160224/rollout.csv",
+        "bytes": 2629819,
+        "allocated_bytes": 2633728
+      },
+      {
+        "path": "collection/kick_box/seed_6160225/rollout.csv",
+        "bytes": 2975148,
+        "allocated_bytes": 2977792
+      },
+      {
+        "path": "collection/kick_box/seed_6160226/rollout.csv",
+        "bytes": 1254033,
+        "allocated_bytes": 1257472
+      },
+      {
+        "path": "collection/kick_box/seed_6160227/rollout.csv",
+        "bytes": 1041977,
+        "allocated_bytes": 1048576
+      },
+      {
+        "path": "collection/kick_box/seed_6160228/rollout.csv",
+        "bytes": 1461315,
+        "allocated_bytes": 1466368
+      },
+      {
+        "path": "collection/kick_box/seed_6160229/rollout.csv",
+        "bytes": 902871,
+        "allocated_bytes": 905216
+      },
+      {
+        "path": "collection/kick_box/seed_6160230/rollout.csv",
+        "bytes": 2287837,
+        "allocated_bytes": 2289664
+      },
+      {
+        "path": "collection/kick_box/seed_6160231/rollout.csv",
+        "bytes": 2821239,
+        "allocated_bytes": 2826240
+      },
+      {
+        "path": "collection/kick_box/seed_6160232/rollout.csv",
+        "bytes": 2967096,
+        "allocated_bytes": 2973696
+      },
+      {
+        "path": "collection/kick_box/seed_6160233/rollout.csv",
+        "bytes": 2961390,
+        "allocated_bytes": 2965504
+      },
+      {
+        "path": "collection/kick_box/seed_6160234/rollout.csv",
+        "bytes": 2946093,
+        "allocated_bytes": 2953216
+      },
+      {
+        "path": "collection/kick_box/seed_6160235/rollout.csv",
+        "bytes": 1928105,
+        "allocated_bytes": 1929216
+      },
+      {
+        "path": "collection/kick_box/seed_6160236/rollout.csv",
+        "bytes": 2112675,
+        "allocated_bytes": 2117632
+      },
+      {
+        "path": "collection/kick_box/seed_6160237/rollout.csv",
+        "bytes": 2963937,
+        "allocated_bytes": 2969600
+      },
+      {
+        "path": "collection/kick_box/seed_6160238/rollout.csv",
+        "bytes": 2825815,
+        "allocated_bytes": 2826240
+      },
+      {
+        "path": "collection/kick_box/seed_6160239/rollout.csv",
+        "bytes": 1227371,
+        "allocated_bytes": 1228800
+      },
+      {
+        "path": "collection/kick_box/seed_6160240/rollout.csv",
+        "bytes": 2962507,
+        "allocated_bytes": 2969600
+      },
+      {
+        "path": "collection/kick_box/seed_6160241/rollout.csv",
+        "bytes": 2545639,
+        "allocated_bytes": 2547712
+      },
+      {
+        "path": "collection/kick_box/seed_6160242/rollout.csv",
+        "bytes": 1971850,
+        "allocated_bytes": 1974272
+      },
+      {
+        "path": "collection/kick_box/seed_6160243/rollout.csv",
+        "bytes": 2965688,
+        "allocated_bytes": 2973696
+      },
+      {
+        "path": "collection/kick_box/seed_6160244/rollout.csv",
+        "bytes": 2602399,
+        "allocated_bytes": 2609152
+      },
+      {
+        "path": "collection/kick_box/seed_6160245/rollout.csv",
+        "bytes": 1004853,
+        "allocated_bytes": 1007616
+      },
+      {
+        "path": "collection/kick_box/seed_6160246/rollout.csv",
+        "bytes": 848293,
+        "allocated_bytes": 851968
+      },
+      {
+        "path": "collection/kick_box/seed_6160247/rollout.csv",
+        "bytes": 2964091,
+        "allocated_bytes": 2965504
+      },
+      {
+        "path": "collection/kick_box/seed_6160248/rollout.csv",
+        "bytes": 2026503,
+        "allocated_bytes": 2027520
+      },
+      {
+        "path": "collection/kick_box/seed_6160249/rollout.csv",
+        "bytes": 2958300,
+        "allocated_bytes": 2961408
+      },
+      {
+        "path": "collection/kick_box/seed_6160250/rollout.csv",
+        "bytes": 2784301,
+        "allocated_bytes": 2789376
+      },
+      {
+        "path": "collection/kick_box/seed_6160251/rollout.csv",
+        "bytes": 2825153,
+        "allocated_bytes": 2826240
+      },
+      {
+        "path": "collection/kick_box/seed_6160252/rollout.csv",
+        "bytes": 2329456,
+        "allocated_bytes": 2334720
+      },
+      {
+        "path": "collection/kick_box/seed_6160253/rollout.csv",
+        "bytes": 2056163,
+        "allocated_bytes": 2056192
+      },
+      {
+        "path": "collection/kick_box/seed_6160254/rollout.csv",
+        "bytes": 2969645,
+        "allocated_bytes": 2977792
+      },
+      {
+        "path": "collection/kick_box/seed_6160255/rollout.csv",
+        "bytes": 2958132,
+        "allocated_bytes": 2965504
+      },
+      {
+        "path": "collection/kick_box/seed_6160256/rollout.csv",
+        "bytes": 2968290,
+        "allocated_bytes": 2973696
+      },
+      {
+        "path": "collection/kick_box/seed_6160257/rollout.csv",
+        "bytes": 1340821,
+        "allocated_bytes": 1343488
+      },
+      {
+        "path": "collection/kick_box/seed_6160258/rollout.csv",
+        "bytes": 1313994,
+        "allocated_bytes": 1314816
+      },
+      {
+        "path": "collection/kick_box/seed_6160259/rollout.csv",
+        "bytes": 2965285,
+        "allocated_bytes": 2969600
+      },
+      {
+        "path": "collection/kick_box/seed_6160260/rollout.csv",
+        "bytes": 2241421,
+        "allocated_bytes": 2244608
+      },
+      {
+        "path": "collection/kick_box/seed_6160261/rollout.csv",
+        "bytes": 1117850,
+        "allocated_bytes": 1122304
+      },
+      {
+        "path": "collection/kick_box/seed_6160262/rollout.csv",
+        "bytes": 2043987,
+        "allocated_bytes": 2048000
+      },
+      {
+        "path": "collection/kick_box/seed_6160263/rollout.csv",
+        "bytes": 971130,
+        "allocated_bytes": 974848
+      },
+      {
+        "path": "collection/kick_box/seed_6160264/rollout.csv",
+        "bytes": 1228933,
+        "allocated_bytes": 1232896
+      },
+      {
+        "path": "collection/kick_box/seed_6160265/rollout.csv",
+        "bytes": 746253,
+        "allocated_bytes": 749568
+      },
+      {
+        "path": "collection/kick_box/seed_6160266/rollout.csv",
+        "bytes": 928800,
+        "allocated_bytes": 929792
+      },
+      {
+        "path": "collection/kick_box/seed_6160267/rollout.csv",
+        "bytes": 2968920,
+        "allocated_bytes": 2969600
+      },
+      {
+        "path": "collection/kick_box/seed_6160268/rollout.csv",
+        "bytes": 853515,
+        "allocated_bytes": 856064
+      },
+      {
+        "path": "collection/kick_box/seed_6160269/rollout.csv",
+        "bytes": 809265,
+        "allocated_bytes": 811008
+      },
+      {
+        "path": "collection/kick_box/seed_6160270/rollout.csv",
+        "bytes": 2957540,
+        "allocated_bytes": 2965504
+      },
+      {
+        "path": "collection/kick_box/seed_6160271/rollout.csv",
+        "bytes": 843285,
+        "allocated_bytes": 843776
+      },
+      {
+        "path": "collection/kick_box/seed_6160272/rollout.csv",
+        "bytes": 2948614,
+        "allocated_bytes": 2953216
+      },
+      {
+        "path": "collection/kick_box/seed_6160273/rollout.csv",
+        "bytes": 1601138,
+        "allocated_bytes": 1601536
+      },
+      {
+        "path": "collection/kick_box/seed_6160274/rollout.csv",
+        "bytes": 2956685,
+        "allocated_bytes": 2957312
+      },
+      {
+        "path": "collection/kick_box/seed_6160275/rollout.csv",
+        "bytes": 2976934,
+        "allocated_bytes": 2981888
+      },
+      {
+        "path": "collection/kick_box/seed_6160276/rollout.csv",
+        "bytes": 842005,
+        "allocated_bytes": 843776
+      },
+      {
+        "path": "collection/kick_box/seed_6160277/rollout.csv",
+        "bytes": 1073431,
+        "allocated_bytes": 1077248
+      },
+      {
+        "path": "collection/kick_box/seed_6160278/rollout.csv",
+        "bytes": 2019758,
+        "allocated_bytes": 2023424
+      },
+      {
+        "path": "collection/kick_box/seed_6160279/rollout.csv",
+        "bytes": 2979653,
+        "allocated_bytes": 2981888
+      },
+      {
+        "path": "collection/kick_box/seed_6160280/rollout.csv",
+        "bytes": 842305,
+        "allocated_bytes": 843776
+      },
+      {
+        "path": "collection/kick_box/seed_6160281/rollout.csv",
+        "bytes": 2955748,
+        "allocated_bytes": 2961408
+      },
+      {
+        "path": "collection/kick_box/seed_6160282/rollout.csv",
+        "bytes": 2959393,
+        "allocated_bytes": 2965504
+      },
+      {
+        "path": "collection/kick_box/seed_6160283/rollout.csv",
+        "bytes": 2117740,
+        "allocated_bytes": 2125824
+      },
+      {
+        "path": "collection/kick_box/seed_6160284/rollout.csv",
+        "bytes": 2560547,
+        "allocated_bytes": 2564096
+      },
+      {
+        "path": "collection/kick_box/seed_6160285/rollout.csv",
+        "bytes": 1580251,
+        "allocated_bytes": 1581056
+      },
+      {
+        "path": "collection/kick_box/seed_6160286/rollout.csv",
+        "bytes": 2964392,
+        "allocated_bytes": 2969600
+      },
+      {
+        "path": "collection/kick_box/seed_6160287/rollout.csv",
+        "bytes": 2933739,
+        "allocated_bytes": 2940928
+      },
+      {
+        "path": "collection/kick_box/seed_6160288/rollout.csv",
+        "bytes": 2958731,
+        "allocated_bytes": 2961408
+      },
+      {
+        "path": "collection/kick_box/seed_6160289/rollout.csv",
+        "bytes": 1154242,
+        "allocated_bytes": 1155072
+      },
+      {
+        "path": "collection/push_box/seed_6160000/rollout.csv",
+        "bytes": 728184,
+        "allocated_bytes": 729088
+      },
+      {
+        "path": "collection/push_box/seed_6160001/rollout.csv",
+        "bytes": 794174,
+        "allocated_bytes": 794624
+      },
+      {
+        "path": "collection/push_box/seed_6160002/rollout.csv",
+        "bytes": 693293,
+        "allocated_bytes": 696320
+      },
+      {
+        "path": "collection/push_box/seed_6160003/rollout.csv",
+        "bytes": 804040,
+        "allocated_bytes": 806912
+      },
+      {
+        "path": "collection/push_box/seed_6160004/rollout.csv",
+        "bytes": 697785,
+        "allocated_bytes": 700416
+      },
+      {
+        "path": "collection/push_box/seed_6160005/rollout.csv",
+        "bytes": 804782,
+        "allocated_bytes": 806912
+      },
+      {
+        "path": "collection/push_box/seed_6160006/rollout.csv",
+        "bytes": 1367028,
+        "allocated_bytes": 1368064
+      },
+      {
+        "path": "collection/push_box/seed_6160007/rollout.csv",
+        "bytes": 876908,
+        "allocated_bytes": 880640
+      },
+      {
+        "path": "collection/push_box/seed_6160008/rollout.csv",
+        "bytes": 1200082,
+        "allocated_bytes": 1204224
+      },
+      {
+        "path": "collection/push_box/seed_6160009/rollout.csv",
+        "bytes": 1116011,
+        "allocated_bytes": 1118208
+      },
+      {
+        "path": "collection/push_box/seed_6160010/rollout.csv",
+        "bytes": 662457,
+        "allocated_bytes": 663552
+      },
+      {
+        "path": "collection/push_box/seed_6160011/rollout.csv",
+        "bytes": 926796,
+        "allocated_bytes": 929792
+      },
+      {
+        "path": "collection/push_box/seed_6160012/rollout.csv",
+        "bytes": 817978,
+        "allocated_bytes": 819200
+      },
+      {
+        "path": "collection/push_box/seed_6160013/rollout.csv",
+        "bytes": 1083333,
+        "allocated_bytes": 1089536
+      },
+      {
+        "path": "collection/push_box/seed_6160014/rollout.csv",
+        "bytes": 894278,
+        "allocated_bytes": 897024
+      },
+      {
+        "path": "collection/push_box/seed_6160015/rollout.csv",
+        "bytes": 772477,
+        "allocated_bytes": 774144
+      },
+      {
+        "path": "collection/push_box/seed_6160016/rollout.csv",
+        "bytes": 994619,
+        "allocated_bytes": 995328
+      },
+      {
+        "path": "collection/push_box/seed_6160017/rollout.csv",
+        "bytes": 1002067,
+        "allocated_bytes": 1003520
+      },
+      {
+        "path": "collection/push_box/seed_6160018/rollout.csv",
+        "bytes": 784114,
+        "allocated_bytes": 786432
+      },
+      {
+        "path": "collection/push_box/seed_6160019/rollout.csv",
+        "bytes": 830211,
+        "allocated_bytes": 831488
+      },
+      {
+        "path": "collection/push_box/seed_6160020/rollout.csv",
+        "bytes": 1472824,
+        "allocated_bytes": 1478656
+      },
+      {
+        "path": "collection/push_box/seed_6160021/rollout.csv",
+        "bytes": 720305,
+        "allocated_bytes": 720896
+      },
+      {
+        "path": "collection/push_box/seed_6160022/rollout.csv",
+        "bytes": 1360531,
+        "allocated_bytes": 1363968
+      },
+      {
+        "path": "collection/push_box/seed_6160023/rollout.csv",
+        "bytes": 664939,
+        "allocated_bytes": 667648
+      },
+      {
+        "path": "collection/push_box/seed_6160024/rollout.csv",
+        "bytes": 699694,
+        "allocated_bytes": 700416
+      },
+      {
+        "path": "collection/push_box/seed_6160025/rollout.csv",
+        "bytes": 891320,
+        "allocated_bytes": 892928
+      },
+      {
+        "path": "collection/push_box/seed_6160026/rollout.csv",
+        "bytes": 827096,
+        "allocated_bytes": 827392
+      },
+      {
+        "path": "collection/push_box/seed_6160027/rollout.csv",
+        "bytes": 985815,
+        "allocated_bytes": 987136
+      },
+      {
+        "path": "collection/push_box/seed_6160028/rollout.csv",
+        "bytes": 928891,
+        "allocated_bytes": 933888
+      },
+      {
+        "path": "collection/push_box/seed_6160029/rollout.csv",
+        "bytes": 844950,
+        "allocated_bytes": 847872
+      },
+      {
+        "path": "collection/push_box/seed_6160030/rollout.csv",
+        "bytes": 811418,
+        "allocated_bytes": 815104
+      },
+      {
+        "path": "collection/push_box/seed_6160031/rollout.csv",
+        "bytes": 1045114,
+        "allocated_bytes": 1048576
+      },
+      {
+        "path": "collection/push_box/seed_6160032/rollout.csv",
+        "bytes": 992571,
+        "allocated_bytes": 995328
+      },
+      {
+        "path": "collection/push_box/seed_6160033/rollout.csv",
+        "bytes": 1194007,
+        "allocated_bytes": 1200128
+      },
+      {
+        "path": "collection/push_box/seed_6160034/rollout.csv",
+        "bytes": 853244,
+        "allocated_bytes": 856064
+      },
+      {
+        "path": "collection/push_box/seed_6160035/rollout.csv",
+        "bytes": 921239,
+        "allocated_bytes": 921600
+      },
+      {
+        "path": "collection/push_box/seed_6160036/rollout.csv",
+        "bytes": 760461,
+        "allocated_bytes": 761856
+      },
+      {
+        "path": "collection/push_box/seed_6160037/rollout.csv",
+        "bytes": 1107431,
+        "allocated_bytes": 1110016
+      },
+      {
+        "path": "collection/push_box/seed_6160038/rollout.csv",
+        "bytes": 845623,
+        "allocated_bytes": 847872
+      },
+      {
+        "path": "collection/push_box/seed_6160039/rollout.csv",
+        "bytes": 957026,
+        "allocated_bytes": 958464
+      },
+      {
+        "path": "collection/push_box/seed_6160040/rollout.csv",
+        "bytes": 1065786,
+        "allocated_bytes": 1069056
+      },
+      {
+        "path": "collection/push_box/seed_6160041/rollout.csv",
+        "bytes": 1337516,
+        "allocated_bytes": 1339392
+      },
+      {
+        "path": "collection/push_box/seed_6160042/rollout.csv",
+        "bytes": 1569262,
+        "allocated_bytes": 1572864
+      },
+      {
+        "path": "collection/push_box/seed_6160043/rollout.csv",
+        "bytes": 982390,
+        "allocated_bytes": 983040
+      },
+      {
+        "path": "collection/push_box/seed_6160044/rollout.csv",
+        "bytes": 915757,
+        "allocated_bytes": 917504
+      },
+      {
+        "path": "collection/push_box/seed_6160045/rollout.csv",
+        "bytes": 782270,
+        "allocated_bytes": 782336
+      },
+      {
+        "path": "collection/push_box/seed_6160046/rollout.csv",
+        "bytes": 782298,
+        "allocated_bytes": 782336
+      },
+      {
+        "path": "collection/push_box/seed_6160047/rollout.csv",
+        "bytes": 2253292,
+        "allocated_bytes": 2260992
+      },
+      {
+        "path": "collection/push_box/seed_6160048/rollout.csv",
+        "bytes": 799475,
+        "allocated_bytes": 802816
+      },
+      {
+        "path": "collection/push_box/seed_6160049/rollout.csv",
+        "bytes": 785367,
+        "allocated_bytes": 786432
+      },
+      {
+        "path": "collection/push_box/seed_6160050/rollout.csv",
+        "bytes": 888844,
+        "allocated_bytes": 892928
+      },
+      {
+        "path": "collection/push_box/seed_6160051/rollout.csv",
+        "bytes": 950601,
+        "allocated_bytes": 954368
+      },
+      {
+        "path": "collection/push_box/seed_6160052/rollout.csv",
+        "bytes": 2443948,
+        "allocated_bytes": 2449408
+      },
+      {
+        "path": "collection/push_box/seed_6160053/rollout.csv",
+        "bytes": 878051,
+        "allocated_bytes": 880640
+      },
+      {
+        "path": "collection/push_box/seed_6160054/rollout.csv",
+        "bytes": 983464,
+        "allocated_bytes": 987136
+      },
+      {
+        "path": "collection/push_box/seed_6160055/rollout.csv",
+        "bytes": 1101824,
+        "allocated_bytes": 1101824
+      },
+      {
+        "path": "collection/push_box/seed_6160056/rollout.csv",
+        "bytes": 906511,
+        "allocated_bytes": 909312
+      },
+      {
+        "path": "collection/push_box/seed_6160057/rollout.csv",
+        "bytes": 894166,
+        "allocated_bytes": 897024
+      },
+      {
+        "path": "collection/push_box/seed_6160058/rollout.csv",
+        "bytes": 2844715,
+        "allocated_bytes": 2850816
+      },
+      {
+        "path": "collection/push_box/seed_6160059/rollout.csv",
+        "bytes": 1116825,
+        "allocated_bytes": 1118208
+      },
+      {
+        "path": "collection/push_box/seed_6160060/rollout.csv",
+        "bytes": 725020,
+        "allocated_bytes": 729088
+      },
+      {
+        "path": "collection/push_box/seed_6160061/rollout.csv",
+        "bytes": 838087,
+        "allocated_bytes": 839680
+      },
+      {
+        "path": "collection/push_box/seed_6160062/rollout.csv",
+        "bytes": 582290,
+        "allocated_bytes": 585728
+      },
+      {
+        "path": "collection/push_box/seed_6160063/rollout.csv",
+        "bytes": 1147881,
+        "allocated_bytes": 1155072
+      },
+      {
+        "path": "collection/push_box/seed_6160064/rollout.csv",
+        "bytes": 808889,
+        "allocated_bytes": 811008
+      },
+      {
+        "path": "collection/push_box/seed_6160065/rollout.csv",
+        "bytes": 924016,
+        "allocated_bytes": 925696
+      },
+      {
+        "path": "collection/push_box/seed_6160066/rollout.csv",
+        "bytes": 2798851,
+        "allocated_bytes": 2805760
+      },
+      {
+        "path": "collection/push_box/seed_6160067/rollout.csv",
+        "bytes": 806937,
+        "allocated_bytes": 811008
+      },
+      {
+        "path": "collection/push_box/seed_6160068/rollout.csv",
+        "bytes": 739085,
+        "allocated_bytes": 741376
+      },
+      {
+        "path": "collection/push_box/seed_6160069/rollout.csv",
+        "bytes": 769887,
+        "allocated_bytes": 770048
+      },
+      {
+        "path": "collection/push_box/seed_6160070/rollout.csv",
+        "bytes": 989837,
+        "allocated_bytes": 991232
+      },
+      {
+        "path": "collection/push_box/seed_6160071/rollout.csv",
+        "bytes": 921372,
+        "allocated_bytes": 921600
+      },
+      {
+        "path": "collection/push_box/seed_6160072/rollout.csv",
+        "bytes": 2460330,
+        "allocated_bytes": 2465792
+      },
+      {
+        "path": "collection/push_box/seed_6160073/rollout.csv",
+        "bytes": 1338477,
+        "allocated_bytes": 1339392
+      },
+      {
+        "path": "collection/push_box/seed_6160074/rollout.csv",
+        "bytes": 722829,
+        "allocated_bytes": 724992
+      },
+      {
+        "path": "collection/push_box/seed_6160075/rollout.csv",
+        "bytes": 681859,
+        "allocated_bytes": 684032
+      },
+      {
+        "path": "collection/push_box/seed_6160076/rollout.csv",
+        "bytes": 1207881,
+        "allocated_bytes": 1212416
+      },
+      {
+        "path": "collection/push_box/seed_6160077/rollout.csv",
+        "bytes": 1027585,
+        "allocated_bytes": 1028096
+      },
+      {
+        "path": "collection/push_box/seed_6160078/rollout.csv",
+        "bytes": 769420,
+        "allocated_bytes": 770048
+      },
+      {
+        "path": "collection/push_box/seed_6160079/rollout.csv",
+        "bytes": 761651,
+        "allocated_bytes": 761856
+      },
+      {
+        "path": "collection/push_box/seed_6160080/rollout.csv",
+        "bytes": 1131758,
+        "allocated_bytes": 1138688
+      },
+      {
+        "path": "collection/push_box/seed_6160081/rollout.csv",
+        "bytes": 751273,
+        "allocated_bytes": 753664
+      },
+      {
+        "path": "collection/push_box/seed_6160082/rollout.csv",
+        "bytes": 1048395,
+        "allocated_bytes": 1048576
+      },
+      {
+        "path": "collection/push_box/seed_6160083/rollout.csv",
+        "bytes": 913596,
+        "allocated_bytes": 917504
+      },
+      {
+        "path": "collection/push_box/seed_6160084/rollout.csv",
+        "bytes": 2214484,
+        "allocated_bytes": 2215936
+      },
+      {
+        "path": "collection/push_box/seed_6160085/rollout.csv",
+        "bytes": 764035,
+        "allocated_bytes": 765952
+      },
+      {
+        "path": "collection/push_box/seed_6160086/rollout.csv",
+        "bytes": 740091,
+        "allocated_bytes": 741376
+      },
+      {
+        "path": "collection/push_box/seed_6160087/rollout.csv",
+        "bytes": 1506369,
+        "allocated_bytes": 1507328
+      },
+      {
+        "path": "collection/push_box/seed_6160088/rollout.csv",
+        "bytes": 980902,
+        "allocated_bytes": 983040
+      },
+      {
+        "path": "collection/push_box/seed_6160089/rollout.csv",
+        "bytes": 2123021,
+        "allocated_bytes": 2125824
+      }
+    ],
+    "note": "Collection-side CSV removed by explicit user request; original HDF5 and counterfactual labels unchanged."
+  },
+  "run_directory_copy_cleanup": {
+    "status": "complete",
+    "completed_unix": 1796963029.7530763,
+    "removed_runtime_directory": "/data/zhuobuzhen/I-BFM-Code/ibfm/runs/student_ablation_v1",
+    "file_count": 4520,
+    "logical_bytes": 53972274,
+    "allocated_bytes": 61198336,
+    "archive_branch": "archive/student-s4-ablation-20261211",
+    "archive_parent": "429054e1ee777e62043ed5ba8861071325e6ed27",
+    "archived_files_checked_before_removal": 349,
+    "protected_hdf5_counts": {
+      "ibfm_teacher_90_episodes": 90,
+      "ibfm_teacher_180_episodes": 180,
+      "ibfm_teacher_behavior_90_episodes": 90,
+      "ibfm_goal_reference_3_episodes": 3,
+      "ibfm_teacher_counterfactual_270_k4": 271,
+      "ibfm_teacher_counterfactual_360_k4": 361
+    },
+    "note": "Only the ignored runtime copy is removed; original HDF5/CF labels remain in data, and required code/report/metrics/provenance remain in the Git archive tree."
+  },
+  "readable_report_storage": {
+    "type": "git_archive_only",
+    "branch": "archive/student-s4-ablation-20261211"
+  }
 }

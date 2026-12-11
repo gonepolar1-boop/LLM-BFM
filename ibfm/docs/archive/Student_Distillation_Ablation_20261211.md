@@ -478,3 +478,17 @@ Teacher复合checkpoint SHA256：97f0191fbc1f31481400b29cef3936a43b1138d39dd655d
 完整哈希、路径修复及迁移记录见[迁移清单](../../runs/student_ablation_v1/workspace_migration_20261211.json)。LFS对象存在跨仓库硬链接，目录du不可直接相加当唯一物理占用；磁盘空闲变化还受并发任务影响。
 
 采集侧363份旁路CSV约464MiB继续保留，不参与HDF5 Dataset读取，可后续单独选择清理。本轮没有追加采集、训练、仿真或模型测试。
+
+## 17 采集 CSV 与运行目录副本清理
+
+2026年12月11日经用户确认继续清理：采集侧363份旁路CSV已删除，文件总长度485,485,170字节、原分配空间486,551,552字节（约464MiB）。保留的原始HDF5和反事实标签未修改。
+
+主项目runs/student_ablation_v1的运行目录副本也已删除。需要的源码、版本快照、报告、最终指标、聚合cases、实验协议和完整provenance仍保存在同一仓库archive/student-s4-ablation-20261211分支。未额外归档可生成的逐episode场景、中间摘要和重复运行副本；当前训练数据不依赖这些运行文件。此次移除目录在删除前共4520个文件，原分配空间61198336字节。
+
+本文及其相对图片/指标链接以该归档分支的Git树为准，不再表示当前活跃工作区中存在实体runs目录。无需切换分支即可读取报告：
+
+git show archive/student-s4-ablation-20261211:ibfm/docs/archive/Student_Distillation_Ablation_20261211.md
+
+迁移与此次清理记录同样归档在该分支的ibfm/runs/student_ablation_v1/workspace_migration_20261211.json。当前活跃分支、HEAD、代码和暂存区均保持不变；未推送远程。
+
+行为90条不是Push/Carry/Kick各30条：它们全部复用Push场景与launcher，因此HDF5的task字段及存储目录均为push_box。真正的behavior_family是locomotion、recovery、switching，各30条、每条1500控制步，总135,000帧。Recovery使用计划注入的倒地姿态，不等同于自然碰撞恢复。任务270条与行为90条分开保留，目录和HDF5未重命名。

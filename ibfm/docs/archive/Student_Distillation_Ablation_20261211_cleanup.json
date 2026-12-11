@@ -30182,9 +30182,9 @@
       "allocated_bytes_hardlinks_counted_once": 371748864
     }
   },
-  "retained_inventory_note": "Current inventory after evaluation trace cleanup; rows overlap, training/reference total includes original and CF rows. No evaluation HDF5/CSV/NPZ retained. Collection-side363 CSV retained.",
+  "retained_inventory_note": "Original training HDF5/CF labels and official Teacher/replay/motion resources remain in data. Collection CSV and materialized experiment runs copies are now removed; required reports/metrics/config/provenance are preserved in the archive Git tree. Earlier retained inventories describe earlier cleanup phases.",
   "report_path": "ibfm/docs/archive/Student_Distillation_Ablation_20261211.md",
-  "report_sha256": "4e33fc52901cc3c76d08ce03964821856b3134bdf0a269851994eb07e871e7df",
+  "report_sha256": "d2d341f38fa351fa62bce1b03f892f48c084d820af6082d73a242c639a4015d6",
   "additional_cleanup_phases": [
     {
       "authorized_scope": "Evaluation HDF5 and per-control-cycle CSV/NPZ traces only. No reconstruction. Collection-side363 CSV and all ibfm/data retained.",
@@ -30266,6 +30266,29 @@
         "ibfm/runs/student_ablation_v1/behavior_eval_b_v1/h5/switching",
         "ibfm/runs/student_ablation_v1/behavior_eval_b_v1/h5/recovery"
       ]
+    },
+    {
+      "phase": "collection_csv_and_runtime_copy_cleanup",
+      "collection_csv_count": 363,
+      "collection_csv_allocated_bytes": 486551552,
+      "status": "complete",
+      "completed_unix": 1796963029.7530763,
+      "removed_runtime_directory": "/data/zhuobuzhen/I-BFM-Code/ibfm/runs/student_ablation_v1",
+      "file_count": 4520,
+      "logical_bytes": 53972274,
+      "allocated_bytes": 61198336,
+      "archive_branch": "archive/student-s4-ablation-20261211",
+      "archive_parent": "429054e1ee777e62043ed5ba8861071325e6ed27",
+      "archived_files_checked_before_removal": 349,
+      "protected_hdf5_counts": {
+        "ibfm_teacher_90_episodes": 90,
+        "ibfm_teacher_180_episodes": 180,
+        "ibfm_teacher_behavior_90_episodes": 90,
+        "ibfm_goal_reference_3_episodes": 3,
+        "ibfm_teacher_counterfactual_270_k4": 271,
+        "ibfm_teacher_counterfactual_360_k4": 361
+      },
+      "note": "Only the ignored runtime copy is removed; original HDF5/CF labels remain in data, and required code/report/metrics/provenance remain in the Git archive tree."
     }
   ],
   "protected_data_stat_fingerprint_before": "b7f82e78f12a43b349b1c2cc3a3a47696ca32833f6b9dd1c8ac8816179492d68",
@@ -30357,5 +30380,9 @@
       ],
       "allocated_bytes_hardlinks_counted_once": 8278016
     }
+  },
+  "report_storage": {
+    "type": "git_archive_only",
+    "branch": "archive/student-s4-ablation-20261211"
   }
 }
