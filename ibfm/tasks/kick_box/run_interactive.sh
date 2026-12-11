@@ -6,7 +6,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Use the bundled controller and latents with CPU policy inference.
 exec env \
   UFO_PUSH_DEVICE=cpu \
-  UFO_PUSH_CUDA_VISIBLE_DEVICES= \
+  UFO_PUSH_CUDA_VISIBLE_DEVICES="${UFO_PUSH_CUDA_VISIBLE_DEVICES-}" \
   RUNNER="${here}/run_record_cpu_compatible.sh" \
   SAVE_MP4="${SAVE_MP4:-0}" \
   VIEWER="${VIEWER:-1}" \

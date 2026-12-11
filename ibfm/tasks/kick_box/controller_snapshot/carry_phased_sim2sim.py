@@ -2506,6 +2506,18 @@ class DirectPushController(PhaseController):
 
 @torch.no_grad()
 def run(args: argparse.Namespace) -> None:
+    evaluation = None
+    evaluation_dir = os.environ.get("UFO_STUDENT_EVAL_DIR")
+    if evaluation_dir:
+        from humanoidverse.agents.evaluations.student import StudentEvaluation
+
+        evaluation = StudentEvaluation(
+            task="kick_box",
+            output_dir=Path(evaluation_dir),
+            checkpoint=os.environ.get("UFO_STUDENT_CHECKPOINT") or None,
+            device=os.environ.get("UFO_STUDENT_DEVICE", "cuda"),
+            max_steps=args.max_steps,
+        )
     robot_training = load_robot_training_spec(args.robot_config)
     joint_names = list(robot_training.robot.control_joint_names)
     arm_joint_indices = np.asarray([
@@ -2591,7 +2603,7 @@ def run(args: argparse.Namespace) -> None:
     if args.box_condim is not None:
         box_cfg = dict(box_cfg, sim2sim_box_condim=args.box_condim)
     collect_object_state = os.environ.get("UFO_COLLECT_OBJECT_STATE", "0") == "1"
-    capture_d435i = collect_object_state or os.environ.get("UFO_D435I_CAPTURE", "0") == "1"
+    capture_d435i = collect_object_state or evaluation is not None or os.environ.get("UFO_D435I_CAPTURE", "0") == "1"
     model = _build_model(
         Path(robot_training.robot.xml_path),
         box_cfg,
@@ -3133,7 +3145,7 @@ def run(args: argparse.Namespace) -> None:
         if args.viewer
         else nullcontext(None)
     )
-    with (object_state_recorder or nullcontext()), viewer_context as viewer:
+    with (object_state_recorder or nullcontext()), (evaluation or nullcontext()), viewer_context as viewer:
         if viewer is not None:
             viewer.cam.lookat[:] = (float(initial_box_pos[0]), float(initial_box_pos[1]), 0.7)
             viewer.cam.distance = args.camera_distance
@@ -3189,6 +3201,8 @@ def run(args: argparse.Namespace) -> None:
                 )
                 observer.reset_history()
                 controller.reset()
+                if evaluation is not None:
+                    evaluation.reset()
                 contact_hysteresis.reset()
                 data.xfrc_applied[:] = 0.0
                 scheduled_fall_injected = False
@@ -3306,7 +3320,28 @@ def run(args: argparse.Namespace) -> None:
                 policy_observation_snapshot = {
                     key: value.clone() for key, value in policy_observation.items()
                 }
-            raw_action = policy.act(policy_observation, latent, mean=True)[0].detach().cpu().numpy()
+            d435i_rgb = d435i_depth = None
+            visibility = {}
+            if d435i_renderer is not None:
+                d435i_rgb, d435i_depth, visibility = _render_d435i(
+                    d435i_renderer,
+                    data,
+                    render_rgb=(not collect_object_state and evaluation is None) or args.save_mp4,
+                    box_geom_id=box_geom_id if object_state_recorder is not None else None,
+                    goal_geom_id=goal_geom_id,
+                    scene_option=d435i_scene_option,
+                )
+            teacher_raw_action = policy.act(policy_observation, latent, mean=True)[0].detach().cpu().numpy()
+            raw_action = teacher_raw_action
+            if evaluation is not None:
+                if step == 0:
+                    evaluation.initialize(data.qpos, data.qvel, goal, kp, kd, defaults, target_scale)
+                raw_action = evaluation.act(
+                    policy_observation,
+                    latent,
+                    d435i_depth,
+                    teacher_raw_action,
+                )
             if object_state_recorder is not None:
                 actor_prompt_snapshot = object_state_recorder.actor_prompt
             current_action = np.clip(raw_action * float(robot_training.normalize_action_to), -args.action_clip, args.action_clip)
@@ -3419,16 +3454,7 @@ def run(args: argparse.Namespace) -> None:
                 height_guard_active_steps = 0
                 height_guard_cooldown_steps = 0
             q_target = np.clip(defaults + current_action * target_scale, limits[:, 0], limits[:, 1])
-            d435i_rgb = d435i_depth = None
             if d435i_renderer is not None:
-                d435i_rgb, d435i_depth, visibility = _render_d435i(
-                    d435i_renderer,
-                    data,
-                    render_rgb=not collect_object_state or args.save_mp4,
-                    box_geom_id=box_geom_id if object_state_recorder is not None else None,
-                    goal_geom_id=goal_geom_id,
-                    scene_option=d435i_scene_option,
-                )
                 if object_state_recorder is not None:
                     object_state_recorder.append(
                         {
@@ -3569,6 +3595,17 @@ def run(args: argparse.Namespace) -> None:
                     flush=True,
                 )
             controller.update(post_metrics, goal_height=ground_height)
+            if evaluation is not None:
+                evaluation.update(
+                    post_metrics,
+                    controller,
+                    goal_height=ground_height,
+                    phase=active_phase,
+                    mode=mode,
+                    current_action=current_action,
+                    q_target=q_target,
+                    action_scale=float(robot_training.normalize_action_to),
+                )
             if object_state_recorder is not None:
                 object_state_recorder.ever_completed |= controller.phase in ("complete", "push_direct_stop")
                 object_state_recorder.update_success(post_metrics, controller, goal_height=ground_height)

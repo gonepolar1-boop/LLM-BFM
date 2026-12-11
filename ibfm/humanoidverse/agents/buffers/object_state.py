@@ -33,6 +33,57 @@ def _json_default(value: Any) -> Any:
     return str(value)
 
 
+def depth_to_mm(depth: np.ndarray) -> np.ndarray:
+    """Encode meter depth with the original schema-3 invalid/saturation semantics."""
+    valid = np.isfinite(depth) & (depth > 0.0)
+    safe_depth = np.nan_to_num(depth, nan=0.0, posinf=0.0, neginf=0.0)
+    depth_mm = np.rint(
+        np.clip(safe_depth, 0.0, np.iinfo(np.uint16).max / 1000.0) * 1000.0
+    )
+    depth_data = np.zeros(depth.shape, dtype=np.uint16)
+    depth_data[valid] = np.maximum(depth_mm[valid], 1.0).astype(np.uint16)
+    return depth_data
+
+
+def physical_task_success(task: str, metrics: dict[str, Any], controller: Any, *, goal_height: float) -> tuple[bool, int, bool]:
+    args = controller.args
+    root_height = float(metrics["root_height"])
+    fallen = root_height < args.fall_root_height or (
+        float(metrics["pelvis_up_z"]) < args.fall_upright_threshold
+        and root_height < args.fall_tilted_root_height
+    )
+    if task == "carry_box":
+        if hasattr(controller, "terminal_radius"):
+            # Formal height-banded Carry uses its strict 3D terminal predicate.
+            height_error = abs(float(metrics["object_height"]) - controller.target_box_z)
+            ready = (
+                np.hypot(float(metrics["goal_distance"]), height_error) < controller.terminal_radius
+                and float(metrics["object_speed"]) <= controller.terminal_speed
+                and float(metrics["box_upright"]) >= 0.90
+            )
+            required_steps = controller.terminal_steps_required
+        else:
+            height_error = abs(float(metrics["object_height"]) - goal_height)
+            ready = (
+                float(metrics["goal_distance"]) <= args.place_success_distance
+                and height_error <= args.place_success_height
+                and float(metrics["object_speed"]) <= args.place_success_speed
+                and float(metrics["box_upright"]) >= args.place_success_upright
+                and not bool(metrics["bilateral_contact"])
+            )
+            required_steps = args.place_success_steps
+    else:
+        # Push and Kick share the original PushController success criteria.
+        ready = (
+            float(metrics["goal_distance"]) <= args.push_success_distance
+            and float(metrics["object_speed"]) <= args.push_success_speed
+            and float(metrics["lift"]) <= args.push_max_lift
+            and float(metrics["box_upright"]) >= args.push_upright_min
+        )
+        required_steps = args.push_success_steps
+    return bool(ready), int(required_steps), bool(fallen)
+
+
 class ObjectStateRecorder:
     def __init__(
         self,
@@ -227,41 +278,9 @@ class ObjectStateRecorder:
 
     def update_success(self, metrics: dict[str, Any], controller: Any, *, goal_height: float) -> None:
         was_success = self.success
-        args = controller.args
-        root_height = float(metrics["root_height"])
-        fallen = root_height < args.fall_root_height or (
-            float(metrics["pelvis_up_z"]) < args.fall_upright_threshold
-            and root_height < args.fall_tilted_root_height
+        ready, required_steps, fallen = physical_task_success(
+            self.task, metrics, controller, goal_height=goal_height
         )
-        if self.task == "carry_box":
-            if hasattr(controller, "terminal_radius"):
-                # Formal height-banded Carry uses its strict 3D terminal predicate.
-                height_error = abs(float(metrics["object_height"]) - controller.target_box_z)
-                ready = (
-                    np.hypot(float(metrics["goal_distance"]), height_error) < controller.terminal_radius
-                    and float(metrics["object_speed"]) <= controller.terminal_speed
-                    and float(metrics["box_upright"]) >= 0.90
-                )
-                required_steps = controller.terminal_steps_required
-            else:
-                height_error = abs(float(metrics["object_height"]) - goal_height)
-                ready = (
-                    float(metrics["goal_distance"]) <= args.place_success_distance
-                    and height_error <= args.place_success_height
-                    and float(metrics["object_speed"]) <= args.place_success_speed
-                    and float(metrics["box_upright"]) >= args.place_success_upright
-                    and not bool(metrics["bilateral_contact"])
-                )
-                required_steps = args.place_success_steps
-        else:
-            # Push and Kick share the original PushController success criteria.
-            ready = (
-                float(metrics["goal_distance"]) <= args.push_success_distance
-                and float(metrics["object_speed"]) <= args.push_success_speed
-                and float(metrics["lift"]) <= args.push_max_lift
-                and float(metrics["box_upright"]) >= args.push_upright_min
-            )
-            required_steps = args.push_success_steps
         self._success_steps = self._success_steps + 1 if ready and not fallen else 0
         self._success_required_steps = required_steps
         self.success = self._success_steps >= required_steps
@@ -356,14 +375,7 @@ class ObjectStateRecorder:
         depth_shape = (D435I_CONFIG.height, D435I_CONFIG.width)
         if depth.shape != depth_shape:
             raise ValueError(f"Expected depth {depth_shape}, got {depth.shape}")
-        valid = np.isfinite(depth) & (depth > 0.0)
-        safe_depth = np.nan_to_num(depth, nan=0.0, posinf=0.0, neginf=0.0)
-        depth_mm = np.rint(
-            np.clip(safe_depth, 0.0, np.iinfo(np.uint16).max / 1000.0) * 1000.0
-        )
-        depth_data = np.zeros(depth_shape, dtype=np.uint16)
-        depth_data[valid] = np.maximum(depth_mm[valid], 1.0).astype(np.uint16)
-        sample["depth_mm"] = depth_data
+        sample["depth_mm"] = depth_to_mm(depth)
         sample["physical_contact"] = _numpy(sample["physical_contact"]).astype(
             np.uint8,
             copy=False,
@@ -500,3 +512,4 @@ class ObjectStateRecorder:
             termination_reason=termination_reason,
             truncated=truncated,
         )
+
