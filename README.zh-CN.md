@@ -131,20 +131,22 @@ CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 BUFFER_DEVICE=cpu \
 
 ```bash
 uvx --from huggingface_hub hf download HanSj77/I-BFM-166560M-replay-buffer --repo-type dataset \
-  --local-dir runs/ibfm_166560m_replay
+  --local-dir data/ibfm_replay_buffer1
 ```
 
-下载后，`runs/ibfm_166560m_replay/checkpoint/buffers/train_rank_0/` 至 `train_rank_7/` 每个目录都包含 `buffer.hdf5` 和 `config.json`。现有的 `humanoidverse/agents/buffers/trajectory.py` 中的 `TrajectoryDictBufferMultiDim.load()` 可以读取单个 rank：
+下载后，`data/ibfm_replay_buffer1/checkpoint/buffers/train_rank_0/` 至 `train_rank_7/` 每个目录都包含 `buffer.hdf5` 和 `config.json`。现有的 `humanoidverse/agents/buffers/trajectory.py` 中的 `TrajectoryDictBufferMultiDim.load()` 可以读取单个 rank：
 
 ```bash
 ./.venv/bin/python - <<'PY'
 from humanoidverse.agents.buffers.trajectory import TrajectoryDictBufferMultiDim
 
-path = "runs/ibfm_166560m_replay/checkpoint/buffers/train_rank_0"
+path = "data/ibfm_replay_buffer1/checkpoint/buffers/train_rank_0"
 buffer = TrajectoryDictBufferMultiDim.load(path, device="cpu")
 print(buffer.size())
 PY
 ```
+
+`ibfm_replay_buffer1`是本地保存编号，不是rank编号。上面的下载命令获取全部8个rank，读取示例仅选择rank 0。当前保留的数据见 [本地数据说明](ibfm/data/README.md)，蒸馏输入和动作契约见 [Teacher–Student接口说明](Teacher_Student_Data_Audit.md)。
 
 这会将选定的整个文件读入内存（单个文件约 28 GB）。该 buffer 提供用于进行 reward inference 中 latent 的选取；可在 `humanoidverse/reward_inference.py` 中通过 `--buffer-path` 指定单个 rank 的目录。
 

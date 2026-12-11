@@ -16,4 +16,6 @@
 /ibfm/ufo_humanoid.egg-info
 /checkpoints
 *.mp4
-/ibfm/data
+# Keep local datasets out of Git; track only their directory guide.
+/ibfm/data/*
+!/ibfm/data/README.md
