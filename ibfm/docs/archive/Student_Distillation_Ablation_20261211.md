@@ -10,7 +10,7 @@
 
 本轮没有执行DAgger、PPO、完整FB重训练或新状态估计训练。Student接收原始动态canonical z，Actor无在线Backward/LOGO；上层技能控制器和Kick guard仍为特权Oracle，因此并非完整非特权Agent验证。
 
-按用户后续授权，学生权重、实验视频和原始运行日志已删除。原始/派生数据、HDF5、trace、场景、指标、配置与源码证据保留。旧Student现不能直接加载推理或续训；恢复模型需要重新训练。
+按用户后续授权，学生权重、实验视频、原始运行日志，以及评估HDF5和评估逐帧CSV/NPZ已删除。原始Teacher训练HDF5、CF派生标签、Goal参考、采集侧旁路CSV、场景、指标、summary和源码证据保留。旧Student现不能直接加载推理或续训；恢复模型需要重新训练，本次没有重建评估轨迹。
 
 ## 2 代码与计算版本
 
@@ -65,8 +65,8 @@ behavior90清单中的箱子physical_successes=0不表示运动轨迹无效；�
 | --- | --- |
 | Teacher训练HDF5 | depth_mm、state、last_action、官方history_actor、逐帧canonical z、Teacher raw_action等 |
 | CF sidecar | 在同一保存状态/真实历史上，查询K个z的Teacher动作；不构造虚假连续轨迹 |
-| Student B评价HDF5 | raw_action是实际Student主Actor输出，actor_prompt是同状态Teacher比较参考；不能直接当DAgger教师标签 |
-| 任务评价trace/summary | Student实际访问状态、执行动作、动态z和事件；本轮没有回流训练 |
+| Student B评价HDF5（现已清理） | raw_action是实际Student主Actor输出，actor_prompt是同状态Teacher比较参考；不能直接当DAgger教师标签 |
+| 任务评价trace（已清理）/summary（保留） | Student实际访问状态、执行动作、动态z和事件；本轮没有回流训练 |
 | Goal参考与latent | 独立reference的frame500 GoalInference，只用于评价 |
 
 原始schema、history_actor内部布局和逐帧z保持原值。深度uint16毫米恢复为米；0替换为2.5m；65535为65.535m，保留到bilinear resize之后再clip。resize至36×64，align_corners=False，clip[0,2.5]后除以2.5。Student不读取Object Context、privileged_self、物体真值、prompt、phase/mode或visibility作为输入。
@@ -299,7 +299,7 @@ noise目录内部分历史metrics的split字段写test，但目录、sensor_pert
 
 Teacher三个family的末1秒直立率为1.0、0.6、0.9；所有Student均0。Student恢复时间为空表示没达到连续50帧直立窗口，不是0秒恢复。Recovery包含显式姿态/物理干预，不等价于真机自然受推；上层恢复判断仍有Oracle，B不代表完整BFM能力。
 
-B HDF5按family/policy隔离，避免编号竞态；保留condition_index、逐帧z、执行动作与数据角色。Student raw_action为执行输出，不是DAgger Teacher标签。
+B HDF5生成时按family/policy隔离，避免编号竞态，包含condition_index、逐帧z、执行动作与数据角色；其HDF5和逐帧trace随后按用户授权清理，汇总结果、记录语义和哈希保留。Student raw_action当时为执行输出，不是DAgger Teacher标签。
 
 B恢复时间仅对达到恢复窗口的样本计算均值，未恢复样本不当0秒。历史final_metrics.csv预置表头mean_recovery_after_forced_fall_s与JSON行键recovery_after_forced_fall_s不一致，使该CSV列留空；本报告恢复时间读取final_metrics.json及B原始结果。原CSV及其SHA保持原样，此问题属于输出字段遗漏，不改变闭环执行或成功/跌倒统计。
 
@@ -356,17 +356,22 @@ Teacher原raw_action重放最大abs误差为0，Teacher动作差近零而排除�
 
 ## 13 清理及保留资源
 
-仅清理隔离项目中的七组学生权重、本实验MP4和原始stdout/stderr。精确路径、状态和字节数见同目录cleanup JSON。
+第一次归档清理学生权重、实验MP4和原始stdout/stderr。随后用户明确授权清理评估HDF5与逐帧trace；第二次仅处理evaluation、behavior_eval_b_v1和旧validation目录中的HDF5、rollout/session CSV及student NPZ，没有重新执行或重建轨迹。
 
-| 远端已清理 | 文件数 | 逻辑字节 | 物理GiB |
+| 远端累计已清理 | 文件数 | 逻辑字节 | 物理GiB |
 | --- | --- | --- | --- |
 | student_weights | 288 | 128948729378 | 120.094460 |
 | experiment_videos | 59 | 96479879 | 0.089958 |
 | raw_runtime_logs | 1540 | 11884326 | 0.014645 |
+| evaluation_hdf5 | 240 | 2420553804 | 2.254902 |
+| evaluation_frame_csv | 990 | 2212774821 | 2.064472 |
+| evaluation_student_frame_npz | 900 | 978671403 | 0.913143 |
 
-远端合计129062760448 B，即120.199 GiB；另移除44个空目录。本机两个视频26673348 B也已删除。Python临时缓存候选为0。
+第二次清理新增释放5618372608 B（5.233 GiB）；累计删除文件原占用134681133056 B（125.432 GiB）。第一次移除44个空目录，第二次移除51个空HDF5子目录。本机两个视频26673348 B已在第一次清理删除。Python临时缓存候选为0。
 
-| 保留类别 | 相对路径 | 物理GiB |
+采集侧363份逐帧CSV随原始Teacher数据保留。两次清理都未触及ibfm/data；第二次操作前后全数据目录的路径/size/mtime/inode/nlink元数据指纹一致。指纹不是文件内容SHA，完整清理路径与状态见同目录cleanup JSON。
+
+| 当前保留类别 | 相对路径 | 物理GiB |
 | --- | --- | --- |
 | original_teacher_tasks270 | ibfm/data/ibfm_teacher_tasks_270_v1 | 4.8290 |
 | original_teacher_behavior90 | ibfm/data/ibfm_teacher_behavior_90_v1 | 1.9448 |
@@ -374,19 +379,19 @@ Teacher原raw_action重放最大abs误差为0，Teacher动作差近零而排除�
 | counterfactual_tasks270 | ibfm/data/student_tasks270_cf4_v1 | 1.7098 |
 | counterfactual_tasks270_behavior90_with_hardlinked_shards | ibfm/data/student_tasks270_behavior90_cf4_v1, ibfm/data/student_tasks270_behavior90_cf4_v1_shards | 2.6421 |
 | all_training_and_reference_data_total | ibfm/data | 11.2549 |
-| validation_evaluation_data | ibfm/runs/student_ablation_v1/evaluation/validation | 0.9764 |
-| clean_test_evaluation_data | ibfm/runs/student_ablation_v1/evaluation/test | 0.8150 |
-| noise_test_evaluation_data | ibfm/runs/student_ablation_v1/evaluation/test_sensor_noise | 0.7485 |
-| behavior_evaluation_hdf5 | ibfm/runs/student_ablation_v1/behavior_eval_b_v1/h5 | 2.2553 |
 | official_motion_resources | ibfm/cache/motion_data | 0.3462 |
+| validation_metrics_summaries_scenes | ibfm/runs/student_ablation_v1/evaluation/validation | 0.0054 |
+| clean_test_metrics_summaries_scenes | ibfm/runs/student_ablation_v1/evaluation/test | 0.0045 |
+| noise_test_metrics_summaries_scenes | ibfm/runs/student_ablation_v1/evaluation/test_sensor_noise | 0.0038 |
+| behavior_metrics_summaries_protocol | ibfm/runs/student_ablation_v1/behavior_eval_b_v1 | 0.0077 |
 
-上表有重叠：all_training_and_reference_data_total已含原始/Goal/CF各行；CF main+shards合并测量并去重硬链接，不应重复相加。
+上表行有重叠，all_training_and_reference_data_total已含原始/Goal/CF各行；CF main+shards合并测量去重硬链接，不应重复相加。评估目录现在保留指标、summary、协议和场景，不再包含上述评估HDF5/CSV/NPZ。
 
-Teacher原checkpoint、共享venv、官方motion资源、所有原始/派生HDF5、评估trace/summary/scenes、latent、版本源码快照、命令台账和指标均保留。cache/motion_data是必要运动资产，不按名字误删。原项目官方示例视频不属本实验清理范围。
+Teacher原checkpoint、共享venv、官方motion资源、所有训练用原始/CF HDF5、Goal参考、采集侧CSV、评估summary/scenes、latent条件、版本快照、命令台账与指标保留。cache/motion_data是运动资产，不按名字误删。原项目官方示例视频不属本实验清理范围。
 
-删除前逐个核对7个final SHA与accepted，读取completed_epoch、model/training config、episode路径、源码/Teacher哈希与AdamW步数至archive_training_metadata.json。history与final_metrics逐项一致，保存引用和SHA；未保留模型张量和optimizer状态。审计JSON的Box无穷上下界用inf/-inf字符串明确编码，它不是可加载checkpoint。
+删除学生权重前逐个核对7个final SHA与accepted，读取completed_epoch、model/training config、episode路径、源码/Teacher哈希及AdamW步数到archive_training_metadata.json。history与final_metrics逐项一致，保存引用和SHA；模型张量与optimizer状态未保留。该审计JSON的Box无穷上下界用inf/-inf字符串明确编码，不是可加载checkpoint。
 
-原始日志虽删，commands.jsonl/resource_events.jsonl与训练历史属于复现/审计证据，已纳入归档。数据没有作为缓存清理。
+final_metrics.csv/json、拟合统计、Goal-z诊断CSV/JSON、B汇总JSON/JSONL、commands.jsonl、resource_events.jsonl和四张PNG仍属于归档证据。历史manifest中的HDF5/CSV/NPZ路径现在可能指向已清理文件，这是本次授权清理的结果，不表示指标被重新生成或数据未曾完成。
 
 ## 14 源码与证据索引
 
@@ -440,6 +445,6 @@ Teacher复合checkpoint SHA256：97f0191fbc1f31481400b29cef3936a43b1138d39dd655d
 
 历史命令见commands.jsonl，阶段续训与迁移来源见training_continuation计划、source_version和resource_events；它们是执行记录，不是本轮重新运行的任务。
 
-今后使用数据须保持data_role和Teacher/Student动作语义，不能自动把eval HDF5并入Teacher标签。恢复旧Student必须重新训练；旧checkpoint和视频路径为有清理记录的历史引用。运行期版本、设备竞争、batch形状和浮点舍入意味着不保证逐比特重建删除的模型。
+今后重新采集或使用保留训练数据时须保持data_role与Teacher/Student动作语义；历史eval HDF5现已清理，其动作语义仍应按本报告理解。恢复旧Student必须重新训练；旧checkpoint、视频及评估HDF5/CSV/NPZ路径为有清理记录的历史引用。运行期版本、设备竞争、batch形状和浮点舍入意味着不保证逐比特重建删除的模型。
 
 本次归档没有启动新训练、仿真、前后向、闭环实验或依赖安装。后续实验保持停止，等待人工检查和明确指令。
