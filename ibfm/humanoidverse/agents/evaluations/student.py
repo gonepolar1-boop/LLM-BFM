@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -33,6 +34,25 @@ class StudentEvaluation:
         self.checkpoint = str(Path(checkpoint).resolve()) if checkpoint else None
         self.device = torch.device(device)
         self.student = StudentActor.from_checkpoint(self.checkpoint, device=device) if checkpoint else None
+        self.dagger_metadata = {}
+        if os.environ.get("UFO_DAGGER_CAPTURE") == "1":
+            if self.student is None or os.environ.get("UFO_COLLECT_OBJECT_STATE") != "1":
+                raise ValueError("DAgger requires a Student checkpoint and HDF5 recording.")
+            alpha = float(os.environ["UFO_DAGGER_ALPHA"])
+            if not 0.0 <= alpha <= 1.0:
+                raise ValueError("Expected a Student selection probability in [0, 1].")
+            seed = int(os.environ["UFO_DAGGER_ACTION_SEED"])
+            self.action_rng = np.random.default_rng(seed)
+            self.dagger_metadata = {
+                "dagger_capture": 1, "dagger_method": "exp01",
+                "dagger_action_mode": "probability", "dagger_alpha": alpha,
+                "dagger_action_seed": seed,
+                "dagger_global_episode_index": int(os.environ["UFO_DAGGER_GLOBAL_EPISODE_INDEX"]),
+                "dagger_episode_seed": int(os.environ["SCENE_SEED"]),
+                "dagger_batch": int(os.environ["UFO_DAGGER_BATCH"]),
+                "student_checkpoint_path": self.checkpoint,
+                "policy_version": os.environ["UFO_DAGGER_POLICY_VERSION"],
+            }
         self.max_steps = max_steps
         self.hidden = None
         self.samples = []
@@ -45,6 +65,7 @@ class StudentEvaluation:
         self.was_fallen = False
         self.fall_count = 0
         self.first_fall_time = None
+        self.post_success_steps = 0
         self.last_goal_distance = None
         self.action_scale = None
         self.initial_state = None
@@ -71,6 +92,7 @@ class StudentEvaluation:
         self.previous_z = None
         self.success_steps = 0
         self.success = self.was_fallen = False
+        self.post_success_steps = 0
         self.reset_steps.append(len(self.samples))
 
     @torch.inference_mode()
@@ -93,14 +115,23 @@ class StudentEvaluation:
             }
             action, self.hidden = self.student(student_obs, z.to(self.device), hidden=self.hidden)
             raw_action = action[0].cpu().numpy()
-        if not np.isfinite(raw_action).all():
+        if not np.isfinite(raw_action).all() or not np.isfinite(teacher_raw_action).all():
             raise RuntimeError("Actor returned a non-finite action.")
-        self.pending = {
-            "z": latent,
-            "teacher_raw_action": teacher_raw_action.copy(),
-            "raw_action": raw_action.copy(),
-        }
-        return raw_action
+
+        # Advance Student memory even on Teacher-controlled steps. Only execution
+        # is sampled. The BC label is always Teacher at this same state and z.
+        executed = raw_action
+        self.recorded_actions = {"raw_action": raw_action.copy()}
+        if self.dagger_metadata:
+            if self.action_rng.random() >= self.dagger_metadata["dagger_alpha"]:
+                executed = teacher_raw_action
+            self.recorded_actions = {
+                "raw_action": teacher_raw_action.copy(),
+                "student_raw_action": raw_action.copy(),
+                "executed_raw_action": executed.copy(),
+            }
+        self.pending = {"z": latent, "teacher_raw_action": teacher_raw_action.copy(), **self.recorded_actions}
+        return executed
 
     def update(self, metrics, controller, *, goal_height, phase, mode, current_action, q_target, action_scale):
         ready, required_steps, fallen = physical_task_success(
@@ -109,6 +140,7 @@ class StudentEvaluation:
         self.success_steps = self.success_steps + 1 if ready and not fallen else 0
         self.success = self.success_steps >= required_steps
         self.ever_success |= self.success
+        self.post_success_steps = max(0, self.success_steps - required_steps)
         time_s = (len(self.samples) + 1) * CONTROL_DT
         if fallen and not self.was_fallen:
             self.fall_count += 1
@@ -135,7 +167,12 @@ class StudentEvaluation:
 
     def close(self, *, error=None):
         steps = len(self.samples)
-        completed = error is None and steps == self.max_steps and not self.reset_steps
+        # ObjectStateRecorder owns early stopping. Paired evaluation always runs to max_steps.
+        task_complete = bool(self.dagger_metadata) and self.post_success_steps >= int(os.environ["UFO_POST_SUCCESS_STEPS"])
+        completed = error is None and (steps == self.max_steps or task_complete) and not self.reset_steps
+        reason = "task_complete" if task_complete else "max_steps"
+        if not completed:
+            reason = "exception" if error is not None else "manual_exit_or_reset"
         summary = {
             "task": self.task,
             "arm": "student" if self.student is not None else "teacher",
@@ -149,7 +186,8 @@ class StudentEvaluation:
             "finalized": completed,
             "num_steps": steps,
             "max_steps": self.max_steps,
-            "termination_reason": "exception" if error is not None else "max_steps" if completed else "manual_exit_or_reset",
+            "termination_reason": reason,
+            **self.dagger_metadata,
             "error": error,
             "final_success": bool(self.success),
             "ever_success": bool(self.ever_success),
@@ -167,11 +205,13 @@ class StudentEvaluation:
         if self.samples:
             arrays = {key: np.asarray([sample[key] for sample in self.samples]) for key in self.samples[0]}
             # This Teacher label uses the Student-visited state and the identical z.
+            predicted = arrays["student_raw_action"] if self.dagger_metadata else arrays["raw_action"]
+            executed = arrays["executed_raw_action"] if self.dagger_metadata else arrays["raw_action"]
             summary["raw_action_rmse"] = float(np.sqrt(np.mean(
-                (arrays["raw_action"] - arrays["teacher_raw_action"]) ** 2
+                (predicted - arrays["teacher_raw_action"]) ** 2
             )))
             summary["execution_adjustment_rmse"] = float(np.sqrt(np.mean(
-                (arrays["current_action"] / self.action_scale - arrays["raw_action"]) ** 2
+                (arrays["current_action"] / self.action_scale - executed) ** 2
             )))
             np.savez_compressed(self.output_dir / "actions.npz", **arrays)
         (self.output_dir / "evaluation.json").write_text(json.dumps(summary, indent=2) + "\n")

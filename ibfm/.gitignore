@@ -13,3 +13,4 @@ checkpoint/
 *.safetensors
 *.pth
 humanoidverse/data/*.pkl
+vedio/

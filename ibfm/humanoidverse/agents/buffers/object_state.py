@@ -171,6 +171,15 @@ class ObjectStateRecorder:
             "the physical success predicate must remain true"
         )
         attrs["checkpoint_path"] = str(self.metadata["checkpoint_path"])
+        if self.metadata.get("dagger"):
+            attrs.update(self.metadata["dagger"])
+            attrs["sample_timing"] = "Pre-control state and labels, current_action applied next"
+            attrs["action_field_mapping"] = json.dumps({
+                "raw_action": "Teacher main action at the visited state and canonical z",
+                "student_raw_action": "Student prediction at the same state and z",
+                "executed_raw_action": "Bernoulli-selected action before scaling and guards",
+                "current_action": "Executed controller action after scaling, clipping and guards",
+            })
         attrs["actor_prompt_source"] = "main_actor_forward_input"
         attrs["success_definition"] = "final_physical_window_v1"
         seed = self.metadata.get("seed")

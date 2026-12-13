@@ -2207,6 +2207,7 @@ def run(args: argparse.Namespace) -> None:
             post_success_steps=int(os.environ.get("UFO_POST_SUCCESS_STEPS", "100")),
             task="carry_box",
             metadata={
+                "dagger": evaluation.dagger_metadata if evaluation is not None else None,
                 "checkpoint_path": str(args.model_folder.resolve()),
                 "seed": seed,
                 "render_rgb": bool(args.save_mp4),
@@ -2529,7 +2530,11 @@ def run(args: argparse.Namespace) -> None:
                             "actions": {
                                 "z": latent,
                                 "actor_prompt": actor_prompt_snapshot,
-                                "raw_action": raw_action,
+                                **(
+                                    evaluation.recorded_actions
+                                    if evaluation is not None
+                                    else {"raw_action": raw_action}
+                                ),
                                 "current_action": current_action,
                                 "q_target": q_target,
                             },

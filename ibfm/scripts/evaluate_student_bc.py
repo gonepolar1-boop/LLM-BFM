@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import csv
 import json
 import os
@@ -25,6 +26,81 @@ FIELDS = (
 )
 
 
+def scenario_parameters(task, seed, scene_dir, *, dagger=False):
+    params = {"SCENE_SEED": str(seed), "HEIGHT_SEED": str(seed + 100000 if dagger else seed)}
+    if task == "carry_box":
+        params.update({
+            "SCENE_DIR": str(scene_dir), "ROBOT_BOX_DISTANCE_MIN": "1.5",
+            "ROBOT_BOX_DISTANCE_MAX": "2.0", "TARGET_HEIGHT": "0.65",
+        })
+    else:
+        rng = np.random.default_rng(seed)
+        # Match the original DAgger launcher precision and paired evaluation seeds.
+        precision = ".12g" if dagger else ""
+        params.update({
+            "INITIAL_DISTANCE": format(rng.uniform(0.8, 1.2), precision),
+            "GOAL_OFFSET_X": format(rng.uniform(1.8, 2.2), precision),
+            "GOAL_OFFSET_Y": format(rng.uniform(-0.3, 0.3), precision),
+        })
+    return params
+
+
+def rollout_environment(gpu, checkpoint, output, max_steps):
+    return {
+        **os.environ,
+        "CUDA_VISIBLE_DEVICES": str(gpu), "GPU_ID": str(gpu),
+        "UFO_PUSH_CUDA_VISIBLE_DEVICES": str(gpu), "MUJOCO_EGL_DEVICE_ID": str(gpu),
+        "MUJOCO_GL": "egl", "MUJOCO_GL_BACKEND": "egl", "PYOPENGL_PLATFORM": "egl",
+        "UFO_PUSH_DEVICE": "cpu", "HEADLESS": "1", "VIEWER": "0",
+        "MAX_STEPS": str(max_steps), "OUTPUT_ROOT": str(output),
+        "UFO_D435I_CAPTURE": "1", "UFO_COLLECT_OBJECT_STATE": "0", "UFO_DAGGER_CAPTURE": "0",
+        "UFO_STUDENT_EVAL_DIR": str(output), "UFO_STUDENT_DEVICE": "cuda",
+        "UFO_STUDENT_CHECKPOINT": str(checkpoint) if checkpoint else "",
+        "RELOCATE_BOX_X": "0", "RELOCATE_BOX_Y": "0",
+    }
+
+
+def evaluate_case(args, root, checkpoint, output, arms, task, episode):
+    seed = args.seed + list(TASKS).index(task) * 1000 + episode
+    pair_dir = output / task / f"episode_{episode:03d}"
+    pair_dir.mkdir(parents=True)
+    scenario = scenario_parameters(task, seed, pair_dir / "scene")
+    (pair_dir / "scenario.json").write_text(json.dumps(scenario, indent=2) + "\n")
+    pair = {}
+    for arm in arms:
+        arm_dir = pair_dir / arm
+        arm_dir.mkdir()
+        env = rollout_environment(args.gpu, checkpoint if arm == "student" else None, arm_dir, args.max_steps)
+        env.update(scenario)
+        env.update({
+            "SAVE_MP4": "1" if args.save_mp4 else "0",
+            "RENDER_SIZE": str(args.render_size), "VIDEO_FPS": str(args.video_fps),
+            "VIDEO_LABEL": f"{task} | {arm} | seed={seed}", "RECORD_TAG": "rollout",
+        })
+        command = ["bash", TASKS[task], "rollout"]
+        print(f"[eval] {task} episode={episode + 1}/{args.episodes_per_task} "
+              f"arm={arm} seed={seed}; log={arm_dir / 'run.log'}", flush=True)
+        started = time.monotonic()
+        with (arm_dir / "run.log").open("w") as log:
+            subprocess.run(command, cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
+        result = json.loads((arm_dir / "evaluation.json").read_text())
+        if not result["finalized"] or result["num_steps"] != args.max_steps:
+            raise RuntimeError(f"Incomplete rollout: {arm_dir}")
+        result["elapsed_seconds"] = time.monotonic() - started
+        pair[arm] = result
+        print(f"[eval] done: final_success={result['final_success']} "
+              f"ever_success={result['ever_success']} fallen={result['fallen']} "
+              f"goal_distance={result['final_goal_distance_m']:.3f}m "
+              f"elapsed={result['elapsed_seconds']:.1f}s", flush=True)
+    if len(pair) == 2 and pair["teacher"]["initial_state"] != pair["student"]["initial_state"]:
+        raise RuntimeError(f"Teacher/Student initial state or PD settings differ: {pair_dir}")
+    rows = []
+    for arm, result in pair.items():
+        row = {field: result[field] for field in FIELDS if field not in ("episode", "seed")}
+        rows.append({**row, "episode": episode, "seed": seed})
+    return rows
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", type=Path, required=True)
@@ -37,9 +113,11 @@ def main():
     parser.add_argument("--save-mp4", action="store_true")
     parser.add_argument("--render-size", type=int, default=480)
     parser.add_argument("--video-fps", type=int, default=25)
+    parser.add_argument("--arm", choices=("teacher", "student", "both"), default="both")
+    parser.add_argument("--workers", type=int, default=1)
     args = parser.parse_args()
-    if min(args.episodes_per_task, args.max_steps, args.render_size, args.video_fps) <= 0:
-        parser.error("Episode count, max steps, render size and video FPS must be positive")
+    if min(args.workers, args.episodes_per_task, args.max_steps, args.render_size, args.video_fps) <= 0:
+        parser.error("Workers, episode count, max steps, render size and video FPS must be positive")
     if args.gpu < 0:
         parser.error("gpu must be a nonnegative physical GPU index")
     root = Path(__file__).resolve().parents[1]
@@ -54,90 +132,26 @@ def main():
     config["git_dirty"] = bool(subprocess.check_output(
         ["git", "status", "--porcelain"], cwd=root, text=True
     ).strip())
-    config["protocol"] = "Paired new scenes; Teacher CPU; Student Actor CUDA; Teacher oracle dynamic z and original guard"
+    config["protocol"] = "Fixed evaluation seeds; Teacher CPU; Student Actor CUDA; Teacher oracle dynamic z and original guard"
     (output / "config.json").write_text(json.dumps(config, indent=2) + "\n")
     rows = []
     tasks = list(TASKS) if args.task == "all" else [args.task]
-    for task in tasks:
-        for episode in range(args.episodes_per_task):
-            seed = args.seed + list(TASKS).index(task) * 1000 + episode
-            rng = np.random.default_rng(seed)
-            pair_dir = output / task / f"episode_{episode:03d}"
-            pair_dir.mkdir(parents=True)
-            scenario = {
-                "SCENE_SEED": str(seed),
-                "HEIGHT_SEED": str(seed),
-                "INITIAL_DISTANCE": str(rng.uniform(0.8, 1.2)),
-                "GOAL_OFFSET_X": str(rng.uniform(1.8, 2.2)),
-                "GOAL_OFFSET_Y": str(rng.uniform(-0.3, 0.3)),
-            }
-            if task == "carry_box":
-                scenario.update({
-                    "SCENE_DIR": str(pair_dir / "scene"),
-                    "ROBOT_BOX_DISTANCE_MIN": "1.5",
-                    "ROBOT_BOX_DISTANCE_MAX": "2.0",
-                    "TARGET_HEIGHT": "0.65",
-                })
-            (pair_dir / "scenario.json").write_text(json.dumps(scenario, indent=2) + "\n")
-            pair = {}
-            for arm in ("teacher", "student"):
-                arm_dir = pair_dir / arm
-                arm_dir.mkdir()
-                env = os.environ.copy()
-                env.update(scenario)
-                env.update({
-                    "CUDA_VISIBLE_DEVICES": str(args.gpu),
-                    "GPU_ID": str(args.gpu),
-                    "UFO_PUSH_CUDA_VISIBLE_DEVICES": str(args.gpu),
-                    "MUJOCO_EGL_DEVICE_ID": str(args.gpu),
-                    "MUJOCO_GL": "egl",
-                    "MUJOCO_GL_BACKEND": "egl",
-                    "PYOPENGL_PLATFORM": "egl",
-                    "UFO_PUSH_DEVICE": "cpu",
-                    "HEADLESS": "1",
-                    "VIEWER": "0",
-                    "MAX_STEPS": str(args.max_steps),
-                    "SAVE_MP4": "1" if args.save_mp4 else "0",
-                    "RENDER_SIZE": str(args.render_size),
-                    "VIDEO_FPS": str(args.video_fps),
-                    "VIDEO_LABEL": f"{task} | {arm} | seed={seed}",
-                    "RECORD_TAG": "rollout",
-                    "OUTPUT_ROOT": str(arm_dir),
-                    "UFO_D435I_CAPTURE": "1",
-                    "UFO_COLLECT_OBJECT_STATE": "0",
-                    "UFO_STUDENT_EVAL_DIR": str(arm_dir),
-                    "UFO_STUDENT_DEVICE": "cuda",
-                    "UFO_STUDENT_CHECKPOINT": str(checkpoint) if arm == "student" else "",
-                    "RELOCATE_BOX_X": "0",
-                    "RELOCATE_BOX_Y": "0",
-                })
-                command = ["bash", TASKS[task], "rollout"]
-                print(f"[eval] {task} episode={episode + 1}/{args.episodes_per_task} "
-                      f"arm={arm} seed={seed}; log={arm_dir / 'run.log'}", flush=True)
-                started = time.monotonic()
-                with (arm_dir / "run.log").open("w") as log:
-                    subprocess.run(command, cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
-                result = json.loads((arm_dir / "evaluation.json").read_text())
-                if not result["finalized"] or result["num_steps"] != args.max_steps:
-                    raise RuntimeError(f"Incomplete rollout: {arm_dir}")
-                result["elapsed_seconds"] = time.monotonic() - started
-                pair[arm] = result
-                print(f"[eval] done: final_success={result['final_success']} "
-                      f"ever_success={result['ever_success']} fallen={result['fallen']} "
-                      f"goal_distance={result['final_goal_distance_m']:.3f}m "
-                      f"elapsed={result['elapsed_seconds']:.1f}s", flush=True)
-            if pair["teacher"]["initial_state"] != pair["student"]["initial_state"]:
-                raise RuntimeError(f"Teacher/Student initial state or PD settings differ: {pair_dir}")
-            for arm, result in pair.items():
-                row = {field: result[field] for field in FIELDS if field not in ("episode", "seed")}
-                rows.append({**row, "episode": episode, "seed": seed})
+    arms = ("teacher", "student") if args.arm == "both" else (args.arm,)
+    pool = ThreadPoolExecutor(max_workers=args.workers)
+    try:
+        cases = [
+            pool.submit(evaluate_case, args, root, checkpoint, output, arms, task, episode)
+            for task in tasks for episode in range(args.episodes_per_task)
+        ]
+        for case in cases:
+            rows.extend(case.result())
             with (output / "metrics.csv").open("w", newline="") as stream:
                 writer = csv.DictWriter(stream, fieldnames=FIELDS)
                 writer.writeheader()
                 writer.writerows(rows)
             aggregate = []
             for group_task in tasks:
-                for group_arm in ("teacher", "student"):
+                for group_arm in arms:
                     group = [row for row in rows if row["task"] == group_task and row["arm"] == group_arm]
                     if group:
                         aggregate.append({
@@ -148,6 +162,8 @@ def main():
                             "mean_final_goal_distance_m": float(np.mean([row["final_goal_distance_m"] for row in group])),
                         })
             (output / "summary.json").write_text(json.dumps(aggregate, indent=2) + "\n")
+    finally:
+        pool.shutdown(cancel_futures=True)
     print(f"[eval] complete: metrics={output / 'metrics.csv'} summary={output / 'summary.json'}", flush=True)
 
 
