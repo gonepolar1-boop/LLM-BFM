@@ -127,10 +127,11 @@ def collect_one(output, checkpoint, version, index, gpu):
 
 
 def main():
+    run_root = Path("runs/student_bc_dagger_v1")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--initial-checkpoint", type=Path, default=Path("runs/student_bc_270_v1/final.pt"))
+    parser.add_argument("--initial-checkpoint", type=Path, default=run_root / "student_bc_270_v1/final.pt")
     parser.add_argument("--offline-dataset", type=Path, default=Path("data/ibfm_teacher_270_episodes"))
-    parser.add_argument("--output-dir", type=Path, default=Path("runs/student_dagger_exp01_v1"))
+    parser.add_argument("--output-dir", type=Path, default=run_root / "student_dagger_exp01_v1")
     parser.add_argument("--gpu", type=int, required=True, help="Physical CUDA and EGL index")
     parser.add_argument("--workers", type=int, default=2, help="Concurrent MuJoCo launchers")
     parser.add_argument("--resume", action="store_true")
