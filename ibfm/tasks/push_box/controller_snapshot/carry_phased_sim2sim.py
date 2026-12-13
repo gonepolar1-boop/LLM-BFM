@@ -3052,7 +3052,27 @@ def run(args: argparse.Namespace) -> None:
         if args.viewer
         else nullcontext(None)
     )
-    with (object_state_recorder or nullcontext()), viewer_context as viewer:
+    projection_evaluation = None
+    if "UFO_BFM0_EVAL_DIR" in os.environ:
+        from humanoidverse.bfm0_latent_projection import ProjectionEvaluation
+
+        projection_evaluation = ProjectionEvaluation.from_environment(
+            "push_box",
+            robot_training,
+            defaults,
+            target_scale,
+            limits,
+            model,
+            data,
+            controller,
+            configured_goal,
+        )
+    evaluation_termination_reason: str | None = None
+    with (
+        (projection_evaluation or nullcontext()),
+        (object_state_recorder or nullcontext()),
+        viewer_context as viewer,
+    ):
         if viewer is not None:
             viewer.cam.lookat[:] = (float(initial_box_pos[0]), float(initial_box_pos[1]), 0.7)
             viewer.cam.distance = args.camera_distance
@@ -3080,6 +3100,9 @@ def run(args: argparse.Namespace) -> None:
                         termination_reason="environment_reset",
                         truncated=True,
                     )
+                if projection_evaluation is not None:
+                    evaluation_termination_reason = "environment_reset"
+                    break
                 initial_dof_pos = _initialise_state(
                     model,
                     data,
@@ -3146,6 +3169,11 @@ def run(args: argparse.Namespace) -> None:
                     f"injected on {args.fall_side} side",
                     flush=True,
                 )
+            if projection_evaluation is not None and goal_changed:
+                if step > 0:
+                    evaluation_termination_reason = "goal_changed"
+                    break
+                projection_evaluation.goal = goal.copy()
             if goal_changed:
                 if object_state_recorder is not None:
                     pending_discontinuity |= 1
@@ -3230,6 +3258,10 @@ def run(args: argparse.Namespace) -> None:
                 actor_prompt_snapshot = object_state_recorder.actor_prompt
             current_action = np.clip(raw_action * float(robot_training.normalize_action_to), -args.action_clip, args.action_clip)
             q_target = np.clip(defaults + current_action * target_scale, limits[:, 0], limits[:, 1])
+            if projection_evaluation is not None and projection_evaluation.project_enabled:
+                current_action, q_target = projection_evaluation.project(
+                    observation, q_target
+                )
             d435i_rgb = d435i_depth = None
             if d435i_renderer is not None:
                 d435i_rgb, d435i_depth, visibility = _render_d435i(
@@ -3382,6 +3414,13 @@ def run(args: argparse.Namespace) -> None:
             if object_state_recorder is not None:
                 object_state_recorder.ever_completed |= controller.phase in ("complete", "push_direct_stop")
                 object_state_recorder.update_success(post_metrics, controller, goal_height=ground_height)
+            evaluation_success = (
+                bool(projection_evaluation.observe(post_metrics, controller, goal_height=ground_height))
+                if projection_evaluation is not None
+                else False
+            )
+            if evaluation_success:
+                evaluation_termination_reason = "task_complete"
 
             if trace_writer is not None:
                 post_object_lin_vel, post_object_ang_vel = _world_body_velocity(model, data, box_body_id)
@@ -3519,7 +3558,7 @@ def run(args: argparse.Namespace) -> None:
                     }
                 )
 
-            if drop_finished and not box_relocated:
+            if drop_finished and not box_relocated and not evaluation_success:
                 completed_phase = controller.phase in ("complete", "push_direct_stop")
                 complete_stable_steps = complete_stable_steps + 1 if completed_phase else 0
                 if (
@@ -3527,6 +3566,9 @@ def run(args: argparse.Namespace) -> None:
                     and complete_stable_steps
                     >= max(1, round(args.relocate_after_complete_seconds / CONTROL_DT))
                 ):
+                    if projection_evaluation is not None:
+                        evaluation_termination_reason = "box_relocation"
+                        break
                     before = data.qpos[box_qpos_address : box_qpos_address + 3].copy()
                     _relocate_box(
                         model,
@@ -3556,6 +3598,8 @@ def run(args: argparse.Namespace) -> None:
                         flush=True,
                     )
             step += 1
+            if evaluation_success:
+                break
             if object_state_recorder is not None and object_state_recorder.post_success_complete:
                 break
             if should_print or step % args.log_every == 0:
@@ -3705,6 +3749,15 @@ def run(args: argparse.Namespace) -> None:
                 termination_reason=recording_termination_reason,
                 truncated=recording_termination_reason != "task_complete",
             )
+    if projection_evaluation is not None:
+        if evaluation_termination_reason is None:
+            if args.max_steps > 0 and step >= args.max_steps:
+                evaluation_termination_reason = "max_steps"
+            else:
+                evaluation_termination_reason = "manual_exit" if args.viewer else "normal_exit"
+        projection_evaluation.close(
+            termination_reason=evaluation_termination_reason,
+        )
     if video_writer is not None:
         video_writer.close()
         print(f"[recording] saved MuJoCo video to {args.output_path}", flush=True)
