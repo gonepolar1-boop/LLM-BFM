@@ -135,7 +135,7 @@ def train_recent(student, optimizer, parameters, items, paths, offline, recent, 
     return row
 
 
-def train_round(checkpoint, policy_version, paths, output, group, cache_dir, *, recent=None):
+def train_round(checkpoint, policy_version, paths, output, group, cache_dir, *, recent=None, action_mode="probability"):
     """One frozen collection policy per round. The optimizer continues across rounds."""
     stage = output / f"group_{group + 1:02d}"
     stage.mkdir(parents=True, exist_ok=True)
@@ -154,6 +154,8 @@ def train_round(checkpoint, policy_version, paths, output, group, cache_dir, *, 
         **vars(args), "method": method, "precision": "float32",
         "source_checkpoint": str(checkpoint), "policy_version": policy_version,
     }
+    if fine:
+        config["action_mode"] = action_mode
     set_seed_everywhere(args.seed)
     source = final if final.exists() else latest if latest.exists() else checkpoint
     saved = torch.load(source, map_location="cpu", weights_only=False)

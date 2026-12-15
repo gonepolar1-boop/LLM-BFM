@@ -1,4 +1,4 @@
-"""Classic Exp01 or fixed-budget fine DAgger from the frozen-backbone BC100 Student."""
+"""Classic Exp01 or fixed-budget fine DAgger with probability or blended execution."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCENE_SEED = 20461212
 MAX_STEPS = 3000
 POST_SUCCESS_STEPS = 100
+FINE_MODES = {"exp01": "probability", "exp04": "blend"}
 FINE_SEED = 21161212
 VALIDATION_SEED = 21561212
 TEST_SEED = 21861212
@@ -88,8 +89,8 @@ def collected_episode(directory, expected):
     return path
 
 
-def collect_one(output, checkpoint, version, index, gpu, probability=None):
-    fine = probability is not None
+def collect_one(output, checkpoint, version, index, gpu, student_weight=None, action_mode="probability"):
+    fine = student_weight is not None
     group, task_index = index // (12 if fine else 90), index % 3
     task = tuple(TASKS)[task_index]
     method = "fine" if fine else "exp01"
@@ -98,10 +99,10 @@ def collect_one(output, checkpoint, version, index, gpu, probability=None):
     action_seed = int(np.random.SeedSequence(
         [base, 0xAC710, index, task_index]
     ).generate_state(1, dtype=np.uint32)[0])
-    alpha = f"{probability if fine else min(1.0, 0.2 + 0.8 * index / 270.0):.12g}"
+    alpha = f"{student_weight if fine else min(1.0, 0.2 + 0.8 * index / 270.0):.12g}"
     expected = {
         "task": task, "schema_version": 3, "finalized": 1, "dagger_capture": 1,
-        "dagger_method": method, "dagger_action_mode": "probability",
+        "dagger_method": method, "dagger_action_mode": action_mode,
         "dagger_batch": group, "dagger_global_episode_index": index,
         "dagger_episode_seed": seed, "dagger_action_seed": action_seed,
         "dagger_alpha": float(alpha), "student_checkpoint_path": str(checkpoint),
@@ -125,7 +126,7 @@ def collect_one(output, checkpoint, version, index, gpu, probability=None):
     env.update({
         "SAVE_MP4": "0", "RENDER_SIZE": "480", "VIDEO_FPS": "25", "RECORD_TAG": tag,
         "UFO_COLLECT_OBJECT_STATE": "1", "UFO_DATASET_ROOT": str(directory / "dataset"),
-        "UFO_DAGGER_METHOD": method,
+        "UFO_DAGGER_METHOD": method, "UFO_DAGGER_ACTION_MODE": action_mode,
         "UFO_POST_SUCCESS_STEPS": str(MAX_STEPS if fine else POST_SUCCESS_STEPS),
         "UFO_STUDENT_EVAL_DIR": str(directory / "student_evaluation"),
         "UFO_DAGGER_CAPTURE": "1", "UFO_DAGGER_ALPHA": alpha,
@@ -133,7 +134,7 @@ def collect_one(output, checkpoint, version, index, gpu, probability=None):
         "UFO_DAGGER_GLOBAL_EPISODE_INDEX": str(index), "UFO_DAGGER_POLICY_VERSION": version,
     })
     log = directory / "run.log"
-    print(f"[{method}] episode {index + 1} {task} | P(Student)={alpha} | {log}", flush=True)
+    print(f"[{method}] episode {index + 1} {task} | {action_mode} alpha={alpha} | {log}", flush=True)
     with log.open("w") as stream:
         subprocess.run(["bash", TASKS[task], tag], cwd=ROOT, env=env, check=True,
                        stdout=stream, stderr=subprocess.STDOUT)
@@ -178,17 +179,19 @@ def score(result):
 
 def collect_fine(args, checkpoint, output, group, fall_history):
     version = sha256(checkpoint)
-    probabilities = {}
+    # Match collection schedules and replay rules across both arms. Alpha is
+    # a selection probability in Exp01 and a linear action weight in Exp04.
+    weights = {}
     for task in TASKS:
         falls = [fell for previous in fall_history[-2:] for fell in previous[task]]
         assisted = group < 6 or sum(falls) * 2 >= len(falls)
-        probabilities[task] = (1.0, 1.0, 0.8, 0.5) if assisted else (1.0, 1.0, 1.0, 0.8)
+        weights[task] = (1.0, 1.0, 0.8, 0.5) if assisted else (1.0, 1.0, 1.0, 0.8)
 
     # One frozen checkpoint for this whole round, independent of worker completion order.
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         jobs = [
             pool.submit(collect_one, output, checkpoint, version, group * 12 + i, args.gpu,
-                        probabilities[task][i // 3])
+                        weights[task][i // 3], FINE_MODES[args.fine])
             for i, task in enumerate(list(TASKS) * 4)
         ]
         paths = [job.result() for job in jobs]
@@ -215,7 +218,7 @@ def run_fine(args, checkpoint, paths, output):
             paths.extend(batch)
             checkpoint = train_round(
                 checkpoint, version, paths, output / "training", number - 1, output / "cache",
-                recent=paths[max(270, len(paths) - 36):],
+                recent=paths[max(270, len(paths) - 36):], action_mode=FINE_MODES[args.fine],
             )
             torch.cuda.empty_cache()
         if number % 3:
@@ -229,7 +232,7 @@ def run_fine(args, checkpoint, paths, output):
             best = result
 
         # Validation ranks checkpoints but never rewinds the policy or optimizer.
-        summary = {"method": "exp01", "best": best, "validation": validation,
+        summary = {"method": args.fine, "best": best, "validation": validation,
                    "rounds_completed": number, "latest_checkpoint": str(checkpoint)}
         (output / "selection.json").write_text(json.dumps(summary, indent=2) + "\n")
         print(f"[fine] validation {number}: {result['wins']} falls={result['falls']}/30 "
@@ -248,7 +251,7 @@ def run_fine(args, checkpoint, paths, output):
         temporary.replace(selected)
     summary.update(stop_reason="round_limit", selected_sha256=digest)
     (output / "selection.json").write_text(json.dumps(summary, indent=2) + "\n")
-    print(f"[fine] completed {number} rounds, testing round {best['round']}", flush=True)
+    print(f"[{args.fine}] completed {number} rounds, testing round {best['round']}", flush=True)
     test = assess(args, selected, output / "test", test=True)
     (output / "test/result.json").write_text(json.dumps(test, indent=2) + "\n")
     print(f"[fine] test: {test['wins']} final={test['final']}/90 ({test['final_success_rate']:.1%}) "
@@ -262,13 +265,17 @@ def main():
     parser.add_argument("--initial-checkpoint", type=Path, default=run_root / "student_bc_270_v1/final.pt")
     parser.add_argument("--offline-dataset", type=Path, default=Path("data/ibfm_teacher_270_episodes"))
     parser.add_argument("--output-dir", type=Path)
-    parser.add_argument("--fine", action="store_true", help="12 episodes/round, recent replay, closed-loop selection")
+    parser.add_argument("--fine", nargs="?", const="exp01", choices=FINE_MODES,
+                        help="Shared fine replay: exp01 samples one action, exp04 blends both")
     parser.add_argument("--max-rounds", type=int, default=36, help="Full training budget, multiple of three")
     parser.add_argument("--save-mp4", action="store_true", help="Record only the final 90 fine DAgger test cases")
     parser.add_argument("--gpu", type=int, required=True, help="Physical CUDA and EGL index")
-    parser.add_argument("--workers", type=int, default=2, help="Concurrent MuJoCo launchers")
+    parser.add_argument("--workers", type=int,
+                        help="Concurrent MuJoCo launchers (default: 4 with --fine, otherwise 2)")
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
+    if args.workers is None:
+        args.workers = 4 if args.fine else 2
     if args.gpu < 0 or args.workers < 1:
         parser.error("Expected a nonnegative GPU index and at least one worker")
     if args.fine and (args.max_rounds < 3 or args.max_rounds % 3):
@@ -279,7 +286,7 @@ def main():
 
     checkpoint = args.initial_checkpoint.resolve(strict=True)
     offline = args.offline_dataset.resolve(strict=True)
-    default_output = (Path("runs/student_dagger_fine_v2/exp01") if args.fine
+    default_output = (Path("runs/student_dagger_fine_v2") / args.fine if args.fine
                       else run_root / "student_dagger_exp01_v1")
     output = (args.output_dir or default_output).resolve()
     if output.is_relative_to(offline) or output.is_relative_to(checkpoint.parent):
@@ -299,7 +306,7 @@ def main():
     }
     if args.fine:
         config.update(
-            method="fine", experiment="exp01", action_mode="probability",
+            method="fine", experiment=args.fine, action_mode=FINE_MODES[args.fine],
             scene_seed=FINE_SEED, post_success_steps=MAX_STEPS, save_mp4=args.save_mp4,
             early_stopping=False, continue_from="latest",
             validation_seed=VALIDATION_SEED, test_seed=TEST_SEED, max_rounds=args.max_rounds,

@@ -177,7 +177,7 @@ class ObjectStateRecorder:
             attrs["action_field_mapping"] = json.dumps({
                 "raw_action": "Teacher main action at the visited state and canonical z",
                 "student_raw_action": "Student prediction at the same state and z",
-                "executed_raw_action": "Bernoulli-selected action before scaling and guards",
+                "executed_raw_action": "Selected or blended main action before scaling and guards",
                 "current_action": "Executed controller action after scaling, clipping and guards",
             })
         attrs["actor_prompt_source"] = "main_actor_forward_input"

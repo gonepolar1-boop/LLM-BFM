@@ -40,12 +40,15 @@ class StudentEvaluation:
                 raise ValueError("DAgger requires a Student checkpoint and HDF5 recording.")
             alpha = float(os.environ["UFO_DAGGER_ALPHA"])
             if not 0.0 <= alpha <= 1.0:
-                raise ValueError("Expected a Student selection probability in [0, 1].")
+                raise ValueError("Expected a Student action weight in [0, 1].")
+            mode = os.environ.get("UFO_DAGGER_ACTION_MODE", "probability")
+            if mode not in ("probability", "blend"):
+                raise ValueError(f"Unknown DAgger action mode: {mode}")
             seed = int(os.environ["UFO_DAGGER_ACTION_SEED"])
             self.action_rng = np.random.default_rng(seed)
             self.dagger_metadata = {
                 "dagger_capture": 1, "dagger_method": os.environ.get("UFO_DAGGER_METHOD", "exp01"),
-                "dagger_action_mode": "probability", "dagger_alpha": alpha,
+                "dagger_action_mode": mode, "dagger_alpha": alpha,
                 "dagger_action_seed": seed,
                 "dagger_global_episode_index": int(os.environ["UFO_DAGGER_GLOBAL_EPISODE_INDEX"]),
                 "dagger_episode_seed": int(os.environ["SCENE_SEED"]),
@@ -122,12 +125,15 @@ class StudentEvaluation:
         if not np.isfinite(raw_action).all() or not np.isfinite(teacher_raw_action).all():
             raise RuntimeError("Actor returned a non-finite action.")
 
-        # Advance Student memory even on Teacher-controlled steps. Only execution
-        # is sampled. The BC label is always Teacher at this same state and z.
+        # Advance Student memory on every step. Only the executed action is mixed,
+        # before scaling and guards. The label stays Teacher at this state and z.
         executed = raw_action
         self.recorded_actions = {"raw_action": raw_action.copy()}
         if self.dagger_metadata:
-            if self.action_rng.random() >= self.dagger_metadata["dagger_alpha"]:
+            alpha = self.dagger_metadata["dagger_alpha"]
+            if self.dagger_metadata["dagger_action_mode"] == "blend":
+                executed = alpha * raw_action + (1.0 - alpha) * teacher_raw_action
+            elif self.action_rng.random() >= alpha:
                 executed = teacher_raw_action
             self.recorded_actions = {
                 "raw_action": teacher_raw_action.copy(),
