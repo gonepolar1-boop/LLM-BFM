@@ -372,6 +372,38 @@ class ActorObservation:
             value.zero_()
 
     @torch.no_grad()
+    def build_proprio(
+        self,
+        *,
+        dof_pos: np.ndarray,
+        dof_vel: np.ndarray,
+        base_quat_wxyz: np.ndarray,
+        base_ang_vel_world: np.ndarray,
+        current_action: np.ndarray,
+    ) -> dict[str, torch.Tensor]:
+        """The official body/action history without an object observation."""
+        tensor = lambda value: torch.as_tensor(value, device=self.device, dtype=torch.float32).reshape(1, -1)
+        base_quat = tensor(np.roll(base_quat_wxyz, -1))
+        dof_pos_rel = tensor(dof_pos) - self.default_dof_pos
+        dof_vel_t = tensor(dof_vel)
+        action_t = tensor(current_action)
+        projected_gravity = quat_rotate_inverse(base_quat, tensor((0.0, 0.0, -1.0)), w_last=True)
+        base_ang_vel = 0.25 * quat_rotate_inverse(base_quat, tensor(base_ang_vel_world), w_last=True)
+        raw = {
+            "actions": action_t,
+            "base_ang_vel": base_ang_vel,
+            "dof_pos": dof_pos_rel,
+            "dof_vel": dof_vel_t,
+            "projected_gravity": projected_gravity,
+        }
+        history = torch.cat([self.history[key].reshape(1, -1) for key in sorted(self.history)], dim=-1)
+        for key, value in raw.items():
+            self.history[key][:, 1:] = self.history[key][:, :-1].clone()
+            self.history[key][:, 0] = value
+        state = torch.cat((dof_pos_rel, dof_vel_t, projected_gravity, base_ang_vel), dim=-1)
+        return {"state": state, "last_action": action_t, "history_actor": history}
+
+    @torch.no_grad()
     def build(
         self,
         *,
@@ -394,13 +426,6 @@ class ActorObservation:
         base_pos_t = tensor(base_pos)
         object_pos_t = tensor(object_pos)
         object_quat = tensor(np.roll(object_quat_wxyz, -1))
-        dof_pos_t = tensor(dof_pos)
-        dof_vel_t = tensor(dof_vel)
-        action_t = tensor(current_action)
-        gravity = tensor((0.0, 0.0, -1.0))
-        projected_gravity = quat_rotate_inverse(base_quat, gravity, w_last=True)
-        base_ang_vel = 0.25 * quat_rotate_inverse(base_quat, tensor(base_ang_vel_world), w_last=True)
-        dof_pos_rel = dof_pos_t - self.default_dof_pos
         object_observation = compute_carry_object_observation(
             base_pos_t,
             base_quat,
@@ -431,23 +456,20 @@ class ActorObservation:
             observe_object_present=True,
             observe_task_id=True,
         )
-        state = torch.cat((dof_pos_rel, dof_vel_t, projected_gravity, base_ang_vel, object_context), dim=-1)
-        raw = {
-            "actions": action_t,
-            "base_ang_vel": base_ang_vel,
-            "dof_pos": dof_pos_rel,
-            "dof_vel": dof_vel_t,
-            "projected_gravity": projected_gravity,
-        }
-        history_actor = torch.cat([self.history[key].reshape(1, -1) for key in sorted(self.history)], dim=-1)
-        for key, value in raw.items():
-            self.history[key][:, 1:] = self.history[key][:, :-1].clone()
-            self.history[key][:, 0] = value
+        observation = self.build_proprio(
+            dof_pos=dof_pos,
+            dof_vel=dof_vel,
+            base_quat_wxyz=base_quat_wxyz,
+            base_ang_vel_world=base_ang_vel_world,
+            current_action=current_action,
+        )
+        state = torch.cat((observation["state"], object_context), dim=-1)
         expected_state_dim = 2 * self.num_dof + (40 if self.include_hand_spatial else 28)
         expected_history_dim = HISTORY_LENGTH * (3 * self.num_dof + 6)
-        if state.shape[-1] != expected_state_dim or history_actor.shape[-1] != expected_history_dim:
-            raise RuntimeError(f"Unexpected actor observation dimensions state={state.shape}, history={history_actor.shape}")
-        return {"state": state, "last_action": action_t, "history_actor": history_actor}
+        if state.shape[-1] != expected_state_dim or observation["history_actor"].shape[-1] != expected_history_dim:
+            raise RuntimeError(f"Unexpected actor observation dimensions state={state.shape}, history={observation['history_actor'].shape}")
+        observation["state"] = state
+        return observation
 
 
 def _backward_observation_from_mujoco(

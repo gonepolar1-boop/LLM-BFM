@@ -1,19 +1,18 @@
-# I-BFM 本地共享数据
+# PL-BC 本地数据
 
-以下路径相对于 `ibfm/`，数据文件不随Git提交。当前4090资源的来源与规模依据已有资源清单整理；本次只合并同批数据目录并修改说明，没有重新采集或运行训练/仿真。
+以下路径相对于 `ibfm/`。Git 仅跟踪本目录的说明文件。
 
 ## 当前目录
 
-| 目录 | 内容 | Episode/标签数 | 控制帧 |
-| --- | --- | ---: | ---: |
-| `data/ibfm_teacher_270_episodes/` | 4090重采的Push、Carry、Kick任务轨迹 | 270 | 384,259 |
-| `data/ibfm_teacher_behavior_90_episodes/` | Push场景下的额外行为轨迹 | 90 | 135,000 |
-| `data/ibfm_goal_reference_3_episodes/` | Goal Inference评价参考，不混入训练 | 3 | 9,000 |
-| `data/ibfm_teacher_counterfactual_270_k4/` | 270条任务轨迹的K=4反事实标签 | 270组标签 | — |
-| `data/ibfm_teacher_counterfactual_360_k4/` | 270任务+90行为轨迹的K=4反事实标签 | 360组标签 | — |
-| `data/ibfm_replay_buffer1/` | 已下载的官方Replay Buffer，独立于自采轨迹 | 当前仅rank 0 | — |
+| 目录 | 用途 | 规模 |
+| --- | --- | --- |
+| `data/ibfm_teacher_270_episodes/` | Push、Carry、Kick 的 I-BFM 示范和场景文件 | 270 条轨迹，384,259 帧 |
+| `data/plbc_v0_bfm0_labels/` | PL-BC 数据划分和 BFM-Zero 反演标签 | 默认反演训练集和验证集，共 240 条轨迹，330,650 帧 |
+| `data/ibfm_replay_buffer1/` | 官方 Replay Buffer，可用于生成 BFM-Zero 站立与行走指令 | 本机仅有 rank 0 |
 
-原 `ibfm_teacher_90_episodes` 与 `ibfm_teacher_180_episodes` 是同一批4090数据的每任务前30条和后60条，现合并到270目录。每任务编号0–89保持不变，未复制一份新数据，也不是A5000数据恢复。原目录不保留为别名，避免重复读取。
+## Teacher 示范
+
+原 90 条和 180 条示范已合并到 `ibfm_teacher_270_episodes/`，每个任务保留编号 0–89。
 
 | 任务 | Episode | 控制帧 |
 | --- | ---: | ---: |
@@ -22,9 +21,19 @@
 | Kick | 90 | 201,167 |
 | 合计 | 270 | 384,259 |
 
-行为90条全部保存在 `push_box/`，因为复用了Push场景和launcher；按 `behavior_family` 区分locomotion、recovery、switching，各30条、每条1500控制步。Recovery包含计划注入的倒地姿态，不等同于自然碰撞恢复。
+## PL-BC 划分与反演
 
-270条任务与90条行为合计360条、519,259帧。反事实目录只扩展z/动作标签，不增加物理轨迹；目录中的 `z_bank.h5` 不计作episode。CF270与CF360使用不同的latent bank和生成清单，不能将两套标签直接合并为同一子集。行为、评价参考、反事实标签和官方Replay各自保留用途，是否用于实验由对应阶段决定。
+`scripts/prepare_plbc.py audit` 使用种子 4728 按场景分组划分轨迹。当前清单保存在 `data/plbc_v0_bfm0_labels/manifest/manifest.json`。
+
+| 划分 | 每个任务的轨迹数 | 总轨迹数 | 控制帧 |
+| --- | ---: | ---: | ---: |
+| 训练 | 70 | 210 | 289,076 |
+| 验证 | 10 | 30 | 41,574 |
+| 测试 | 10 | 30 | 53,609 |
+
+`scripts/prepare_plbc.py invert` 根据示范中的 `actions/q_target` 反求 BFM-Zero 的 `optimized_z`，将标签写至 `data/plbc_v0_bfm0_labels/latents/`。训练时分别用 `--manifest` 和 `--latent-dir` 指向上述清单和标签目录。默认不反演测试集。
+
+训练输出放在 `runs/plbc_v0/` 下。清理单次实验时保留共享的划分清单和反演标签。
 
 ## 原始episode的数据契约
 
@@ -39,7 +48,7 @@
 - `object_context[T,34]`、`privileged_self[T,463]`、两份policy context、世界坐标标签、真实接触和可见性。
 - timestamp、phase/mode、discontinuity、终止标记及episode元数据。phase/mode的数字映射按episode读取。
 
-这些存储字段不等于Student输入列表；实际输入、历史排列和动作监督见 [Teacher–Student接口说明](../../Teacher_Student_Data_Audit.md)。原始HDF5不得为了适配加载器而改写。
+PL-BC 的 Student 输入为深度图、本体状态、上一次动作和外部任务指令。冻结的 BFM-Zero Actor 还使用 `history_actor`。物体真值不进入在线策略。原始 HDF5 保持只读。
 
 ## 历史A5000数据
 
@@ -52,5 +61,3 @@
 当前文件为 `data/ibfm_replay_buffer1/checkpoint/buffers/train_rank_0/buffer.hdf5`，同目录有 `config.json`，文件大小约28.21GB。`buffer1`只是本地保存编号，不表示rank 1，也不表示已下载全部8个rank。
 
 根README中的Hugging Face下载命令默认下载完整官方数据集；读取示例只加载选定的单个rank。官方Replay Buffer与自采相机episode格式不同，不直接混作Student动作蒸馏轨迹。
-
-新增采集使用独立输出目录，不向固定的现有数据追加覆盖。原manifest中的旧绝对路径用于记录来源，使用数据时显式传入当前目录；本次不恢复或新增回放脚本。

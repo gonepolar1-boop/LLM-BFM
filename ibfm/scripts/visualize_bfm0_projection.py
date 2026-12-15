@@ -131,9 +131,12 @@ def capture():
                             teacher_p=np.asarray(teacher_p), bfm0_z=recorded["z"], phase=np.asarray(phases),
                             mode=np.asarray(modes), goal_distance=np.asarray(goal_distance),
                             box_upright=np.asarray(box_upright), object_speed=np.asarray(object_speed))
+        # Keep replay paths relative to the case directory so the experiment can move as a unit.
+        case_dir = self.output.parent
         metadata = {
             "task": task, "seed": int(os.environ["SCENE_SEED"]), "success": reference["success"], "steps": self.steps,
-            "source_trial": str(trial), "source_commit": reference["commit"], "physics_sha256": self.physics_sha256,
+            "source_trial": os.path.relpath(trial, case_dir),
+            "source_commit": reference["commit"], "physics_sha256": self.physics_sha256,
             "visualizer_sha256": os.environ["BFM0LP_PZ_CODE_SHA256"],
             "teacher_q_target_max_error_rad": target_error, "world_position_max_error_m": position_error,
             "teacher_frozen_sha256_before": holder.frozen_before, "teacher_frozen_sha256_after": after,
@@ -142,7 +145,8 @@ def capture():
             "teacher_z_p_source": "recomputed by frozen Teacher in the original launcher on the recorded BFM0 trajectory",
             "bfm0_z_source": "original recorded optimized latent; BFM0 Actor prompt p equals z because LOGO is off",
             "alignment": "frame_steps indexes the action-row P/Z/phase_before producing each post-step video frame",
-            "argv": sys.argv[1:], "raw_video": str(holder.args.output_path), "fps": holder.args.video_fps,
+            "argv": sys.argv[1:], "raw_video": os.path.relpath(holder.args.output_path, case_dir),
+            "fps": holder.args.video_fps,
             "capture_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
             "distance_kind": "3D" if task == "carry_box" else "XY",
             "distance_threshold_m": float(holder.controller.terminal_radius) if task == "carry_box" else float(holder.args.push_success_distance),
@@ -232,7 +236,8 @@ def render(output, episodes):
         task_name = meta["task"].removesuffix("_box")
         video = output / f"bfm0lp_{task_name}_seed{meta['seed']}_{outcome.lower()}_pz.mp4"
         preview = output / f"bfm0lp_{task_name}_seed{meta['seed']}_{outcome.lower()}_pz_preview.jpg"
-        with media.VideoReader(meta["raw_video"]) as reader, media.VideoWriter(video, shape=(960, 1280), fps=meta["fps"], ffmpeg_args=["-threads", "1"]) as writer:
+        raw_video = directory / meta["raw_video"]
+        with media.VideoReader(str(raw_video)) as reader, media.VideoWriter(video, shape=(960, 1280), fps=meta["fps"], ffmpeg_args=["-threads", "1"]) as writer:
             for frame_index, scene in enumerate(reader):
                 step = meta["frame_steps"][frame_index]
                 canvas = Image.new("RGB", (1280, 960), (12, 15, 21))
@@ -267,7 +272,7 @@ def render(output, episodes):
                 writer.add_image(np.asarray(canvas))
                 if frame_index == min(250, len(meta["frame_steps"])-1):
                     canvas.save(preview)
-        meta["dashboard_video"] = str(video)
+        meta["dashboard_video"] = os.path.relpath(video, directory)
         meta["heatmap_limits"] = limits
         meta["display"] = "full 256D heatmaps (row-major 16x16), first 8 raw dimensions, L2 norms/deltas; no cross-model latent similarity asserted"
         (directory / "latents/bfm0lp_pz_metadata.json").write_text(json.dumps(meta, indent=2))
@@ -277,18 +282,24 @@ def render(output, episodes):
 def main():
     import numpy as np
 
+    run_dir = ROOT / "runs/plbc_v0"
+    default_seeds = {
+        "push_box": [1004728, 1004731],
+        "carry_box": [1014729, 1014730],
+        "kick_box": [1024728, 1024729],
+    }
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--task", choices=("push_box", "carry_box", "kick_box"), default="push_box")
-    parser.add_argument("--evaluation-root", type=Path, default=ROOT / "runs/bfm0lp_4090_closed_loop_20261209")
-    parser.add_argument("--output-dir", type=Path, default=ROOT / "runs/bfm0lp_4090_pz_videos_20261209")
-    parser.add_argument("--seeds", type=int, nargs="+", default=[1004728, 1004731])
+    parser.add_argument("--task", choices=tuple(default_seeds), default="push_box")
+    parser.add_argument("--evaluation-root", type=Path, default=run_dir / "01_bfm0_projection")
+    parser.add_argument("--output-dir", type=Path)
+    parser.add_argument("--seeds", type=int, nargs="+")
     args = parser.parse_args()
-    output = args.output_dir.resolve()
-    output.mkdir(parents=True, exist_ok=True)
     source = globals().get("__bfm0lp_source__") or Path(__file__).read_text()
     code_hash = hashlib.sha256(source.encode()).hexdigest()
+    output = (args.output_dir or args.evaluation_root / "vedio" / args.task / code_hash[:8]).resolve()
+    output.mkdir(parents=True, exist_ok=True)
     episodes = []
-    for seed in args.seeds:
+    for seed in args.seeds or default_seeds[args.task]:
         case = args.evaluation_root.resolve() / args.task / f"bfm0lp_seed_{seed}"
         trial = case / "bfm0"
         result = json.loads((trial / "evaluation/bfm0lp_evaluation.json").read_text())

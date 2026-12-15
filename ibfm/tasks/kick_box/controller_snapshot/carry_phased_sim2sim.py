@@ -2591,7 +2591,10 @@ def run(args: argparse.Namespace) -> None:
     if args.box_condim is not None:
         box_cfg = dict(box_cfg, sim2sim_box_condim=args.box_condim)
     collect_object_state = os.environ.get("UFO_COLLECT_OBJECT_STATE", "0") == "1"
-    capture_d435i = collect_object_state or os.environ.get("UFO_D435I_CAPTURE", "0") == "1"
+    capture_d435i = (
+        collect_object_state or os.environ.get("UFO_D435I_CAPTURE", "0") == "1"
+        or bool(os.environ.get("UFO_PLBC_DAGGER_DIR"))
+    )
     model = _build_model(
         Path(robot_training.robot.xml_path),
         box_cfg,
@@ -3045,6 +3048,13 @@ def run(args: argparse.Namespace) -> None:
         )
         video_writer.__enter__()
 
+    plbc_dagger = None
+    if os.environ.get("UFO_PLBC_DAGGER_DIR"):
+        from humanoidverse.plbc_sim2sim import DaggerCollection
+
+        plbc_dagger = DaggerCollection.from_environment(
+            "kick_box", robot_training, defaults, target_scale, limits, model, data, configured_goal,
+        )
     object_state_recorder = None
     pending_discontinuity = 0
     if collect_object_state:
@@ -3456,11 +3466,13 @@ def run(args: argparse.Namespace) -> None:
                 d435i_rgb, d435i_depth, visibility = _render_d435i(
                     d435i_renderer,
                     data,
-                    render_rgb=not collect_object_state or args.save_mp4,
+                    render_rgb=args.save_mp4 or (not collect_object_state and plbc_dagger is None),
                     box_geom_id=box_geom_id if object_state_recorder is not None else None,
                     goal_geom_id=goal_geom_id,
                     scene_option=d435i_scene_option,
                 )
+                if plbc_dagger is not None:
+                    current_action, q_target = plbc_dagger.step(observation, q_target, d435i_depth)
                 if object_state_recorder is not None:
                     object_state_recorder.append(
                         {
@@ -3956,6 +3968,8 @@ def run(args: argparse.Namespace) -> None:
         projection_evaluation.close(
             termination_reason=evaluation_termination_reason,
         )
+    if plbc_dagger is not None:
+        plbc_dagger.close("max_steps" if args.max_steps > 0 and step >= args.max_steps else "manual_exit")
     if video_writer is not None:
         video_writer.close()
         print(f"[recording] saved MuJoCo video to {args.output_path}", flush=True)

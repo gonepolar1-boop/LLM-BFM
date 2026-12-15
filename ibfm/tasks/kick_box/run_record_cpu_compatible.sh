@@ -35,7 +35,7 @@ UFO_KICK_START_WITH_REPOSITION="${START_WITH_REPOSITION:-0}" \
 UFO_PUSH_V2_HOLD_DRIVE=1 \
 UFO_PUSH_V2_REACQUIRE_BLEND_MAX=0.0 \
 UFO_PUSH_V2_STALL_PULSE_BLEND_MAX=0.0 \
-.venv/bin/python "${CONTROLLER_SCRIPT:-${bundle}/kick_box_sim2sim.py}" \
+"${UFO_PLBC_PYTHON:-.venv/bin/python}" "${CONTROLLER_SCRIPT:-${bundle}/kick_box_sim2sim.py}" \
   --controller-mode push-direct \
   --model-folder "${repo_root}/tasks/common/checkpoint_ref" \
   --latent-dir "${drive_dir}" \
