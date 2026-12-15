@@ -44,7 +44,7 @@ class StudentEvaluation:
             seed = int(os.environ["UFO_DAGGER_ACTION_SEED"])
             self.action_rng = np.random.default_rng(seed)
             self.dagger_metadata = {
-                "dagger_capture": 1, "dagger_method": "exp01",
+                "dagger_capture": 1, "dagger_method": os.environ.get("UFO_DAGGER_METHOD", "exp01"),
                 "dagger_action_mode": "probability", "dagger_alpha": alpha,
                 "dagger_action_seed": seed,
                 "dagger_global_episode_index": int(os.environ["UFO_DAGGER_GLOBAL_EPISODE_INDEX"]),
@@ -53,6 +53,8 @@ class StudentEvaluation:
                 "student_checkpoint_path": self.checkpoint,
                 "policy_version": os.environ["UFO_DAGGER_POLICY_VERSION"],
             }
+        self.still_steps = 0
+        self.stalled_fall = False
         self.max_steps = max_steps
         self.hidden = None
         self.samples = []
@@ -93,6 +95,8 @@ class StudentEvaluation:
         self.success_steps = 0
         self.success = self.was_fallen = False
         self.post_success_steps = 0
+        self.still_steps = 0
+        self.stalled_fall = False
         self.reset_steps.append(len(self.samples))
 
     @torch.inference_mode()
@@ -133,10 +137,15 @@ class StudentEvaluation:
         self.pending = {"z": latent, "teacher_raw_action": teacher_raw_action.copy(), **self.recorded_actions}
         return executed
 
-    def update(self, metrics, controller, *, goal_height, phase, mode, current_action, q_target, action_scale):
+    def update(self, metrics, controller, *, goal_height, phase, mode, current_action, q_target, action_scale, qvel):
         ready, required_steps, fallen = physical_task_success(
             self.task, metrics, controller, goal_height=goal_height
         )
+        if self.dagger_metadata.get("dagger_method") == "fine":
+            # Keep get-up attempts. Only truncate a motionless fall after five seconds.
+            still = fallen and np.max(np.abs(qvel)) < 0.1
+            self.still_steps = self.still_steps + 1 if still else 0
+            self.stalled_fall = self.still_steps * CONTROL_DT >= 5.0
         self.success_steps = self.success_steps + 1 if ready and not fallen else 0
         self.success = self.success_steps >= required_steps
         self.ever_success |= self.success
@@ -167,10 +176,12 @@ class StudentEvaluation:
 
     def close(self, *, error=None):
         steps = len(self.samples)
-        # ObjectStateRecorder owns early stopping. Paired evaluation always runs to max_steps.
+        # Only collection can stop early. Paired evaluation always runs to max_steps.
         task_complete = bool(self.dagger_metadata) and self.post_success_steps >= int(os.environ["UFO_POST_SUCCESS_STEPS"])
-        completed = error is None and (steps == self.max_steps or task_complete) and not self.reset_steps
+        completed = error is None and (steps == self.max_steps or task_complete or self.stalled_fall) and not self.reset_steps
         reason = "task_complete" if task_complete else "max_steps"
+        if self.stalled_fall:
+            reason = "stalled_fall"
         if not completed:
             reason = "exception" if error is not None else "manual_exit_or_reset"
         summary = {
@@ -204,6 +215,9 @@ class StudentEvaluation:
         }
         if self.samples:
             arrays = {key: np.asarray([sample[key] for sample in self.samples]) for key in self.samples[0]}
+            edges = np.diff(arrays["success"].astype(np.int8), prepend=0, append=0)
+            holds = np.flatnonzero(edges == -1) - np.flatnonzero(edges == 1)
+            summary["longest_success_s"] = float(holds.max(initial=0) * CONTROL_DT)
             # This Teacher label uses the Student-visited state and the identical z.
             predicted = arrays["student_raw_action"] if self.dagger_metadata else arrays["raw_action"]
             executed = arrays["executed_raw_action"] if self.dagger_metadata else arrays["raw_action"]
@@ -214,7 +228,9 @@ class StudentEvaluation:
                 (arrays["current_action"] / self.action_scale - executed) ** 2
             )))
             np.savez_compressed(self.output_dir / "actions.npz", **arrays)
-        (self.output_dir / "evaluation.json").write_text(json.dumps(summary, indent=2) + "\n")
+        temporary = self.output_dir / "evaluation.tmp"
+        temporary.write_text(json.dumps(summary, indent=2) + "\n")
+        temporary.replace(self.output_dir / "evaluation.json")
         print(f"[student-eval] {self.task}: final_success={self.success} "
               f"ever_success={self.ever_success} fallen={self.ever_fallen} "
               f"steps={steps} finalized={completed}", flush=True)

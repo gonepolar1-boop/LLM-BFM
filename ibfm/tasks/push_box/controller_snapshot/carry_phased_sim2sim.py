@@ -3402,7 +3402,7 @@ def run(args: argparse.Namespace) -> None:
                 evaluation.update(
                     post_metrics, controller, goal_height=ground_height,
                     phase=active_phase, mode=mode, current_action=current_action, q_target=q_target,
-                    action_scale=float(robot_training.normalize_action_to),
+                    action_scale=float(robot_training.normalize_action_to), qvel=data.qvel,
                 )
             if object_state_recorder is not None:
                 object_state_recorder.ever_completed |= controller.phase in ("complete", "push_direct_stop")
@@ -3581,6 +3581,8 @@ def run(args: argparse.Namespace) -> None:
                         flush=True,
                     )
             step += 1
+            if evaluation is not None and evaluation.stalled_fall:
+                break
             if object_state_recorder is not None and object_state_recorder.post_success_complete:
                 break
             if should_print or step % args.log_every == 0:
@@ -3720,7 +3722,9 @@ def run(args: argparse.Namespace) -> None:
                     capture_accumulator -= 1.0
 
         if object_state_recorder is not None:
-            if object_state_recorder.post_success_complete:
+            if evaluation is not None and evaluation.stalled_fall:
+                recording_termination_reason = "stalled_fall"
+            elif object_state_recorder.post_success_complete:
                 recording_termination_reason = "task_complete"
             elif args.max_steps > 0 and step >= args.max_steps:
                 recording_termination_reason = "max_steps"

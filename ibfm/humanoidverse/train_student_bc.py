@@ -162,11 +162,10 @@ def main():
                 "torch_rng_state": torch.get_rng_state(),
                 "cuda_rng_state": torch.cuda.get_rng_state(device) if device.type == "cuda" else None,
             }
-            if epoch % 10 == 0:
-                save_checkpoint(output / f"epoch_{epoch:04d}.pt", payload)
+            latest = output / "latest.pt"
+            save_checkpoint(latest, payload)
             if epoch == args.epochs:
-                save_checkpoint(output / "final.pt", payload)
-            save_checkpoint(output / "latest.pt", payload)
+                latest.replace(output / "final.pt")
 
 
 if __name__ == "__main__":

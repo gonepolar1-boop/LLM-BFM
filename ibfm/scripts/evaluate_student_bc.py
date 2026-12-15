@@ -22,7 +22,7 @@ TASKS = {
 FIELDS = (
     "task", "episode", "arm", "seed", "final_success", "ever_success", "fallen",
     "fall_count", "first_fall_time_s", "final_goal_distance_m", "raw_action_rmse",
-    "execution_adjustment_rmse", "z_change_count", "num_steps", "termination_reason",
+    "execution_adjustment_rmse", "z_change_count", "num_steps", "termination_reason", "longest_success_s",
 )
 
 
@@ -49,7 +49,8 @@ def rollout_environment(gpu, checkpoint, output, max_steps):
     return {
         **os.environ,
         "CUDA_VISIBLE_DEVICES": str(gpu), "GPU_ID": str(gpu),
-        "UFO_PUSH_CUDA_VISIBLE_DEVICES": str(gpu), "MUJOCO_EGL_DEVICE_ID": str(gpu),
+        "UFO_PUSH_CUDA_VISIBLE_DEVICES": str(gpu),
+        "MUJOCO_EGL_DEVICE_ID": os.environ.get("MUJOCO_EGL_DEVICE_ID", str(gpu)),
         "MUJOCO_GL": "egl", "MUJOCO_GL_BACKEND": "egl", "PYOPENGL_PLATFORM": "egl",
         "UFO_PUSH_DEVICE": "cpu", "HEADLESS": "1", "VIEWER": "0",
         "MAX_STEPS": str(max_steps), "OUTPUT_ROOT": str(output),
@@ -60,11 +61,24 @@ def rollout_environment(gpu, checkpoint, output, max_steps):
     }
 
 
-def evaluate_case(args, root, checkpoint, output, arms, task, episode):
+def evaluate_case(args, root, checkpoint, output, arms, task, episode, resume=False):
     seed = args.seed + list(TASKS).index(task) * 1000 + episode
     pair_dir = output / task / f"episode_{episode:03d}"
-    pair_dir.mkdir(parents=True)
     scenario = scenario_parameters(task, seed, pair_dir / "scene")
+    if resume and pair_dir.exists():
+        # Fine DAgger runs Student-only validation/test. Preserve interrupted attempts.
+        result_path = pair_dir / "student/evaluation.json"
+        if result_path.exists():
+            result = json.loads(result_path.read_text())
+            if result["finalized"] and result["num_steps"] == args.max_steps:
+                if (result["student_checkpoint"] != str(checkpoint)
+                        or json.loads((pair_dir / "scenario.json").read_text()) != scenario):
+                    raise ValueError(f"Different evaluation checkpoint or scene: {pair_dir}")
+                return [dict(episode=episode, seed=seed, **{
+                    key: result[key] for key in FIELDS if key not in ("episode", "seed")
+                })]
+        pair_dir.rename(pair_dir.with_name(f"interrupted_{episode:03d}_{time.time_ns()}"))
+    pair_dir.mkdir(parents=True)
     (pair_dir / "scenario.json").write_text(json.dumps(scenario, indent=2) + "\n")
     pair = {}
     for arm in arms:
@@ -88,7 +102,7 @@ def evaluate_case(args, root, checkpoint, output, arms, task, episode):
             raise RuntimeError(f"Incomplete rollout: {arm_dir}")
         result["elapsed_seconds"] = time.monotonic() - started
         pair[arm] = result
-        print(f"[eval] done: final_success={result['final_success']} "
+        print(f"[eval] {task} episode={episode + 1} arm={arm} done: final_success={result['final_success']} "
               f"ever_success={result['ever_success']} fallen={result['fallen']} "
               f"goal_distance={result['final_goal_distance_m']:.3f}m "
               f"elapsed={result['elapsed_seconds']:.1f}s", flush=True)
@@ -120,10 +134,14 @@ def main():
         parser.error("Workers, episode count, max steps, render size and video FPS must be positive")
     if args.gpu < 0:
         parser.error("gpu must be a nonnegative physical GPU index")
+    run_evaluation(args)
+
+
+def run_evaluation(args, *, resume=False):
     root = Path(__file__).resolve().parents[1]
     checkpoint = args.checkpoint.resolve(strict=True)
     output = args.output_dir.resolve()
-    output.mkdir(parents=True, exist_ok=False)
+    output.mkdir(parents=True, exist_ok=resume)
     config = {key: str(value) if isinstance(value, Path) else value for key, value in vars(args).items()}
     config["checkpoint"] = str(checkpoint)
     config["git_commit"] = subprocess.check_output(
@@ -133,14 +151,20 @@ def main():
         ["git", "status", "--porcelain"], cwd=root, text=True
     ).strip())
     config["protocol"] = "Fixed evaluation seeds; Teacher CPU; Student Actor CUDA; Teacher oracle dynamic z and original guard"
-    (output / "config.json").write_text(json.dumps(config, indent=2) + "\n")
+    config_path = output / "config.json"
+    if resume and config_path.exists():
+        previous = json.loads(config_path.read_text())
+        if any(config[k] != previous[k] for k in ("seed", "checkpoint", "arm", "task", "max_steps", "episodes_per_task")):
+            raise ValueError(f"Different evaluation configuration: {output}")
+    else:
+        config_path.write_text(json.dumps(config, indent=2) + "\n")
     rows = []
     tasks = list(TASKS) if args.task == "all" else [args.task]
     arms = ("teacher", "student") if args.arm == "both" else (args.arm,)
     pool = ThreadPoolExecutor(max_workers=args.workers)
     try:
         cases = [
-            pool.submit(evaluate_case, args, root, checkpoint, output, arms, task, episode)
+            pool.submit(evaluate_case, args, root, checkpoint, output, arms, task, episode, resume)
             for task in tasks for episode in range(args.episodes_per_task)
         ]
         for case in cases:
@@ -160,11 +184,13 @@ def main():
                             "ever_success_rate": float(np.mean([row["ever_success"] for row in group])),
                             "fall_rate": float(np.mean([row["fallen"] for row in group])),
                             "mean_final_goal_distance_m": float(np.mean([row["final_goal_distance_m"] for row in group])),
+                            "mean_longest_success_s": float(np.mean([row["longest_success_s"] for row in group])),
                         })
             (output / "summary.json").write_text(json.dumps(aggregate, indent=2) + "\n")
     finally:
         pool.shutdown(cancel_futures=True)
     print(f"[eval] complete: metrics={output / 'metrics.csv'} summary={output / 'summary.json'}", flush=True)
+    return rows
 
 
 if __name__ == "__main__":

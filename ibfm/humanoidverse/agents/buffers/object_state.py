@@ -490,6 +490,7 @@ class ObjectStateRecorder:
         normal_reasons = {
             "max_steps",
             "task_complete",
+            "stalled_fall",
             "environment_reset",
             "normal_exit",
         }
