@@ -503,6 +503,8 @@ def main(argv: list[str] | None = None) -> None:
     from humanoidverse.agents.plbc.model import ActionMapping, FrozenBFM0, PerceptiveLatentPolicy
 
     manifest = load_manifest(args.manifest)
+    if manifest["control_spec"].get("profile") != "g1_29dof_bfm_zero":
+        raise ValueError("Run prepare_plbc.py audit in a new directory for BFM0 control")
     records = manifest["records"]
     manifest_hash = _sha256_file(args.manifest)
     dataset_root = Path(manifest["dataset_root"]).expanduser()

@@ -28,7 +28,7 @@ import torch
 import torch.nn.functional as F
 
 from humanoidverse.agents.buffers.object_state import ObjectStateRecorder
-from humanoidverse.agents.buffers.plbc import TASKS, _goal_in_initial_heading, encode_depth_mm, load_manifest, preprocess_depth
+from humanoidverse.agents.buffers.plbc import TASKS, _goal_in_initial_heading, bfm0_control_spec, encode_depth_mm, load_manifest, preprocess_depth
 from humanoidverse.agents.plbc.model import ActionMapping, FrozenBFM0, PerceptiveLatentPolicy
 from humanoidverse.carry_goal_sim2sim import (
     BOX_BODY_NAME,
@@ -43,7 +43,6 @@ from humanoidverse.carry_goal_sim2sim import (
     _compose_d435i_video_frame,
     _d435i_video_shape,
     _joint_addresses,
-    _patch_mode15_joint_physics,
     _physical_hand_contacts,
     _render_d435i,
     _world_body_velocity,
@@ -146,11 +145,8 @@ def _scene(record, project_root):
                          enable_d435i=True, show_goal_marker=True)
     joints = spec["joint_names"]
     qpos_address, qvel_address = _joint_addresses(model, joints)
-    if training.actuator["source"] == "yaml":
-        model.dof_armature[qvel_address] = [training.actuator["joints"][n]["armature"] for n in joints]
-        model.dof_frictionloss[qvel_address] = [training.actuator["joints"][n]["friction"] for n in joints]
-    else:
-        _patch_mode15_joint_physics(model, joints)
+    model.dof_armature[qvel_address] = spec["armature"]
+    model.dof_frictionloss[qvel_address] = spec["frictionloss"]
     hand_ids = tuple(model.body(name).id for name in training.robot.hands)
     if parameters.get("hand_friction") is not None:
         for body in hand_ids:
@@ -217,9 +213,12 @@ def run_episode(policy, record, dataset_root, output_dir, *, project_root, max_s
     """Execute only Student/native actions, without constructing a Teacher."""
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
-    model, box_cfg, training, qa, va, hands = _scene(record, project_root)
-    data = mujoco.MjData(model)
+    # Legacy checkpoints retain their original manifest hash and Teacher observations.
     spec = record["control_spec"]
+    if spec.get("profile") != "g1_29dof_bfm_zero":
+        spec = bfm0_control_spec(spec)
+    model, box_cfg, training, qa, va, hands = _scene({**record, "control_spec": spec}, project_root)
+    data = mujoco.MjData(model)
     defaults = np.asarray(spec["defaults"])
     mapping = ActionMapping(spec, policy.bfm0.device)
     actuators = _actuator_indices(model, spec["joint_names"])
@@ -262,7 +261,7 @@ def run_episode(policy, record, dataset_root, output_dir, *, project_root, max_s
         cursor += size
     external_goal = _goal_in_initial_heading(record)
     policy.set_task(record["task"] if mode == "interaction" else "stand" if mode == "stand" else "walk",
-                    {"goal": external_goal, "velocity": [.3, 0, 0]})
+                    {"goal": external_goal, "velocity": [0.0 if mode == "stand" else 0.3, 0, 0]})
     if mode == "interaction_to_native":
         policy.set_task(record["task"], {"goal": external_goal})
     renderer = mujoco.Renderer(model, height=D435I_CONFIG.height, width=D435I_CONFIG.width)
@@ -403,6 +402,7 @@ def run_episode(policy, record, dataset_root, output_dir, *, project_root, max_s
         "termination_reason": "task_complete" if ObjectStateRecorder.post_success_complete.fget(success_state) else "max_steps",
         "bfm0_checkpoint_hash": policy.bfm0.checkpoint_hash,
         "input_contract": "depth,state64,last_action29,history372,external_command6",
+        "control_profile": spec["profile"],
         "teacher_calls": 0,
     }
     if mode != "interaction":

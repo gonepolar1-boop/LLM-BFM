@@ -24,6 +24,7 @@ from humanoidverse.agents.buffers.plbc import (
     DEPTH_SIZE,
     TASKS,
     _sequence_ranges,
+    bfm0_control_spec,
     load_manifest,
     resolve_scene_path,
 )
@@ -327,13 +328,6 @@ def _has_training_section(path: str | None) -> bool:
     return value.get("training") is not None
 
 
-def _match_joint_parameter(joint_name: str, values: dict[str, float], config_path: Path) -> float:
-    matches = [(key, float(value)) for key, value in values.items() if key in joint_name]
-    if not matches:
-        raise ValueError(f"No PD parameter for joint {joint_name!r} in robot training config {config_path}")
-    return max(matches, key=lambda item: len(item[0]))[1]
-
-
 def _control_spec(
     record: dict[str, Any],
     dataset_root: Path,
@@ -365,31 +359,23 @@ def _control_spec(
         os.chdir(previous_cwd)
     joints = list(training.robot.control_joint_names)
     defaults = [float(training.default_joint_angles[name]) for name in joints]
-    kp = [_match_joint_parameter(name, training.stiffness, training_config) for name in joints]
-    kd = [_match_joint_parameter(name, training.damping, training_config) for name in joints]
-    effort = [float(value) for value in training.effort_limits]
-    base_scale = [float(training.action_scale_overrides.get(name, training.action_scale)) for name in joints]
-    target_scale = [scale * limit / gain for scale, limit, gain in zip(base_scale, effort, kp)]
     raw_limits = [training.robot.joint_ranges[name] for name in joints]
     if any(value is None for value in raw_limits):
         missing = [name for name, value in zip(joints, raw_limits) if value is None]
         raise ValueError(f"Robot training config {training_config} has no joint limits for {missing}")
     action_clip = float(training.action_clip_value if requested_clip is None else requested_clip)
-    spec_dict = {
+    spec_dict = bfm0_control_spec({
         "joint_names": joints,
         "defaults": defaults,
-        "target_scale": target_scale,
         "limits": [[float(bound) for bound in value] for value in raw_limits],
-        "kp": kp,
-        "kd": kd,
-        "effort": effort,
         "normalize_action_to": float(training.normalize_action_to),
         "action_clip": action_clip,
         "robot_config": str(training_config),
         "robot_xml": str(Path(training.robot.xml_path).resolve()),
-        "action_scale": base_scale,
         "effort_limit_scale": float(training.effort_limit_scale),
-    }
+    })
+    kp, kd = spec_dict["kp"], spec_dict["kd"]
+    effort, target_scale = spec_dict["effort"], spec_dict["target_scale"]
     numeric_values = np.asarray(
         defaults + target_scale + kp + kd + effort + [action_clip, training.normalize_action_to]
         + [bound for limits in spec_dict["limits"] for bound in limits],
@@ -985,6 +971,8 @@ def command_invert(args: argparse.Namespace) -> None:
     from humanoidverse.agents.plbc.model import ActionMapping, FrozenBFM0
 
     manifest = load_manifest(args.manifest)
+    if manifest["control_spec"].get("profile") != "g1_29dof_bfm_zero":
+        raise ValueError("Run prepare_plbc.py audit in a new directory for BFM0 control")
     episodes = manifest.get("episodes", manifest.get("records", []))
     records = [
         record for record in episodes

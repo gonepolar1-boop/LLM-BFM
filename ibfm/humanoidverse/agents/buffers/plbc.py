@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -11,12 +12,50 @@ import h5py
 import numpy as np
 import torch
 import torch.nn.functional as F
+from omegaconf import OmegaConf
 from torch.utils.data import Dataset
 from humanoidverse.utils.helpers import D435I_CONFIG
 
 TASKS = ("push_box", "carry_box", "kick_box")
 DEPTH_SIZE = (int(D435I_CONFIG.height), int(D435I_CONFIG.width))
 DEPTH_OUTPUT_SIZE = tuple(int(value) for value in D435I_CONFIG.depth_output_size)
+
+
+@lru_cache(maxsize=1)
+def _bfm0_robot():
+    folder = Path(__file__).resolve().parents[2] / "config/robot/g1"
+    return OmegaConf.merge(
+        OmegaConf.load(folder / "g1_29dof_hard_waist.yaml").robot,
+        OmegaConf.load(folder / "g1_29dof_bfm_zero.yaml").robot,
+    )
+
+
+def bfm0_control_spec(spec: dict[str, Any]) -> dict[str, Any]:
+    """Keep the recorded scene and joint limits, use the frozen Actor's actuators."""
+    robot = _bfm0_robot()
+    joints = spec["joint_names"]
+    if joints != list(robot.dof_names):
+        raise ValueError("Recorded joint order differs from BFM0")
+    control = robot.control
+
+    def gains(values):
+        return [float(values[name.removeprefix("left_").removeprefix("right_").removesuffix("_joint")])
+                for name in joints]
+
+    scale = float(control.action_scale)
+    kp = gains(control.stiffness)
+    effort = list(robot.dof_effort_limit_list)
+    return {
+        **spec,
+        "profile": "g1_29dof_bfm_zero",
+        "kp": kp,
+        "kd": gains(control.damping),
+        "effort": effort,
+        "action_scale": [scale] * len(joints),
+        "target_scale": [scale * limit / gain for limit, gain in zip(effort, kp)],
+        "armature": list(robot.dof_armature_list),
+        "frictionloss": list(robot.dof_joint_friction_list),
+    }
 
 
 def load_manifest(path: str | Path) -> dict[str, Any]:
